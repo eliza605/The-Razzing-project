@@ -1,7 +1,6 @@
 <!DOCTYPE html>
 <html lang="ru">
 <head>
-    <base href="/The-Razzing-project/">
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Вход | Бойцовский клуб</title>
@@ -17,6 +16,7 @@
         .auth-btn { width: 100%; margin-top: 10px; }
         .auth-link { display: block; text-align: center; margin-top: 20px; color: var(--text-muted); text-decoration: none; font-size: 14px; }
         .auth-link:hover { color: var(--accent-color); }
+        .form-error { color: #ff4d4d; font-size: 14px; margin-bottom: 15px; min-height: 20px; text-align: center; }
     </style>
 </head>
 <body>
@@ -27,7 +27,6 @@
             <nav class="nav" id="nav">
                 <a href="index.html" class="nav-link">Главная</a>
                 <a href="catalog.html" class="nav-link">Каталог</a>
-                <!-- Даем этой ссылке ID auth-link, чтобы JS мог её менять -->
                 <a href="login.html" class="nav-link active" id="auth-link">Вход</a>
             </nav>
             <div class="header-actions">
@@ -49,24 +48,33 @@
                     <label for="password">Пароль</label>
                     <input type="password" id="password" placeholder="••••••••" required>
                 </div>
+                <div class="form-error" id="login-error"></div>
                 <button type="submit" class="btn btn-primary auth-btn">ВОЙТИ</button>
             </form>
-            <a href="#" class="auth-link" style="color: var(--accent-color);">Зарегистрироваться</a>
+            <a href="register.html" class="auth-link" style="color: var(--accent-color);">Зарегистрироваться</a>
         </div>
     </main>
 
     <script src="script.js"></script>
     <script>
         document.getElementById('login-form').addEventListener('submit', function(event) {
-            event.preventDefault(); // Останавливаем перезагрузку
-            
-            const email = document.getElementById('email').value;
-            
-            // Сохраняем пользователя в память браузера
+            event.preventDefault();
+            const email = document.getElementById('email').value.trim().toLowerCase();
+            const password = document.getElementById('password').value;
+            const errorEl = document.getElementById('login-error');
+            errorEl.textContent = '';
+
+            const users = JSON.parse(localStorage.getItem('users')) || [];
+            const user = users.find(u => u.email === email && u.password === password);
+
+            if (!user) {
+                errorEl.textContent = 'Неверный e-mail или пароль.';
+                return;
+            }
+
             localStorage.setItem('currentUser', email);
-            
-            // Перекидываем в личный кабинет
-            window.location.href = 'profile.html';
+            showToast('С возвращением, боец!', 'success');
+            setTimeout(() => window.location.href = 'profile.html', 700);
         });
     </script>
 </body>
