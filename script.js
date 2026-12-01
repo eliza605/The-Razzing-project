@@ -316,17 +316,14 @@ function formatDate(iso) {
 // ============================================
 
 document.addEventListener('DOMContentLoaded', function() {
-    // 1. Бургер-меню
     const burger = document.getElementById('burger');
     const nav = document.getElementById('nav');
     if (burger && nav) {
         burger.addEventListener('click', () => nav.classList.toggle('active'));
     }
 
-    // 2. Счётчик корзины
     updateCartCount();
 
-    // 3. Кнопки "В корзину" на index / catalog
     document.querySelectorAll('.add-to-cart').forEach(button => {
         button.addEventListener('click', function() {
             const card = this.closest('.product-card');
@@ -345,7 +342,6 @@ document.addEventListener('DOMContentLoaded', function() {
         });
     });
 
-    // 4. Подмена "Вход" → "Личный кабинет"
     const currentUser = localStorage.getItem('currentUser');
     const authLink = document.getElementById('auth-link');
     if (authLink) {
@@ -358,25 +354,11 @@ document.addEventListener('DOMContentLoaded', function() {
         }
     }
 
-    // 5. Сердечки на карточках
     initFavoriteButtons();
 
-    // 6. Страница корзины
     if (document.getElementById('cart-items-container')) {
         renderCart();
         const checkoutBtn = document.getElementById('checkout-btn');
         if (checkoutBtn) checkoutBtn.addEventListener('click', checkout);
-    }
-
-    // 7. Страница профиля
-    if (document.getElementById('orders-list')) {
-        if (!currentUser) {
-            window.location.href = 'login.html';
-        } else {
-            const emailEl = document.getElementById('user-email');
-            if (emailEl) emailEl.textContent = currentUser;
-            renderOrders();
-            renderFavorites();
-        }
     }
 });
