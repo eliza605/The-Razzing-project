@@ -33,6 +33,17 @@ function logout() {
     setTimeout(() => window.location.href = 'index.html', 600);
 }
 
+// Названия способов оплаты (для отображения)
+function getPaymentLabel(method) {
+    const map = {
+        card: 'Банковская карта',
+        cash: 'Наличными при получении',
+        sbp: 'СБП (QR-код)',
+        wallet: 'Электронный кошелёк'
+    };
+    return map[method] || 'Не указан';
+}
+
 // ============================================
 // КОРЗИНА
 // ============================================
@@ -126,6 +137,10 @@ function checkout() {
         return;
     }
 
+    // Способ оплаты
+    const paymentEl = document.querySelector('input[name="payment"]:checked');
+    const paymentMethod = paymentEl ? paymentEl.value : 'card';
+
     const total = cart.reduce((sum, item) => sum + item.price * item.qty, 0);
     const order = {
         id: Date.now(),
@@ -133,6 +148,7 @@ function checkout() {
         date: new Date().toISOString(),
         items: cart.slice(),
         total: total,
+        payment: paymentMethod,     // ← сохраняем способ оплаты
         status: 'В обработке'
     };
 
@@ -141,8 +157,11 @@ function checkout() {
     localStorage.setItem('orders', JSON.stringify(orders));
     localStorage.removeItem('cart');
 
-    showToast('Заказ #' + String(order.id).slice(-6) + ' оформлен на ' + total + ' ₽', 'success');
-    setTimeout(() => window.location.href = 'profile.html?tab=orders', 1000);
+    showToast(
+        'Заказ #' + String(order.id).slice(-6) + ' оформлен на ' + total + ' ₽ (' + getPaymentLabel(paymentMethod) + ')',
+        'success'
+    );
+    setTimeout(() => window.location.href = 'profile.html?tab=orders', 1200);
 }
 
 // ============================================
@@ -290,6 +309,7 @@ function renderOrders() {
             `<li>• ${item.title} — ${item.qty} шт. × ${item.price} ₽</li>`
         ).join('');
         const statusClass = order.status === 'Выполнен' ? 'done' : 'processing';
+        const paymentLabel = getPaymentLabel(order.payment);
         return `
             <div class="order-item">
                 <div class="order-header">
@@ -298,6 +318,7 @@ function renderOrders() {
                 </div>
                 <ul class="order-items-list">${itemsHtml}</ul>
                 <p>Сумма: <strong style="color: var(--accent-color);">${order.total} ₽</strong></p>
+                <p>Оплата: <span style="color: var(--text-color);">${paymentLabel}</span></p>
                 <p>Статус: <span class="order-status ${statusClass}">${order.status}</span></p>
             </div>`;
     }).join('');
