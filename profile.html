@@ -96,19 +96,43 @@
 
     <script src="script.js"></script>
     <script>
+        // Переключение вкладок + перерисовка данных
         function openTab(tabId, btnElement) {
             document.querySelectorAll('.tab-content').forEach(t => t.classList.remove('active'));
             document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
             document.getElementById(tabId).classList.add('active');
             if (btnElement) btnElement.classList.add('active');
+
+            if (tabId === 'tab-orders' && typeof renderOrders === 'function') renderOrders();
+            if (tabId === 'tab-favorites' && typeof renderFavorites === 'function') renderFavorites();
         }
 
         document.addEventListener('DOMContentLoaded', function() {
-            const params = new URLSearchParams(window.location.search);
-            if (params.get('tab') === 'orders') {
-                const btn = document.querySelector('.tab-btn[data-tab="tab-orders"]');
-                if (btn) openTab('tab-orders', btn);
+            const user = localStorage.getItem('currentUser');
+            if (!user) {
+                window.location.href = 'login.html';
+                return;
             }
+
+            const emailEl = document.getElementById('user-email');
+            if (emailEl) emailEl.textContent = user;
+
+            if (typeof renderOrders === 'function') renderOrders();
+            if (typeof renderFavorites === 'function') renderFavorites();
+
+            const params = new URLSearchParams(window.location.search);
+            const tab = params.get('tab');
+            if (tab === 'orders' || tab === 'favorites') {
+                const btn = document.querySelector('.tab-btn[data-tab="tab-' + tab + '"]');
+                if (btn) openTab('tab-' + tab, btn);
+            }
+
+            // Диагностика
+            console.log('=== ДИАГНОСТИКА ПРОФИЛЯ ===');
+            console.log('currentUser:', user);
+            const allOrders = JSON.parse(localStorage.getItem('orders')) || [];
+            console.log('Всего заказов в localStorage:', allOrders.length);
+            console.log('Заказы текущего пользователя:', allOrders.filter(o => o.userEmail === user));
         });
     </script>
 </body>
