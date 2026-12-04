@@ -22,20 +22,23 @@
         .load-more-container { text-align: center; margin-top: 50px; }
         .product-card.hidden { display: none; }
 
-        /* Навигация по разделам каталога */
+        /* Кнопки-разделы каталога */
         .catalog-nav {
             display: flex; flex-wrap: wrap; gap: 12px;
             justify-content: flex-start; margin-bottom: 30px;
         }
-        .catalog-nav a {
+        .catalog-nav button {
             text-decoration: none; color: white;
             background: var(--card-bg);
             border: 1px solid var(--accent-color);
-            padding: 8px 18px; border-radius: 4px;
+            padding: 10px 22px; border-radius: 4px;
             font-family: var(--font-body);
+            font-size: 15px;
+            cursor: pointer;
             transition: 0.2s;
         }
-        .catalog-nav a:hover { background: var(--accent-color); color: #000; }
+        .catalog-nav button:hover { background: var(--accent-color); color: #000; }
+        .catalog-nav button.active { background: var(--accent-color); color: #000; font-weight: 700; }
 
         /* Заголовки разделов */
         .catalog-section { margin-bottom: 60px; scroll-margin-top: 90px; }
@@ -98,10 +101,11 @@
         <section class="catalog container" style="padding-top: 60px;">
             <h1 class="hero-title" style="font-size: 42px; text-align: left; margin-bottom: 40px;">КАТАЛОГ</h1>
 
-            <!-- Навигация по разделам -->
-            <nav class="catalog-nav">
-                <a href="#coffee">Кофе-бар</a>
-                <a href="#merch">Мерч клуба</a>
+            <!-- Кнопки-разделы -->
+            <nav class="catalog-nav" id="catalog-nav">
+                <button type="button" data-target="all" class="active">Все товары</button>
+                <button type="button" data-target="coffee">Кофе-бар</button>
+                <button type="button" data-target="merch">Мерч клуба</button>
             </nav>
 
             <!-- Фильтры -->
@@ -248,7 +252,7 @@
                         <img src="https://placehold.co/400x200/1e1e1e/ff2a6d?text=Merch+4" alt="Худи" class="product-img">
                         <div class="product-body">
                             <h3 class="product-title">Худи "Fight Club"</h3>
-                            <p class="product-desc">Хлопок 50%, Полиэстер 50%, чёрный</p>
+                            <p class="product-desc">Плотный хлопок, чёрный</p>
                             <div class="product-footer">
                                 <p class="product-price">3500 ₽</p>
                                 <button class="btn btn-primary add-to-cart">В корзину</button>
@@ -272,7 +276,7 @@
                         <img src="https://placehold.co/400x200/1e1e1e/ff2a6d?text=Merch+6" alt="Стикеры" class="product-img">
                         <div class="product-body">
                             <h3 class="product-title">Стикерпак "Мыло"</h3>
-                            <p class="product-desc">Набор стикеров</p>
+                            <p class="product-desc">Набор виниловых стикеров</p>
                             <div class="product-footer">
                                 <p class="product-price">200 ₽</p>
                                 <button class="btn btn-primary add-to-cart">В корзину</button>
@@ -307,14 +311,22 @@
             const merchGrid = document.getElementById('products-merch');
             const coffeeSection = document.getElementById('coffee');
             const merchSection = document.getElementById('merch');
+            const navButtons = document.querySelectorAll('#catalog-nav button');
 
-            // Собираем все карточки
             let products = Array.from(document.querySelectorAll('.product-card'));
 
+            // Текущий активный раздел: 'all' | 'coffee' | 'merch'
+            let activeSection = 'all';
+
             function updateCatalog() {
-                const category = categorySelect.value;
                 const sort = sortSelect.value;
                 const searchText = searchInput.value.toLowerCase().trim();
+
+                // Если пользователь выбрал конкретный раздел кнопкой — он имеет приоритет
+                const category = activeSection;
+
+                // Синхронизируем select с активной кнопкой
+                categorySelect.value = category;
 
                 // Показ/скрытие + поиск
                 products.forEach(product => {
@@ -330,7 +342,7 @@
                     }
                 });
 
-                // Сортировка внутри каждой группы
+                // Сортировка
                 const sortFn = (a, b) => {
                     if (sort === 'price-asc') {
                         return parseInt(a.getAttribute('data-price')) - parseInt(b.getAttribute('data-price'));
@@ -341,7 +353,6 @@
                     }
                 };
 
-                // Кофе — всегда первым, мерч — вторым
                 const coffeeProducts = products.filter(p => p.getAttribute('data-category') === 'coffee').sort(sortFn);
                 const merchProducts = products.filter(p => p.getAttribute('data-category') === 'merch').sort(sortFn);
 
@@ -351,14 +362,32 @@
                 coffeeProducts.forEach(p => coffeeGrid.appendChild(p));
                 merchProducts.forEach(p => merchGrid.appendChild(p));
 
-                // Скрываем пустой раздел, если всё отфильтровано
+                // Скрываем пустые разделы
                 const coffeeVisible = coffeeProducts.some(p => !p.classList.contains('hidden'));
                 const merchVisible = merchProducts.some(p => !p.classList.contains('hidden'));
                 coffeeSection.style.display = coffeeVisible ? '' : 'none';
                 merchSection.style.display = merchVisible ? '' : 'none';
             }
 
-            categorySelect.addEventListener('change', updateCatalog);
+            // Клик по кнопкам-разделам
+            navButtons.forEach(btn => {
+                btn.addEventListener('click', () => {
+                    navButtons.forEach(b => b.classList.remove('active'));
+                    btn.classList.add('active');
+                    activeSection = btn.getAttribute('data-target');
+                    updateCatalog();
+                });
+            });
+
+            // Изменение select категории тоже переключает кнопки
+            categorySelect.addEventListener('change', () => {
+                activeSection = categorySelect.value;
+                navButtons.forEach(b => {
+                    b.classList.toggle('active', b.getAttribute('data-target') === activeSection);
+                });
+                updateCatalog();
+            });
+
             sortSelect.addEventListener('change', updateCatalog);
             searchInput.addEventListener('input', updateCatalog);
             updateCatalog();
