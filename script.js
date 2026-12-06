@@ -33,7 +33,6 @@ function logout() {
     setTimeout(() => window.location.href = 'index.html', 600);
 }
 
-// Названия способов оплаты (для отображения)
 function getPaymentLabel(method) {
     const map = {
         card: 'Банковская карта',
@@ -123,6 +122,7 @@ function removeItem(index) {
     renderCart();
 }
 
+// Кнопка "Оформить заказ" в корзине — теперь только редирект на оплату
 function checkout() {
     const currentUser = localStorage.getItem('currentUser');
     if (!currentUser) {
@@ -137,7 +137,65 @@ function checkout() {
         return;
     }
 
-    // Способ оплаты
+    window.location.href = 'payment.html';
+}
+
+// ============================================
+// СТРАНИЦА ОПЛАТЫ
+// ============================================
+
+function renderPaymentPage() {
+    const currentUser = localStorage.getItem('currentUser');
+    if (!currentUser) {
+        showToast('Войдите в клуб', 'error');
+        setTimeout(() => window.location.href = 'login.html', 900);
+        return;
+    }
+
+    const cart = JSON.parse(localStorage.getItem('cart')) || [];
+    if (cart.length === 0) {
+        showToast('Корзина пуста', 'error');
+        setTimeout(() => window.location.href = 'cart.html', 900);
+        return;
+    }
+
+    // Состав заказа
+    const itemsEl = document.getElementById('payment-items');
+    let total = 0;
+    let html = '';
+    cart.forEach(item => {
+        const lineSum = item.price * item.qty;
+        total += lineSum;
+        html += `<div class="payment-item">
+            <span>${item.title} × ${item.qty}</span>
+            <span>${lineSum} ₽</span>
+        </div>`;
+    });
+    if (itemsEl) itemsEl.innerHTML = html;
+
+    const totalEl = document.getElementById('payment-total');
+    if (totalEl) totalEl.textContent = total + ' ₽';
+
+    // Кнопка "Оплатить"
+    const payBtn = document.getElementById('pay-btn');
+    if (payBtn) payBtn.addEventListener('click', confirmPayment);
+}
+
+function confirmPayment() {
+    const currentUser = localStorage.getItem('currentUser');
+    if (!currentUser) {
+        showToast('Войдите в клуб', 'error');
+        setTimeout(() => window.location.href = 'login.html', 900);
+        return;
+    }
+
+    const cart = JSON.parse(localStorage.getItem('cart')) || [];
+    if (cart.length === 0) {
+        showToast('Корзина пуста', 'error');
+        setTimeout(() => window.location.href = 'cart.html', 900);
+        return;
+    }
+
     const paymentEl = document.querySelector('input[name="payment"]:checked');
     const paymentMethod = paymentEl ? paymentEl.value : 'card';
 
@@ -148,7 +206,7 @@ function checkout() {
         date: new Date().toISOString(),
         items: cart.slice(),
         total: total,
-        payment: paymentMethod,     // ← сохраняем способ оплаты
+        payment: paymentMethod,
         status: 'В обработке'
     };
 
@@ -157,10 +215,7 @@ function checkout() {
     localStorage.setItem('orders', JSON.stringify(orders));
     localStorage.removeItem('cart');
 
-    showToast(
-        'Заказ #' + String(order.id).slice(-6) + ' оформлен на ' + total + ' ₽ (' + getPaymentLabel(paymentMethod) + ')',
-        'success'
-    );
+    showToast('Оплата прошла! Заказ #' + String(order.id).slice(-6) + ' на ' + total + ' ₽', 'success');
     setTimeout(() => window.location.href = 'profile.html?tab=orders', 1200);
 }
 
@@ -377,9 +432,15 @@ document.addEventListener('DOMContentLoaded', function() {
 
     initFavoriteButtons();
 
+    // Корзина
     if (document.getElementById('cart-items-container')) {
         renderCart();
         const checkoutBtn = document.getElementById('checkout-btn');
         if (checkoutBtn) checkoutBtn.addEventListener('click', checkout);
+    }
+
+    // Страница оплаты
+    if (document.getElementById('payment-items')) {
+        renderPaymentPage();
     }
 });
