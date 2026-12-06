@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Оплата заказа | Бойцовский клуб</title>
+    <link href="https://fonts.googleapis.com/css2?family=Oswald:wght@400;700&family=Roboto:wght@400;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+    <style>
+        .payment-container { padding: 60px 0; max-width: 700px; margin: 0 auto; }
+        .payment-block {
+            background: var(--card-bg);
+            border: 1px solid #333;
+            padding: 25px;
+            margin-bottom: 25px;
+            border-radius: 4px;
+        }
+        .payment-block h3 {
+            font-family: var(--font-heading);
+            font-size: 18px;
+            text-transform: uppercase;
+            margin-bottom: 15px;
+            color: var(--text-color);
+        }
+        .payment-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 8px 0;
+            border-bottom: 1px dashed #333;
+            color: var(--text-muted);
+            font-size: 15px;
+        }
+        .payment-item:last-child { border-bottom: none; }
+        .payment-total-line {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 15px;
+            padding-top: 15px;
+            border-top: 2px solid var(--accent-color);
+            font-size: 22px;
+            font-family: var(--font-heading);
+        }
+        .payment-total-line strong { color: var(--accent-color); }
+
+        .payment-options {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            gap: 12px;
+        }
+        .payment-option { cursor: pointer; display: block; }
+        .payment-option input { display: none; }
+        .payment-option .payment-card {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 14px 16px;
+            background: #0a0a0a;
+            border: 2px solid #333;
+            border-radius: 4px;
+            transition: all 0.2s ease;
+        }
+        .payment-option:hover .payment-card { border-color: #555; }
+        .payment-option input:checked + .payment-card {
+            border-color: var(--accent-color);
+            background: rgba(255, 42, 109, 0.08);
+            box-shadow: 0 0 0 1px var(--accent-color);
+        }
+        .payment-icon { font-size: 22px; line-height: 1; }
+        .payment-name { font-family: var(--font-body); font-size: 14px; color: var(--text-color); }
+
+        .payment-actions { text-align: right; margin-top: 20px; }
+        .payment-actions .btn { padding: 14px 32px; font-size: 16px; }
+        .back-link {
+            display: inline-block;
+            margin-top: 15px;
+            color: var(--text-muted);
+            text-decoration: none;
+            font-size: 14px;
+        }
+        .back-link:hover { color: var(--accent-color); }
+
+        @media (max-width: 600px) {
+            .payment-options { grid-template-columns: 1fr; }
+            .payment-actions { text-align: center; }
+        }
+    </style>
+</head>
+<body>
+
+    <header class="header">
+        <div class="container header-inner">
+            <a href="index.html" class="logo">FIGHT CLUB COFFEE</a>
+            <nav class="nav" id="nav">
+                <a href="index.html" class="nav-link">Главная</a>
+                <a href="catalog.html" class="nav-link">Каталог</a>
+                <a href="login.html" class="nav-link" id="auth-link">Вход</a>
+            </nav>
+            <div class="header-actions">
+                <a href="cart.html" class="cart-btn" style="text-decoration: none;">Корзина (<span id="cart-count">0</span>)</a>
+                <button class="burger" id="burger"><span></span><span></span><span></span></button>
+            </div>
+        </div>
+    </header>
+
+    <main>
+        <section class="container payment-container">
+            <h1 class="hero-title" style="font-size: 42px; text-align: left; margin-bottom: 40px;">ОПЛАТА ЗАКАЗА</h1>
+
+            <!-- Состав заказа -->
+            <div class="payment-block">
+                <h3>Ваш заказ</h3>
+                <div id="payment-items"></div>
+                <div class="payment-total-line">
+                    <span>Итого:</span>
+                    <strong id="payment-total">0 ₽</strong>
+                </div>
+            </div>
+
+            <!-- Способ оплаты -->
+            <div class="payment-block">
+                <h3>Способ оплаты</h3>
+                <div class="payment-options">
+                    <label class="payment-option">
+                        <input type="radio" name="payment" value="card" checked>
+                        <div class="payment-card">
+                            <span class="payment-icon">💳</span>
+                            <span class="payment-name">Банковская карта</span>
+                        </div>
+                    </label>
+                    <label class="payment-option">
+                        <input type="radio" name="payment" value="cash">
+                        <div class="payment-card">
+                            <span class="payment-icon">💵</span>
+                            <span class="payment-name">Наличными при получении</span>
+                        </div>
+                    </label>
+                    <label class="payment-option">
+                        <input type="radio" name="payment" value="sbp">
+                        <div class="payment-card">
+                            <span class="payment-icon">📱</span>
+                            <span class="payment-name">СБП (QR-код)</span>
+                        </div>
+                    </label>
+                    <label class="payment-option">
+                        <input type="radio" name="payment" value="wallet">
+                        <div class="payment-card">
+                            <span class="payment-icon">👛</span>
+                            <span class="payment-name">Электронный кошелёк</span>
+                        </div>
+                    </label>
+                </div>
+            </div>
+
+            <!-- Кнопка оплаты -->
+            <div class="payment-actions">
+                <button class="btn btn-primary" id="pay-btn">ОПЛАТИТЬ</button>
+                <br>
+                <a href="cart.html" class="back-link">← Вернуться в корзину</a>
+            </div>
+        </section>
+    </main>
+
+    <footer class="footer">
+        <div class="container">
+            <p>&copy; 2024 Fight Club Coffee. Учебный проект.</p>
+        </div>
+    </footer>
+
+    <script src="script.js"></script>
+</body>
+</html>
