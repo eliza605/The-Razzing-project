@@ -364,5 +364,39 @@
             updateCatalog();
         });
     </script>
+    <script>
+    // Перерисовка каталога из localStorage (если админ что-то менял в этом браузере)
+    document.addEventListener('DOMContentLoaded', function() {
+        const raw = localStorage.getItem('fightclub_products');
+        if (!raw) return; // нет данных — оставляем HTML как есть
+
+        const products = JSON.parse(raw).filter(p => p.active);
+        const coffeeGrid = document.getElementById('products-coffee');
+        const merchGrid = document.getElementById('products-merch');
+        if (!coffeeGrid || !merchGrid) return;
+
+        function render(container, items) {
+            container.innerHTML = items.map(p => `
+                <article class="product-card" data-category="${p.category}" data-price="${p.price}" data-popular="${p.popularity}">
+                    <img src="${p.imageUrl}" alt="${p.title}" class="product-img">
+                    <div class="product-body">
+                        <h3 class="product-title">${p.title}</h3>
+                        <p class="product-desc">${p.description || ''}</p>
+                        <div class="product-footer">
+                            <p class="product-price">${p.price} ₽</p>
+                            <button class="btn btn-primary add-to-cart">В корзину</button>
+                        </div>
+                    </div>
+                </article>
+            `).join('');
+        }
+
+        render(coffeeGrid, products.filter(p => p.category === 'coffee'));
+        render(merchGrid, products.filter(p => p.category === 'merch'));
+
+        // Перезапускаем фильтры/сортировку, если они были инициализированы
+        if (typeof updateCatalog === 'function') updateCatalog();
+    });
+</script>
 </body>
 </html>
