@@ -1,6 +1,4 @@
 // Единый источник данных о товарах.
-// Картинки лежат рядом с index.html, пути простые: 'espresso.svg'
-
 const PRODUCTS_STORAGE_KEY = 'fightclub_products';
 
 const DEFAULT_PRODUCTS = [
@@ -18,23 +16,65 @@ const DEFAULT_PRODUCTS = [
     { id: 12, title: 'Стикерпак "Мыло"',              price: 200,  category: 'merch',  popularity: 5,  active: true, description: 'Набор стикеров',                      imageUrl: 'stickers.svg' }
 ];
 
-// Товары: из localStorage (если админ что-то менял в этом браузере) или по умолчанию
 function getProducts() {
     try {
         const raw = localStorage.getItem(PRODUCTS_STORAGE_KEY);
         const list = raw ? JSON.parse(raw) : null;
         if (Array.isArray(list)) return list;
     } catch (e) {
-        console.warn('Повреждённые данные товаров в localStorage, используем значения по умолчанию', e);
+        console.warn('Повреждённые данные товаров в localStorage', e);
     }
     return JSON.parse(JSON.stringify(DEFAULT_PRODUCTS));
 }
 
-// Отдельных мобильных файлов больше нет: телефон показывает тот же SVG,
-// обрезанный по центру средствами CSS (aspect-ratio 600/450 + object-fit: cover)
-function getMobileImage() {
-    return '';
+// Локальная заглушка вместо внешнего сервиса — не зависит от интернета
+const NO_IMAGE = 'espresso.svg';
+
+// Все пути, по которым может лежать картинка. Скрипт пробует их по очереди.
+function imageCandidates(url) {
+    const list = [];
+    const push = function (u) { if (u && list.indexOf(u) === -1) list.push(u); };
+    const src = String(url || '').trim();
+    push(src);
+
+    const name = src.split('/').pop();
+    if (name) {
+        push(name);                            // файл лежит рядом с index.html
+        push('img/catalog/desktop/' + name);   // старая структура папок
+        push('img/catalog/mobile/' + name);
+    }
+    push(NO_IMAGE);
+    return list;
 }
 
-// Заглушка, если у товара нет картинки — тоже локальная, без внешних сервисов
-const NO_IMAGE = 'espresso.svg';
+function escAttr(value) {
+    return String(value == null ? '' : value).replace(/[&<>"']/g, function (c) {
+        return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+}
+
+// Готовая разметка картинки с автоматическим перебором путей
+function productImgHtml(product, extraClass) {
+    const list = imageCandidates(product && product.imageUrl ? product.imageUrl : NO_IMAGE);
+    const cls = 'product-img' + (extraClass ? ' ' + extraClass : '');
+    return '<img src="' + escAttr(list[0]) + '"' +
+        ' data-src-list="' + escAttr(list.join('|')) + '" data-src-index="0"' +
+        ' alt="' + escAttr(product ? product.title : '') + '" class="' + cls + '"' +
+        ' width="800" height="420" loading="lazy" onerror="handleImgError(this)">';
+}
+
+// Если картинка не нашлась — пробуем следующий путь, в конце ставим заглушку
+function handleImgError(el) {
+    const list = String(el.dataset.srcList || '').split('|').filter(Boolean);
+    const next = Number(el.dataset.srcIndex || 0) + 1;
+    if (next < list.length) {
+        el.dataset.srcIndex = String(next);
+        el.src = list[next];
+    } else {
+        el.onerror = null;
+        el.classList.add('img-failed');
+    }
+}
+
+// Совместимость со старыми вызовами
+function getMobileImage() { return ''; }
