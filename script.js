@@ -1,163 +1,73 @@
-// ---------- Вспомогательные функции ----------
-function getCart() {
-    try {
-        const cart = JSON.parse(localStorage.getItem('cart'));
-        return Array.isArray(cart) ? cart : [];
-    } catch (e) {
-        return [];
-    }
-}
-
-function escapeHtml(s) {
-    return String(s ?? '').replace(/[&<>"']/g, c => ({
-        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
-    }[c]));
-}
-
-// Подсчёт общего количества товаров в шапке
-function updateCartCount() {
-    const totalQty = getCart().reduce((sum, item) => sum + item.qty, 0);
-    const cartCountDisplay = document.getElementById('cart-count');
-    if (cartCountDisplay) {
-        cartCountDisplay.textContent = totalQty;
-    }
-}
-
-// Добавление товара в корзину
-function addToCart(title, price, img) {
-    const cart = getCart();
-    const existingItem = cart.find(item => item.title === title);
-    if (existingItem) {
-        existingItem.qty += 1;
-    } else {
-        cart.push({ title: title, price: price, img: img, qty: 1 });
-    }
-    localStorage.setItem('cart', JSON.stringify(cart));
-    updateCartCount();
-}
-
-// Визуальное подтверждение на кнопке (исходный текст запоминаем один раз)
-function flashButton(button, text) {
-    if (!button.dataset.originalText) {
-        button.dataset.originalText = button.textContent;
-    }
-    button.textContent = text;
-    button.style.backgroundColor = '#4CAF50';
-    clearTimeout(button._timer);
-    button._timer = setTimeout(function () {
-        button.textContent = button.dataset.originalText;
-        button.style.backgroundColor = '';
-    }, 1000);
-}
-
-// ---------- Избранное ----------
-function getFavorites() {
-    try {
-        const favs = JSON.parse(localStorage.getItem('favorites'));
-        return Array.isArray(favs) ? favs : [];
-    } catch (e) {
-        return [];
-    }
-}
-
-function saveFavorites(favs) {
-    localStorage.setItem('favorites', JSON.stringify(favs));
-}
-
-function isFavorite(title) {
-    return getFavorites().some(f => f.title === title);
-}
-
-// Добавляет товар в избранное или убирает его. Возвращает true, если товар теперь в избранном
-function toggleFavorite(item) {
-    let favs = getFavorites();
-    if (favs.some(f => f.title === item.title)) {
-        favs = favs.filter(f => f.title !== item.title);
-        saveFavorites(favs);
-        return false;
-    }
-    favs.push(item);
-    saveFavorites(favs);
-    return true;
-}
-
-function setFavButton(btn, active) {
-    btn.classList.toggle('active', active);
-    btn.textContent = active ? '♥' : '♡';
-    btn.setAttribute('aria-pressed', active ? 'true' : 'false');
-    btn.title = active ? 'Убрать из избранного' : 'В избранное';
-}
-
-// Проставляет состояние всех сердечек на странице
-function markFavorites() {
-    document.querySelectorAll('.product-card').forEach(function (card) {
-        const btn = card.querySelector('.fav-btn');
-        if (!btn) return;
-        const title = card.querySelector('.product-title').textContent;
-        setFavButton(btn, isFavorite(title));
-    });
-}
-
-// Выход (вызывается на странице профиля)
-function logout() {
-    localStorage.removeItem('currentUser');
-    alert('Вы вышли из клуба.');
-    window.location.href = 'index.html';
-}
-
-document.addEventListener('DOMContentLoaded', function () {
+document.addEventListener('DOMContentLoaded', function() {
 
     // --- 1. МОБИЛЬНОЕ МЕНЮ (БУРГЕР) ---
     const burger = document.getElementById('burger');
     const nav = document.getElementById('nav');
+
     if (burger && nav) {
-        burger.addEventListener('click', function () {
-            nav.classList.toggle('active');
+        burger.setAttribute('aria-expanded', 'false');
+        burger.addEventListener('click', function() {
+            const isOpen = nav.classList.toggle('active');
+            burger.setAttribute('aria-expanded', String(isOpen));
+        });
+        // Закрываем меню после перехода по ссылке
+        nav.addEventListener('click', function(e) {
+            if (e.target.closest('a')) {
+                nav.classList.remove('active');
+                burger.setAttribute('aria-expanded', 'false');
+            }
         });
     }
 
     // --- 2. СЧЁТЧИК КОРЗИНЫ ---
     updateCartCount();
 
-    // --- 3. КЛИКИ ПО КАРТОЧКАМ ТОВАРОВ ---
-    // Делегирование: работает и для карточек, которые отрисованы скриптом позже
-    document.addEventListener('click', function (e) {
+    // --- 3. ДОБАВЛЕНИЕ В КОРЗИНУ ---
+    // Делегирование событий: работает и для карточек, которые были
+    // отрисованы скриптом позже (каталог из localStorage / products.js)
+    document.addEventListener('click', function(e) {
+        const button = e.target.closest('.add-to-cart');
+        if (!button) return;
 
-        // 3.1 Добавление в корзину
-        const cartBtn = e.target.closest('.add-to-cart');
-        if (cartBtn) {
-            const card = cartBtn.closest('.product-card');
-            if (!card) return;
-            const title = card.querySelector('.product-title').textContent;
-            const price = parseInt(card.querySelector('.product-price').textContent.replace(/\D/g, ''), 10);
-            const img = card.querySelector('.product-img').src;
-            addToCart(title, price, img);
-            flashButton(cartBtn, 'Добавлено!');
-            return;
+        const card = button.closest('.product-card');
+        if (!card) return;
+
+        const title = card.querySelector('.product-title').textContent.trim();
+        const price = parseInt(card.querySelector('.product-price').textContent.replace(/\D/g, ''), 10) || 0;
+        const imgEl = card.querySelector('.product-img');
+        const img = imgEl ? imgEl.getAttribute('src') : '';
+
+        const cart = readJSON('cart', []);
+        const safeCart = Array.isArray(cart) ? cart : [];
+        // Позиция опознаётся по названию + цене: два разных товара
+        // с одинаковым названием не должны слиться в одну строку
+        const existingItem = safeCart.find(item => item.title === title && Number(item.price) === price);
+
+        if (existingItem) {
+            existingItem.qty = (Number(existingItem.qty) || 0) + 1;
+        } else {
+            safeCart.push({ title: title, price: price, img: img, qty: 1 });
         }
 
-        // 3.2 Избранное (сердечко)
-        const favBtn = e.target.closest('.fav-btn');
-        if (favBtn) {
-            const card = favBtn.closest('.product-card');
-            if (!card) return;
-            const descEl = card.querySelector('.product-desc');
-            const item = {
-                title: card.querySelector('.product-title').textContent,
-                price: parseInt(card.querySelector('.product-price').textContent.replace(/\D/g, ''), 10),
-                img: card.querySelector('.product-img').src,
-                desc: descEl ? descEl.textContent : ''
-            };
-            setFavButton(favBtn, toggleFavorite(item));
-        }
+        localStorage.setItem('cart', JSON.stringify(safeCart));
+        updateCartCount();
+
+        if (button.dataset.busy) return; // не ломаем текст при быстрых повторных кликах
+        button.dataset.busy = '1';
+        const originalText = button.textContent;
+        button.textContent = 'Добавлено!';
+        button.style.backgroundColor = '#4CAF50';
+        setTimeout(function() {
+            button.textContent = originalText;
+            button.style.backgroundColor = '';
+            delete button.dataset.busy;
+        }, 1000);
     });
 
-    // --- 4. СОСТОЯНИЕ СЕРДЕЧЕК ---
-    markFavorites();
-
-    // --- 5. АВТОРИЗАЦИЯ: «Вход» -> «Личный кабинет» ---
+    // --- 4. ПРОВЕРКА АВТОРИЗАЦИИ ("Вход" -> "Личный кабинет") ---
     const currentUser = localStorage.getItem('currentUser');
     const authLink = document.getElementById('auth-link');
+
     if (authLink) {
         if (currentUser) {
             authLink.textContent = 'Личный кабинет';
@@ -169,16 +79,34 @@ document.addEventListener('DOMContentLoaded', function () {
     }
 });
 
-// Подставляет мобильную версию картинки товара (xxx-mobile.webp) на узких экранах
-function applyResponsiveImages(root) {
-    (root || document).querySelectorAll('img.product-img').forEach(img => {
-        const m = (img.getAttribute('src') || '').match(/^(images\/products\/[\w-]+)\.webp$/);
-        if (!m || img.parentElement.tagName === 'PICTURE') return;
-        const pic = document.createElement('picture');
-        pic.style.display = 'block';
-        pic.innerHTML = `<source media="(max-width: 600px)" srcset="${m[1]}-mobile.webp">`;
-        img.parentNode.insertBefore(pic, img);
-        pic.appendChild(img);
-    });
+// Безопасное чтение JSON из localStorage (повреждённые данные не роняют страницу)
+function readJSON(key, fallback) {
+    try {
+        const value = JSON.parse(localStorage.getItem(key));
+        return value === null ? fallback : value;
+    } catch (e) {
+        return fallback;
+    }
 }
-document.addEventListener('DOMContentLoaded', () => applyResponsiveImages());
+
+// Экранирование текста перед вставкой в innerHTML
+function escapeHtml(s) {
+    return String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+}
+
+// Общее количество товаров в корзине
+function updateCartCount() {
+    const cart = readJSON('cart', []);
+    const totalQty = Array.isArray(cart) ? cart.reduce((sum, item) => sum + (Number(item.qty) || 0), 0) : 0;
+    const cartCountDisplay = document.getElementById('cart-count');
+    if (cartCountDisplay) {
+        cartCountDisplay.textContent = totalQty;
+    }
+}
+
+// Выход (вызывается на странице профиля)
+function logout() {
+    localStorage.removeItem('currentUser');
+    alert('Вы вышли из клуба.');
+    window.location.href = 'index.html';
+}
