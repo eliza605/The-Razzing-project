@@ -4,7 +4,6 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Админ-панель | Fight Club Coffee</title>
-    <base href="/The-Razzing-project/">
     <style>
         :root { --bg:#121212; --card:#1e1e1e; --accent:#ff2a6d; --text:#f5f5f5; --muted:#888; }
         * { box-sizing:border-box; margin:0; padding:0; }
@@ -81,7 +80,7 @@
     <div class="panel">
         <h2 style="margin-bottom:16px;">Экспорт / Импорт</h2>
         <p style="color:var(--muted); font-size:14px; margin-bottom:12px;">
-            Скопируйте JSON и вставьте его в <code>catalog.js</code> как <code>DEFAULT_PRODUCTS</code>, чтобы изменения увидели все посетители.
+            Изменения сохраняются только в этом браузере (localStorage). Чтобы их увидели все посетители, скопируйте JSON и перенесите товары в <code>catalog.html</code> вручную.
         </p>
         <textarea id="export-area" rows="6" style="width:100%; background:#0d0d0d; color:#6bff8f; border:1px solid #333; padding:10px; border-radius:4px; font-family:monospace; font-size:12px;"></textarea>
         <div style="margin-top:12px; display:flex; gap:10px;">
@@ -136,7 +135,9 @@
         { id: 7, title: 'Футболка "Первое правило"', price: 1500, category: 'merch', popularity: 10, active: true, description: 'Не упоминать о ...', imageUrl: 'https://placehold.co/400x200/1e1e1e/ff2a6d?text=Merch+1' },
         { id: 8, title: 'Мыло ручной работы "Розовое"', price: 500, category: 'merch', popularity: 9, active: true, description: 'Натуральное, с ароматом розы', imageUrl: 'https://placehold.co/400x200/1e1e1e/ff2a6d?text=Merch+2' },
         { id: 9, title: 'Кружка "I am Jack\'s Coffee"', price: 800, category: 'merch', popularity: 8, active: true, description: 'Керамика, 350 мл', imageUrl: 'https://placehold.co/400x200/1e1e1e/ff2a6d?text=Merch+3' },
-        { id: 10, title: 'Худи "Fight Club"', price: 3500, category: 'merch', popularity: 7, active: true, description: 'Плотный хлопок, чёрный', imageUrl: 'https://placehold.co/400x200/1e1e1e/ff2a6d?text=Merch+4' }
+        { id: 10, title: 'Худи "Fight Club"', price: 3500, category: 'merch', popularity: 7, active: true, description: 'Хлопок 50%, Полиэстер 50%, чёрный', imageUrl: 'https://placehold.co/400x200/1e1e1e/ff2a6d?text=Merch+4' },
+        { id: 11, title: 'Шоппер "Проект Разгром"', price: 600, category: 'merch', popularity: 6, active: true, description: 'Холщовая сумка', imageUrl: 'https://placehold.co/400x200/1e1e1e/ff2a6d?text=Merch+5' },
+        { id: 12, title: 'Стикерпак "Мыло"', price: 200, category: 'merch', popularity: 5, active: true, description: 'Набор стикеров', imageUrl: 'https://placehold.co/400x200/1e1e1e/ff2a6d?text=Merch+6' }
     ];
 
     let products = [];
@@ -251,12 +252,18 @@
 
     function copyExport() {
         const area = document.getElementById('export-area');
-        area.select();
-        document.execCommand('copy');
-        alert('JSON скопирован в буфер обмена');
+        if (!area.value) exportData();
+        const done = () => alert('JSON скопирован в буфер обмена');
+        if (navigator.clipboard) {
+            navigator.clipboard.writeText(area.value).then(done).catch(() => { area.select(); document.execCommand('copy'); done(); });
+        } else {
+            area.select(); document.execCommand('copy'); done();
+        }
     }
 
     // ========== СТАРТ ==========
+    document.getElementById('login-pass').addEventListener('keydown', e => { if (e.key === 'Enter') doLogin(); });
+
     if (sessionStorage.getItem(SESSION_KEY) === '1') {
         showAdmin();
     }
