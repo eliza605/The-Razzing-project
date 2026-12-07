@@ -5,41 +5,32 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Кофейня "Бойцовский клуб" | Доставка кофе</title>
     <meta name="description" content="Брутальный кофе для настоящих бойцов. Доставка эспрессо, латте и мерча прямо в ваш офис.">
-    
-    <!-- Подключение шрифтов -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Oswald:wght@400;700&family=Roboto:wght@400;700&display=swap" rel="stylesheet">
-    
-    <!-- Подключение стилей -->
     <link rel="stylesheet" href="style.css">
 </head>
 <body>
 
-    <!-- ШАПКА -->
     <header class="header">
         <div class="container header-inner">
             <a href="index.html" class="logo">FIGHT CLUB COFFEE</a>
-            
+
             <nav class="nav" id="nav">
                 <a href="index.html" class="nav-link active">Главная</a>
                 <a href="catalog.html" class="nav-link">Каталог</a>
-                <!-- Вот та самая ссылка с id="auth-link" -->
                 <a href="login.html" class="nav-link" id="auth-link">Вход</a>
             </nav>
 
             <div class="header-actions">
-                <a href="cart.html" class="cart-btn" style="text-decoration: none;">Корзина (<span id="cart-count">0</span>)</a>
-                <button class="burger" id="burger" aria-label="Открыть меню">
-                    <span></span>
-                    <span></span>
-                    <span></span>
+                <a href="cart.html" class="cart-btn">Корзина (<span id="cart-count">0</span>)</a>
+                <button class="burger" id="burger" aria-label="Открыть меню" aria-expanded="false">
+                    <span></span><span></span><span></span>
                 </button>
             </div>
         </div>
     </header>
 
-    <!-- ОСНОВНОЙ КОНТЕНТ -->
     <main>
         <!-- Баннер -->
         <section class="hero">
@@ -53,44 +44,53 @@
         <!-- Популярные товары -->
         <section class="catalog container" id="catalog">
             <h2 class="section-title">Популярные сорта</h2>
-            
-            <div class="products-grid">
-                <!-- Карточка 1 -->
-                <article class="product-card">
-                    <img src="https://placehold.co/400x200/1e1e1e/ff2a6d?text=Coffee+1" alt="Эспрессо Тайлер Дёрден" class="product-img">
-                    <h3 class="product-title">Эспрессо "Тайлер Дёрден"</h3>
-                    <p class="product-price">250 ₽</p>
-                    <button class="btn btn-primary add-to-cart">В корзину</button>
-                </article>
 
-                <!-- Карточка 2 -->
-                <article class="product-card">
-                    <img src="https://placehold.co/400x200/1e1e1e/ff2a6d?text=Coffee+2" alt="Латте Проект Разгром" class="product-img">
-                    <h3 class="product-title">Латте "Проект Разгром"</h3>
-                    <p class="product-price">320 ₽</p>
-                    <button class="btn btn-primary add-to-cart">В корзину</button>
-                </article>
-
-                <!-- Карточка 3 -->
-                <article class="product-card">
-                    <img src="https://placehold.co/400x200/1e1e1e/ff2a6d?text=Coffee+3" alt="Капучино Мыло" class="product-img">
-                    <h3 class="product-title">Капучино "Мыло"</h3>
-                    <p class="product-price">300 ₽</p>
-                    <button class="btn btn-primary add-to-cart">В корзину</button>
-                </article>
-            </div>
+            <div class="products-grid" id="popular-grid"></div>
         </section>
     </main>
 
-    <!-- ПОДВАЛ -->
     <footer class="footer">
         <div class="container">
-            <p>&copy; 2026 Fight Club Coffee. Учебный проект.</p>
+            <p>&copy; 2024 Fight Club Coffee. Учебный проект.</p>
             <p>г. Москва, ул. Бойцовская, д. 1. Тел: +7 (999) 123-45-67</p>
         </div>
     </footer>
 
-    <!-- Подключение скриптов -->
+    <script src="products.js"></script>
     <script src="script.js"></script>
+
+    <script>
+        // Три самых популярных товара берём из общего списка, а не хардкодим в HTML:
+        // правки в админке сразу видны и на главной
+        document.addEventListener('DOMContentLoaded', function () {
+            const grid = document.getElementById('popular-grid');
+            if (!grid) return;
+
+            const top = getProducts()
+                .filter(p => p.active)
+                .sort((a, b) => (b.popularity || 0) - (a.popularity || 0))
+                .slice(0, 3);
+
+            grid.innerHTML = top.map(function (p) {
+                const img = p.imageUrl || NO_IMAGE;
+                const mobile = getMobileImage(img);
+                return `
+                <article class="product-card">
+                    <picture>
+                        ${mobile ? `<source media="(max-width: 768px)" srcset="${escapeHtml(mobile)}">` : ''}
+                        <img src="${escapeHtml(img)}" alt="${escapeHtml(p.title)}" class="product-img" width="800" height="420" loading="lazy">
+                    </picture>
+                    <div class="product-body">
+                        <h3 class="product-title">${escapeHtml(p.title)}</h3>
+                        <p class="product-desc">${escapeHtml(p.description || '')}</p>
+                        <div class="product-footer">
+                            <p class="product-price">${Number(p.price) || 0} ₽</p>
+                            <button class="btn btn-primary add-to-cart">В корзину</button>
+                        </div>
+                    </div>
+                </article>`;
+            }).join('');
+        });
+    </script>
 </body>
 </html>
