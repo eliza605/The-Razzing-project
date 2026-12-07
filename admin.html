@@ -14,15 +14,25 @@
         .login-box input { padding:10px; background:#0d0d0d; color:white; border:1px solid #333; border-radius:4px; }
         .btn { padding:10px 18px; background:var(--accent); color:#000; border:none; border-radius:4px; font-weight:700; cursor:pointer; }
         .btn-outline { background:transparent; border:2px solid var(--accent); color:var(--accent); }
+        .btn:hover { opacity:.85; }
         .panel { background:var(--card); border-radius:8px; padding:24px; margin-bottom:24px; }
         .product-form { display:grid; grid-template-columns:1fr 1fr; gap:14px; }
         .product-form label { display:flex; flex-direction:column; gap:6px; font-size:14px; color:var(--muted); }
-        .product-form input, .product-form select, .product-form textarea { padding:10px; background:#0d0d0d; color:white; border:1px solid #333; border-radius:4px; }
+        .product-form input, .product-form select { padding:10px; background:#0d0d0d; color:white; border:1px solid #333; border-radius:4px; }
         .full-width { grid-column:1/-1; }
+        .form-row-preview { display:flex; gap:16px; align-items:flex-start; flex-wrap:wrap; }
+        .form-fields { flex:1; min-width:260px; }
+        .preview-box { width:190px; flex-shrink:0; }
+        .preview-box img { width:190px; height:100px; object-fit:cover; border-radius:6px; border:1px solid #333; background:#0d0d0d; display:block; }
+        .preview-box p { font-size:12px; color:var(--muted); margin-top:6px; line-height:1.4; }
+        .preview-box p.err { color:#ff6b6b; }
         table { width:100%; border-collapse:collapse; font-size:14px; }
         th, td { padding:10px 8px; border-bottom:1px solid #2a2a2a; text-align:left; vertical-align:middle; }
         th { color:var(--muted); font-size:12px; text-transform:uppercase; }
+        th.sortable { cursor:pointer; user-select:none; }
+        th.sortable:hover { color:var(--accent); }
         .thumb { width:64px; height:34px; object-fit:cover; border-radius:3px; background:#0d0d0d; display:block; }
+        .thumb.broken { opacity:.4; }
         .actions { display:flex; gap:6px; flex-wrap:wrap; }
         .actions button { background:none; border:1px solid #333; color:var(--text); padding:4px 10px; border-radius:4px; cursor:pointer; font-size:12px; }
         .actions button:hover { border-color:var(--accent); color:var(--accent); }
@@ -30,8 +40,20 @@
         .error { color:#ff6b6b; font-size:14px; }
         .note { color:var(--muted); font-size:13px; line-height:1.6; }
         .table-wrap { overflow-x:auto; }
+        .table-top { display:flex; gap:10px; align-items:center; flex-wrap:wrap; margin-bottom:14px; }
+        .table-top input[type="search"] { flex:1; min-width:180px; padding:8px 12px; background:#0d0d0d; color:white; border:1px solid #333; border-radius:4px; }
+        .table-top select { padding:8px; background:#0d0d0d; color:white; border:1px solid #333; border-radius:4px; }
+        .badge { display:inline-block; padding:2px 8px; border-radius:10px; font-size:12px; }
+        .badge-on { background:#12331e; color:#6bff8f; }
+        .badge-off { background:#331212; color:#ff6b6b; }
+        .stats { display:flex; gap:12px; flex-wrap:wrap; margin-bottom:24px; }
+        .stat { background:var(--card); border:1px solid #2a2a2a; border-radius:8px; padding:14px 20px; flex:1; min-width:150px; }
+        .stat b { display:block; font-size:26px; color:var(--accent); }
+        .stat span { font-size:12px; color:var(--muted); text-transform:uppercase; }
         @media (max-width:640px) {
             .product-form { grid-template-columns:1fr; }
+            .preview-box { width:100%; }
+            .preview-box img { width:100%; }
             body { padding:20px 12px; }
         }
     </style>
@@ -52,36 +74,83 @@
 <div class="container hidden" id="admin-view">
     <div style="display:flex; justify-content:space-between; align-items:center; gap:12px; margin-bottom:24px; flex-wrap:wrap;">
         <h1>Управление товарами</h1>
-        <button class="btn btn-outline" id="logout-btn">Выйти</button>
+        <div style="display:flex; gap:10px;">
+            <a href="catalog.html" class="btn btn-outline" style="text-decoration:none;">На сайт</a>
+            <button class="btn btn-outline" id="logout-btn">Выйти</button>
+        </div>
+    </div>
+
+    <div class="stats">
+        <div class="stat"><b id="stat-total">0</b><span>Всего товаров</span></div>
+        <div class="stat"><b id="stat-active">0</b><span>Активных</span></div>
+        <div class="stat"><b id="stat-hidden">0</b><span>Скрытых</span></div>
     </div>
 
     <div class="panel">
         <h2 style="margin-bottom:16px;" id="form-title">Добавить товар</h2>
         <form class="product-form" id="product-form">
             <input type="hidden" id="p-id">
-            <label>Название <input type="text" id="p-title" required></label>
-            <label>Цена (₽) <input type="number" id="p-price" min="0" step="1" required></label>
-            <label>Категория
-                <select id="p-category">
-                    <option value="coffee">Кофе</option>
-                    <option value="merch">Мерч</option>
-                </select>
-            </label>
-            <label>Популярность (0–10) <input type="number" id="p-popularity" min="0" max="10" step="1" value="0"></label>
-            <label class="full-width">Описание <input type="text" id="p-description"></label>
-            <label class="full-width">Ссылка на картинку <input type="text" id="p-imageUrl" placeholder="img/catalog/desktop/espresso.svg"></label>
-                       <div class="full-width" style="display:flex; gap:10px;">
-                <button type="submit" class="btn">Сохранить</button>
-                <button type="button" class="btn btn-outline" id="reset-btn">Сбросить</button>
+            <div class="form-row-preview full-width">
+                <div class="form-fields product-form">
+                    <label>Название <input type="text" id="p-title" required></label>
+                    <label>Цена (₽) <input type="number" id="p-price" min="0" step="1" required></label>
+                    <label>Категория
+                        <select id="p-category">
+                            <option value="coffee">Кофе</option>
+                            <option value="merch">Мерч</option>
+                        </select>
+                    </label>
+                    <label>Популярность (0–10) <input type="number" id="p-popularity" min="0" max="10" step="1" value="0"></label>
+                    <label class="full-width">Описание <input type="text" id="p-description"></label>
+                    <label class="full-width">Имя файла картинки <input type="text" id="p-imageUrl" placeholder="espresso.svg" list="img-list"></label>
+                    <div class="full-width" style="display:flex; gap:10px;">
+                        <button type="submit" class="btn">Сохранить</button>
+                        <button type="button" class="btn btn-outline" id="reset-btn">Сбросить</button>
+                    </div>
+                </div>
+                <div class="preview-box">
+                    <img id="preview-img" src="espresso.svg" alt="Превью картинки">
+                    <p id="preview-note">Превью обновляется по мере ввода имени файла.</p>
+                </div>
             </div>
+            <datalist id="img-list">
+                <option value="espresso.svg"></option>
+                <option value="latte.svg"></option>
+                <option value="cappuccino.svg"></option>
+                <option value="americano.svg"></option>
+                <option value="flat-white.svg"></option>
+                <option value="raf.svg"></option>
+                <option value="tshirt.svg"></option>
+                <option value="soap.svg"></option>
+                <option value="mug.svg"></option>
+                <option value="hoodie.svg"></option>
+                <option value="shopper.svg"></option>
+                <option value="stickers.svg"></option>
+            </datalist>
         </form>
     </div>
 
     <div class="panel">
         <h2 style="margin-bottom:16px;">Товары</h2>
+        <div class="table-top">
+            <input type="search" id="table-search" placeholder="Поиск по названию…">
+            <select id="table-filter">
+                <option value="all">Все категории</option>
+                <option value="coffee">Только кофе</option>
+                <option value="merch">Только мерч</option>
+            </select>
+        </div>
         <div class="table-wrap">
             <table>
-                <thead><tr><th>Фото</th><th>Название</th><th>Категория</th><th>Цена</th><th>Активен</th><th>Действия</th></tr></thead>
+                <thead><tr>
+                    <th>Фото</th>
+                    <th class="sortable" data-sort="title">Название ⇅</th>
+                    <th>Категория</th>
+                    <th class="sortable" data-sort="price">Цена ⇅</th>
+                    <th class="sortable" data-sort="popularity">Попул. ⇅</th>
+                    <th>Активен</th>
+                    <th>Действия</th>
+                </tr></thead>
                 <tbody id="products-tbody"></tbody>
             </table>
         </div>
@@ -91,8 +160,8 @@
         <h2 style="margin-bottom:16px;">Экспорт / Импорт</h2>
         <p class="note" style="margin-bottom:12px;">
             Изменения в этой панели видны только в вашем браузере (localStorage).
-            Чтобы их увидели все посетители, скопируйте JSON и замените массив
-            <code>DEFAULT_PRODUCTS</code> в <code>products.js</code>.
+            Чтобы их увидели все посетители, нажмите «Показать JSON», скопируйте его
+            и замените массив <code>DEFAULT_PRODUCTS</code> в <code>products.js</code>.
         </p>
         <textarea id="export-area" rows="8" style="width:100%; background:#0d0d0d; color:#6bff8f; border:1px solid #333; padding:10px; border-radius:4px; font-family:monospace; font-size:12px;" spellcheck="false"></textarea>
         <div style="margin-top:12px; display:flex; gap:10px; flex-wrap:wrap;">
@@ -107,6 +176,7 @@
 <script src="products.js"></script>
 <script>
     // ВНИМАНИЕ: пароль лежит в открытом виде в файле. Для учебного проекта
+    // это допустимо, для реального сайта так делать нельзя — нужен сервер.
     const ADMIN_USER = 'admin';
     const ADMIN_PASS = 'fightclub2024';
 
@@ -114,6 +184,10 @@
     const SESSION_KEY = 'fightclub_admin_session';
 
     let products = [];
+    let searchQuery = '';
+    let categoryFilter = 'all';
+    let sortKey = '';
+    let sortDir = 1; // 1 = по возрастанию, -1 = по убыванию
 
     // ========== АВТОРИЗАЦИЯ ==========
     function doLogin() {
@@ -124,6 +198,7 @@
             showAdmin();
         } else {
             document.getElementById('login-error').classList.remove('hidden');
+            document.getElementById('login-pass').value = '';
         }
     }
 
@@ -147,23 +222,60 @@
         localStorage.setItem(STORAGE_KEY, JSON.stringify(products));
     }
 
+    // ========== СТАТИСТИКА ==========
+    function renderStats() {
+        const total = products.length;
+        const active = products.filter(p => p.active !== false).length;
+        document.getElementById('stat-total').textContent = total;
+        document.getElementById('stat-active').textContent = active;
+        document.getElementById('stat-hidden').textContent = total - active;
+    }
+
     // ========== ТАБЛИЦА ==========
+    function escapeHtml(s) {
+        return String(s).replace(/[&<>"']/g, c =>
+            ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+    }
+
+    function visibleProducts() {
+        let list = products.slice();
+        if (searchQuery) {
+            const q = searchQuery.toLowerCase();
+            list = list.filter(p => String(p.title).toLowerCase().includes(q));
+        }
+        if (categoryFilter !== 'all') {
+            list = list.filter(p => p.category === categoryFilter);
+        }
+        if (sortKey) {
+            list.sort((a, b) => {
+                const va = sortKey === 'title' ? String(a[sortKey]).localeCompare(String(b[sortKey]), 'ru')
+                                               : (Number(a[sortKey]) || 0) - (Number(b[sortKey]) || 0);
+                return va * sortDir;
+            });
+        }
+        return list;
+    }
+
     function renderTable() {
+        renderStats();
         const tbody = document.getElementById('products-tbody');
-        if (!products.length) {
-            tbody.innerHTML = '<tr><td colspan="6" style="text-align:center;color:#888;">Товаров нет</td></tr>';
+        const list = visibleProducts();
+        if (!list.length) {
+            tbody.innerHTML = '<tr><td colspan="7" style="text-align:center;color:#888;">Товаров не найдено</td></tr>';
             return;
         }
-        tbody.innerHTML = products.map(p => `
+        tbody.innerHTML = list.map(p => `
             <tr>
-                <td><img class="thumb" src="${escapeHtml(p.imageUrl || NO_IMAGE)}" alt="" loading="lazy"></td>
+                <td><img class="thumb" src="${escapeHtml(p.imageUrl || NO_IMAGE)}" alt="" loading="lazy"
+                     onerror="this.classList.add('broken');this.src='${NO_IMAGE}'"></td>
                 <td>${escapeHtml(p.title)}</td>
                 <td>${p.category === 'coffee' ? 'Кофе' : 'Мерч'}</td>
                 <td>${Number(p.price) || 0} ₽</td>
-                <td>${p.active ? 'Да' : 'Нет'}</td>
+                <td>${Number(p.popularity) || 0}</td>
+                <td><span class="badge ${p.active !== false ? 'badge-on' : 'badge-off'}">${p.active !== false ? 'Да' : 'Нет'}</span></td>
                 <td class="actions">
                     <button type="button" data-action="edit" data-id="${p.id}">Изм.</button>
-                    <button type="button" data-action="toggle" data-id="${p.id}">${p.active ? 'Скрыть' : 'Показать'}</button>
+                    <button type="button" data-action="toggle" data-id="${p.id}">${p.active !== false ? 'Скрыть' : 'Показать'}</button>
                     <button type="button" data-action="delete" data-id="${p.id}">Удалить</button>
                 </td>
             </tr>`).join('');
@@ -176,6 +288,26 @@
         if (btn.dataset.action === 'edit') editProduct(id);
         else if (btn.dataset.action === 'toggle') toggleProduct(id);
         else if (btn.dataset.action === 'delete') deleteProduct(id);
+    });
+
+    // Поиск и фильтр
+    document.getElementById('table-search').addEventListener('input', function () {
+        searchQuery = this.value.trim();
+        renderTable();
+    });
+    document.getElementById('table-filter').addEventListener('change', function () {
+        categoryFilter = this.value;
+        renderTable();
+    });
+
+    // Сортировка по клику на заголовок
+    document.querySelectorAll('th.sortable').forEach(th => {
+        th.addEventListener('click', function () {
+            const key = this.dataset.sort;
+            if (sortKey === key) sortDir = -sortDir;
+            else { sortKey = key; sortDir = 1; }
+            renderTable();
+        });
     });
 
     // ========== CRUD ==========
@@ -226,20 +358,23 @@
         document.getElementById('p-description').value = p.description || '';
         document.getElementById('p-imageUrl').value = p.imageUrl || '';
         document.getElementById('form-title').textContent = 'Редактировать: ' + p.title;
+        updatePreview();
         window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
     function toggleProduct(id) {
         const p = products.find(x => Number(x.id) === id);
         if (!p) return;
-        p.active = !p.active;
+        p.active = !(p.active !== false);
         saveToStorage();
         renderTable();
     }
 
     function deleteProduct(id) {
-        if (!confirm('Удалить товар?')) return;
-        products = products.filter(p => Number(p.id) !== id);
+        const p = products.find(x => Number(x.id) === id);
+        if (!p) return;
+        if (!confirm('Удалить товар «' + p.title + '»?')) return;
+        products = products.filter(x => Number(x.id) !== id);
         saveToStorage();
         renderTable();
     }
@@ -248,7 +383,32 @@
         document.getElementById('product-form').reset();
         document.getElementById('p-id').value = '';
         document.getElementById('form-title').textContent = 'Добавить товар';
+        updatePreview();
     }
+
+    // ========== ПРЕВЬЮ КАРТИНКИ ==========
+    function updatePreview() {
+        const img = document.getElementById('preview-img');
+        const note = document.getElementById('preview-note');
+        const name = document.getElementById('p-imageUrl').value.trim();
+        img.classList.remove('broken');
+        note.classList.remove('err');
+        if (!name) {
+            img.src = NO_IMAGE;
+            note.textContent = 'Пусто — на сайте покажется заглушка ' + NO_IMAGE;
+            return;
+        }
+        img.src = name;
+        note.textContent = 'Файл: ' + name + '. Если картинка не видна — проверьте, что такой файл лежит рядом с index.html.';
+    }
+
+    document.getElementById('p-imageUrl').addEventListener('input', updatePreview);
+    document.getElementById('preview-img').addEventListener('error', function () {
+        this.classList.add('broken');
+        const note = document.getElementById('preview-note');
+        note.classList.add('err');
+        note.textContent = 'Ошибка: файл «' + this.getAttribute('src') + '» не найден.';
+    });
 
     // ========== ЭКСПОРТ / ИМПОРТ ==========
     function exportData() {
