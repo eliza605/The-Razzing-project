@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 420" width="800" height="420" role="img" aria-label="Чёрная футболка с принтом Первое правило">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#181116"/>
+      <stop offset="1" stop-color="#0a080a"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="50%" cy="50%" r="58%">
+      <stop offset="0" stop-color="#ff2a6d" stop-opacity=".45"/>
+      <stop offset="55%" stop-color="#a5113f" stop-opacity=".18"/>
+      <stop offset="100%" stop-color="#0a080a" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="fabric" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#2a2a2e"/>
+      <stop offset=".5" stop-color="#151517"/>
+      <stop offset="1" stop-color="#0c0c0e"/>
+    </linearGradient>
+  </defs>
+  <rect width="800" height="420" fill="url(#bg)"/>
+  <rect width="800" height="420" fill="url(#glow)"/>
+  <ellipse cx="400" cy="392" rx="152" ry="14" fill="#000" opacity=".5"/>
+  <g fill="none" stroke="#5a5a60" stroke-width="5" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M400 66 v-12 a11 11 0 1 0 -11 -11"/>
+    <path d="M400 66 L320 114 H480 Z"/>
+  </g>
+  <path d="M352 120 L300 132 L228 166 L254 228 L302 210 L302 372 a9 9 0 0 0 9 9 h178 a9 9 0 0 0 9 -9 V210 L546 228 L572 166 L500 132 L448 120 C436 150 364 150 352 120 Z"
+        fill="url(#fabric)" stroke="#3a3a40" stroke-width="3" stroke-linejoin="round"/>
+  <path d="M352 120 C364 150 436 150 448 120" fill="none" stroke="#4a4a52" stroke-width="6"/>
+  <circle cx="400" cy="250" r="42" fill="#ff2a6d"/>
+  <text x="400" y="267" font-family="Oswald, Arial Narrow, sans-serif" font-size="48" font-weight="700" fill="#0a0a0a" text-anchor="middle">1</text>
+  <text x="400" y="312" font-family="Oswald, Arial Narrow, sans-serif" font-size="17" font-weight="700" fill="#fff" text-anchor="middle" letter-spacing="3">FIRST RULE</text>
+  <path d="M330 214 q14 70 4 158" stroke="#000" stroke-width="3" fill="none" opacity=".35"/>
+  <path d="M470 214 q-14 70 -4 158" stroke="#000" stroke-width="3" fill="none" opacity=".35"/>
+</svg>
