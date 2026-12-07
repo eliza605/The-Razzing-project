@@ -89,3 +89,5 @@ function orderStatus(o) {
     if (m < 6) return { label: 'В доставке', color: '#ffb703' };
     return { label: 'Выполнен', color: '#4CAF50' };
 }
+
+
