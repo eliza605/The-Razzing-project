@@ -1,7 +1,6 @@
 <!DOCTYPE html>
 <html lang="ru">
 <head>
-    <base href="/The-Razzing-project/">
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Личный кабинет | Бойцовский клуб</title>
@@ -43,10 +42,26 @@
         /* Стили для истории заказов */
         .order-item { border: 1px solid #444; padding: 15px; margin-bottom: 15px; border-radius: 4px; }
         .order-status { color: #4CAF50; font-weight: bold; }
+
+        /* Стили для избранного */
+        .fav-item {
+            display: flex; align-items: center; gap: 20px;
+            border: 1px solid #444; border-radius: 4px;
+            padding: 15px; margin-bottom: 15px;
+        }
+        .fav-item img { width: 120px; height: 60px; object-fit: cover; border-radius: 4px; }
+        .fav-info { flex-grow: 1; }
+        .fav-info h3 { font-size: 18px; margin-bottom: 4px; }
+        .fav-info p { color: var(--text-muted); font-size: 13px; }
+        .fav-price { color: var(--accent-color); font-weight: 700; font-size: 18px; margin-top: 4px; }
+        .fav-actions { display: flex; flex-direction: column; gap: 8px; }
+        .fav-actions .btn { padding: 8px 14px; font-size: 14px; }
+        .fav-remove { background: #444; }
         
         @media (max-width: 768px) {
             .profile-container { flex-direction: column; }
             .profile-sidebar { width: 100%; }
+            .fav-item { flex-direction: column; text-align: center; }
         }
     </style>
 </head>
@@ -131,7 +146,7 @@
                 <!-- Вкладка 3: Избранное -->
                 <div id="tab-favorites" class="tab-content">
                     <h2>ИЗБРАННОЕ</h2>
-                    <p style="color: var(--text-muted);">Вы пока не добавили ни одного товара в избранное.</p>
+                    <div id="favorites-list"></div>
                 </div>
 
             </section>
@@ -144,13 +159,13 @@
         // 1. Проверка авторизации
         const currentUser = localStorage.getItem('currentUser');
         if (!currentUser) {
-            window.location.href = 'login.html';
+            window.location.replace('login.html');
         }
 
         // 2. Загрузка данных профиля
         // Если профиль сохранен в памяти, берем его. Если нет - создаем дефолтный.
         let userProfile = JSON.parse(localStorage.getItem('userProfile'));
-        if (!userProfile || userProfile.email !== currentUser) {
+        if (currentUser && (!userProfile || userProfile.email !== currentUser)) {
             userProfile = {
                 email: currentUser,
                 name: "Имя Бойца",
@@ -158,6 +173,7 @@
             };
             localStorage.setItem('userProfile', JSON.stringify(userProfile));
         }
+        userProfile = userProfile || { email: '', name: '', phone: '' };
 
         // Отображаем данные на странице
         function renderProfile() {
@@ -205,7 +221,6 @@
             renderProfile();
             toggleEditMode();
             
-            // Просто визуальное подтверждение (можно заменить на красивый тост)
             alert("Профиль успешно обновлен!");
         }
 
@@ -216,6 +231,48 @@
             document.getElementById(tabId).classList.add('active');
             btnElement.classList.add('active');
         }
+
+        // 6. Избранное
+        function renderFavorites() {
+            const favs = getFavorites();
+            const box = document.getElementById('favorites-list');
+
+            if (favs.length === 0) {
+                box.innerHTML = '<p style="color: var(--text-muted);">Вы пока не добавили ни одного товара в избранное. Нажмите ♡ на карточке товара в каталоге.</p>';
+                return;
+            }
+
+            box.innerHTML = favs.map((f, i) => `
+                <div class="fav-item">
+                    <img src="${escapeHtml(f.img)}" alt="${escapeHtml(f.title)}">
+                    <div class="fav-info">
+                        <h3>${escapeHtml(f.title)}</h3>
+                        <p>${escapeHtml(f.desc || '')}</p>
+                        <p class="fav-price">${Number(f.price) || 0} ₽</p>
+                    </div>
+                    <div class="fav-actions">
+                        <button class="btn btn-primary" onclick="addFavToCart(${i}, this)">В корзину</button>
+                        <button class="btn fav-remove" onclick="removeFavorite(${i})">Убрать</button>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function addFavToCart(index, btn) {
+            const f = getFavorites()[index];
+            if (!f) return;
+            addToCart(f.title, f.price, f.img);
+            flashButton(btn, 'Добавлено!');
+        }
+
+        function removeFavorite(index) {
+            const favs = getFavorites();
+            favs.splice(index, 1);
+            saveFavorites(favs);
+            renderFavorites();
+        }
+
+        renderFavorites();
     </script>
 </body>
 </html>
