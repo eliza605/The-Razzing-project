@@ -41,10 +41,48 @@
 
         .empty-cart { text-align: center; padding: 50px 0; color: var(--text-muted); }
 
+        /* ---- Окно оплаты ---- */
+        .checkout-overlay {
+            position: fixed; inset: 0; background: rgba(0,0,0,.75);
+            display: flex; align-items: flex-start; justify-content: center;
+            padding: 40px 16px; overflow-y: auto; z-index: 200;
+        }
+        .checkout-overlay[hidden] { display: none; }
+        .checkout-modal {
+            position: relative; width: 100%; max-width: 460px;
+            background: #141414; border: 1px solid var(--accent-color);
+            border-radius: 8px; padding: 28px;
+        }
+        .checkout-modal h2 { font-size: 22px; margin-bottom: 20px; color: var(--accent-color); }
+        .checkout-close {
+            position: absolute; top: 10px; right: 12px;
+            background: none; border: none; color: #aaa; font-size: 26px; cursor: pointer; line-height: 1;
+        }
+        .checkout-close:hover { color: var(--accent-color); }
+        .co-group { margin-bottom: 14px; }
+        .co-group label { display: block; margin-bottom: 6px; font-size: 13px; color: var(--text-muted); }
+        .co-group input, .co-group select {
+            width: 100%; padding: 11px; background: #0a0a0a; border: 1px solid #444;
+            color: #fff; border-radius: 4px; font-family: var(--font-body); font-size: 15px;
+        }
+        .co-group input:focus, .co-group select:focus { outline: none; border-color: var(--accent-color); }
+        .co-row { display: flex; gap: 12px; }
+        .co-row .co-group { flex: 1; }
+        .card-fields { border-top: 1px solid #2a2a2a; margin-top: 6px; padding-top: 14px; }
+        .card-fields[hidden] { display: none; }
+        .co-error { color: #ff6b6b; font-size: 13px; min-height: 18px; margin-bottom: 8px; }
+        .co-total { font-family: var(--font-heading); font-size: 20px; margin-bottom: 14px; }
+        .co-total span { color: var(--accent-color); }
+        .co-note { color: var(--text-muted); font-size: 12px; line-height: 1.5; margin-top: 12px; }
+        .checkout-success { text-align: center; padding: 10px 0; }
+        .checkout-success h3 { color: #4CAF50; margin-bottom: 14px; }
+        .checkout-success p { margin-bottom: 18px; color: var(--text-muted); }
+
         @media (max-width: 600px) {
             .cart-item { flex-direction: column; text-align: center; }
             .cart-img { width: 100%; max-width: 260px; height: 120px; }
             .cart-summary { text-align: center; }
+            .co-row { flex-direction: column; gap: 0; }
         }
     </style>
 </head>
@@ -82,21 +120,109 @@
 
     <footer class="footer">
         <div class="container">
-            <p>&copy; 2024 Fight Club Coffee. Учебный проект.</p>
+            <p>&copy; 2026 Fight Club Coffee. Учебный проект.</p>
         </div>
     </footer>
 
+    <!-- Окно оформления и оплаты -->
+    <div class="checkout-overlay" id="checkout-overlay" hidden>
+        <div class="checkout-modal" role="dialog" aria-modal="true" aria-labelledby="checkout-title">
+            <button class="checkout-close" id="checkout-close" aria-label="Закрыть">&times;</button>
+            <h2 id="checkout-title">ОФОРМЛЕНИЕ ЗАКАЗА</h2>
+
+            <form id="checkout-form" novalidate>
+                <div class="co-group">
+                    <label for="co-name">Имя</label>
+                    <input type="text" id="co-name" placeholder="Тайлер Дёрден" autocomplete="name">
+                </div>
+                <div class="co-group">
+                    <label for="co-phone">Телефон</label>
+                    <input type="tel" id="co-phone" placeholder="+7 (999) 000-00-00" autocomplete="tel">
+                </div>
+                <div class="co-group">
+                    <label for="co-delivery">Доставка</label>
+                    <select id="co-delivery">
+                        <option value="courier">Курьером</option>
+                        <option value="pickup">Самовывоз из кофейни</option>
+                    </select>
+                </div>
+                <div class="co-group" id="co-address-group">
+                    <label for="co-address">Адрес</label>
+                    <input type="text" id="co-address" placeholder="Город, улица, дом, квартира" autocomplete="street-address">
+                </div>
+                <div class="co-group">
+                    <label for="co-payment">Оплата</label>
+                    <select id="co-payment">
+                        <option value="card">Картой онлайн</option>
+                        <option value="cash">При получении</option>
+                    </select>
+                </div>
+
+                <div class="card-fields" id="card-fields">
+                    <div class="co-group">
+                        <label for="co-card">Номер карты</label>
+                        <input type="text" id="co-card" inputmode="numeric" maxlength="19" placeholder="0000 0000 0000 0000" autocomplete="cc-number">
+                    </div>
+                    <div class="co-row">
+                        <div class="co-group">
+                            <label for="co-exp">Срок действия</label>
+                            <input type="text" id="co-exp" inputmode="numeric" maxlength="5" placeholder="ММ/ГГ" autocomplete="cc-exp">
+                        </div>
+                        <div class="co-group">
+                            <label for="co-cvc">CVC</label>
+                            <input type="password" id="co-cvc" inputmode="numeric" maxlength="3" placeholder="123" autocomplete="cc-csc">
+                        </div>
+                    </div>
+                </div>
+
+                <p class="co-error" id="co-error" role="alert"></p>
+                <div class="co-total">К оплате: <span id="co-total">0 ₽</span></div>
+                <button type="submit" class="btn btn-primary" id="co-submit" style="width:100%;">ОПЛАТИТЬ</button>
+                <p class="co-note">Учебный проект: платёж имитируется, номер карты никуда не отправляется и не сохраняется.</p>
+            </form>
+
+            <div class="checkout-success" id="checkout-success" hidden>
+                <h3>Заказ оформлен</h3>
+                <p id="success-text"></p>
+                <a href="profile.html" class="btn btn-primary">МОИ ЗАКАЗЫ</a>
+            </div>
+        </div>
+    </div>
+
+    <script src="products.js"></script>
     <script src="script.js"></script>
 
     <script>
+        let currentTotal = 0;
+
         document.addEventListener('DOMContentLoaded', function () {
             renderCart();
-            document.getElementById('checkout-btn').addEventListener('click', checkout);
+            document.getElementById('checkout-btn').addEventListener('click', openCheckout);
+            document.getElementById('checkout-close').addEventListener('click', closeCheckout);
+            document.getElementById('checkout-overlay').addEventListener('click', function (e) {
+                if (e.target === this) closeCheckout();
+            });
+            document.getElementById('co-delivery').addEventListener('change', toggleAddress);
+            document.getElementById('co-payment').addEventListener('change', toggleCardFields);
+            document.getElementById('co-card').addEventListener('input', formatCard);
+            document.getElementById('co-exp').addEventListener('input', formatExp);
+            document.getElementById('co-cvc').addEventListener('input', function () {
+                this.value = this.value.replace(/\D/g, '').slice(0, 3);
+            });
+            document.getElementById('checkout-form').addEventListener('submit', submitOrder);
         });
 
         function readCart() {
             const cart = readJSON('cart', []);
             return Array.isArray(cart) ? cart.filter(i => i && i.title) : [];
+        }
+
+        function cartImgHtml(item) {
+            const list = imageCandidates(item.img);
+            return '<img src="' + escapeHtml(list[0]) + '"' +
+                ' data-src-list="' + escapeHtml(list.join('|')) + '" data-src-index="0"' +
+                ' onerror="handleImgError(this)"' +
+                ' alt="' + escapeHtml(item.title) + '" class="cart-img" loading="lazy" width="132" height="70">';
         }
 
         function renderCart() {
@@ -122,16 +248,15 @@
                 const price = Number(item.price) || 0;
                 const qty = Number(item.qty) || 1;
                 total += price * qty;
-                const img = item.img || 'espresso.svg';
                 return `
                     <div class="cart-item">
-                        <img src="${escapeHtml(img)}" alt="${escapeHtml(item.title)}" class="cart-img" loading="lazy" width="132" height="70">
+                        ${cartImgHtml(item)}
                         <div class="cart-info">
                             <h3>${escapeHtml(item.title)}</h3>
                             <p>${price} ₽</p>
                         </div>
                         <div class="cart-qty">
-                            <button type="button" data-action="dec" data-index="${index}" aria-label="Уменьшить количество">−</button>
+                            <button type="button" data-action="dec" data-index="${index}" aria-label="Уменьшить количество">&minus;</button>
                             <span>${qty}</span>
                             <button type="button" data-action="inc" data-index="${index}" aria-label="Увеличить количество">+</button>
                         </div>
@@ -141,11 +266,11 @@
 
             container.innerHTML = html;
             totalPriceEl.textContent = total.toLocaleString('ru-RU') + ' ₽';
+            currentTotal = total;
             summary.style.display = 'block';
             updateCartCount();
         }
 
-        // Один обработчик на весь список — не зависит от перерисовки
         document.getElementById('cart-items-container').addEventListener('click', function (e) {
             const btn = e.target.closest('button[data-action]');
             if (!btn) return;
@@ -172,13 +297,144 @@
             renderCart();
         }
 
-        function checkout() {
+        /* ---------- Оплата ---------- */
+
+        function openCheckout() {
+            if (!readCart().length) return;
+            document.getElementById('co-total').textContent = currentTotal.toLocaleString('ru-RU') + ' ₽';
+            document.getElementById('co-error').textContent = '';
+            document.getElementById('checkout-form').hidden = false;
+            document.getElementById('checkout-success').hidden = true;
+            document.getElementById('checkout-overlay').hidden = false;
+            document.getElementById('co-name').focus();
+        }
+
+        function closeCheckout() {
+            document.getElementById('checkout-overlay').hidden = true;
+        }
+
+        function toggleAddress() {
+            const isCourier = document.getElementById('co-delivery').value === 'courier';
+            document.getElementById('co-address-group').hidden = !isCourier;
+        }
+
+        function toggleCardFields() {
+            const isCard = document.getElementById('co-payment').value === 'card';
+            document.getElementById('card-fields').hidden = !isCard;
+            document.getElementById('co-submit').textContent = isCard ? 'ОПЛАТИТЬ' : 'ОФОРМИТЬ ЗАКАЗ';
+        }
+
+        function formatCard() {
+            const digits = this.value.replace(/\D/g, '').slice(0, 16);
+            this.value = digits.replace(/(.{4})/g, '$1 ').trim();
+        }
+
+        function formatExp() {
+            let d = this.value.replace(/\D/g, '').slice(0, 4);
+            if (d.length >= 3) d = d.slice(0, 2) + '/' + d.slice(2);
+            this.value = d;
+        }
+
+        function luhnOk(num) {
+            let sum = 0;
+            let alt = false;
+            for (let i = num.length - 1; i >= 0; i--) {
+                let d = Number(num[i]);
+                if (alt) { d *= 2; if (d > 9) d -= 9; }
+                sum += d;
+                alt = !alt;
+            }
+            return sum % 10 === 0;
+        }
+
+        function cardError() {
+            const num = document.getElementById('co-card').value.replace(/\D/g, '');
+            if (num.length !== 16) return 'Номер карты должен содержать 16 цифр.';
+            if (!luhnOk(num)) return 'Такого номера карты не существует — проверьте цифры.';
+
+            const exp = document.getElementById('co-exp').value;
+            const m = exp.match(/^(\d{2})\/(\d{2})$/);
+            if (!m) return 'Срок действия укажите в формате ММ/ГГ.';
+            const month = Number(m[1]);
+            const year = 2000 + Number(m[2]);
+            if (month < 1 || month > 12) return 'В сроке действия неверный месяц.';
+            const now = new Date();
+            if (year < now.getFullYear() || (year === now.getFullYear() && month < now.getMonth() + 1)) {
+                return 'Срок действия карты истёк.';
+            }
+
+            if (document.getElementById('co-cvc').value.length !== 3) return 'CVC — три цифры с обратной стороны карты.';
+            return '';
+        }
+
+        function submitOrder(e) {
+            e.preventDefault();
+            const errorEl = document.getElementById('co-error');
+            errorEl.textContent = '';
+
+            const name = document.getElementById('co-name').value.trim();
+            const phone = document.getElementById('co-phone').value.trim();
+            const delivery = document.getElementById('co-delivery').value;
+            const address = document.getElementById('co-address').value.trim();
+            const payment = document.getElementById('co-payment').value;
+
+            if (name.length < 2) { errorEl.textContent = 'Введите имя.'; return; }
+            if (!/^[+\d][\d\s()\-]{5,}$/.test(phone)) { errorEl.textContent = 'Введите телефон, например +7 (999) 000-00-00.'; return; }
+            if (delivery === 'courier' && address.length < 5) { errorEl.textContent = 'Введите адрес доставки.'; return; }
+
+            if (payment === 'card') {
+                const err = cardError();
+                if (err) { errorEl.textContent = err; return; }
+            }
+
             const cart = readCart();
-            if (!cart.length) return;
-            const total = cart.reduce((s, i) => s + (Number(i.price) || 0) * (Number(i.qty) || 1), 0);
-            alert('Заказ оформлен на сумму ' + total.toLocaleString('ru-RU') + ' ₽. (Имитация)');
+            if (!cart.length) { errorEl.textContent = 'Корзина пуста.'; return; }
+
+            const items = cart.map(i => ({
+                title: i.title,
+                price: Number(i.price) || 0,
+                qty: Number(i.qty) || 1,
+                img: i.img || ''
+            }));
+            const total = items.reduce((s, i) => s + i.price * i.qty, 0);
+
+            const order = {
+                number: 'FC-' + String(Date.now()).slice(-6),
+                date: new Date().toISOString(),
+                items: items,
+                total: total,
+                name: name,
+                phone: phone,
+                delivery: delivery,
+                address: delivery === 'courier' ? address : 'Самовывоз',
+                payment: payment === 'card' ? 'Картой онлайн' : 'При получении',
+                status: payment === 'card' ? 'Оплачен' : 'Ожидает оплаты'
+            };
+
+            saveOrder(order);
+
             localStorage.removeItem('cart');
+            updateCartCount();
             renderCart();
+
+            document.getElementById('checkout-form').hidden = true;
+            document.getElementById('checkout-success').hidden = false;
+            document.getElementById('success-text').textContent =
+                order.number + ' на сумму ' + total.toLocaleString('ru-RU') + ' ₽. ' +
+                (payment === 'card' ? 'Оплата прошла, чек придёт на почту.' : 'Оплата при получении.');
+        }
+
+        function ordersOwner() {
+            return localStorage.getItem('currentUser') || 'guest';
+        }
+
+        function saveOrder(order) {
+            const all = readJSON('fightclub_orders', {});
+            const safe = (all && typeof all === 'object' && !Array.isArray(all)) ? all : {};
+            const owner = ordersOwner();
+            if (!Array.isArray(safe[owner])) safe[owner] = [];
+            safe[owner].unshift(order);
+            localStorage.setItem('fightclub_orders', JSON.stringify(safe));
         }
     </script>
 </body>
