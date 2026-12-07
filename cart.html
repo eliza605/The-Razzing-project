@@ -122,10 +122,10 @@
                 const price = Number(item.price) || 0;
                 const qty = Number(item.qty) || 1;
                 total += price * qty;
-                const img = item.img || 'img/catalog/desktop/espresso.svg';
+                const img = item.img || 'espresso.svg';
                 return `
                     <div class="cart-item">
-                        <img src="${escapeHtml(img)}" alt="${escapeHtml(item.title)}" class="cart-img" loading="lazy">
+                        <img src="${escapeHtml(img)}" alt="${escapeHtml(item.title)}" class="cart-img" loading="lazy" width="132" height="70">
                         <div class="cart-info">
                             <h3>${escapeHtml(item.title)}</h3>
                             <p>${price} ₽</p>
@@ -183,4 +183,3 @@
     </script>
 </body>
 </html>
-
