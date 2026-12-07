@@ -1,0 +1,524 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Кофейня "Бойцовский клуб" | Доставка кофе</title>
+    <meta name="description" content="Брутальный кофе для настоящих бойцов. Доставка эспрессо, латте и мерча прямо в ваш офис.">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Oswald:wght@400;700&family=Roboto:wght@400;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css?v=6">
+<style>
+    #popular-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+
+    @media (max-width: 900px) {
+        #popular-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+
+    @media (max-width: 620px) {
+        #popular-grid { grid-template-columns: 1fr; }
+    }
+
+    /* ================= ФУТЕР ================= */
+    .footer {
+        background: #0a0a0a;
+        border-top: 2px solid var(--accent-color, #ff2a6d);
+        padding: 48px 0 24px;
+        margin-top: 60px;
+    }
+
+    .footer-grid {
+        display: grid;
+        grid-template-columns: 1.4fr 1fr 1fr 1.2fr;
+        gap: 32px;
+        margin-bottom: 32px;
+    }
+
+    @media (max-width: 900px) {
+        .footer-grid { grid-template-columns: 1fr 1fr; }
+    }
+
+    @media (max-width: 560px) {
+        .footer-grid { grid-template-columns: 1fr; gap: 24px; }
+    }
+
+    .footer-col h3 {
+        font-family: "Oswald", sans-serif;
+        font-size: 16px;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+        color: var(--accent-color, #ff2a6d);
+        margin-bottom: 16px;
+    }
+
+    .footer-col p,
+    .footer-col a {
+        color: #aaa;
+        font-size: 14px;
+        line-height: 1.7;
+        text-decoration: none;
+        display: block;
+        transition: color 0.2s;
+    }
+
+    .footer-col a:hover { color: #fff; }
+
+    .footer-col .footer-logo {
+        font-family: "Oswald", sans-serif;
+        font-size: 20px;
+        color: #fff;
+        margin-bottom: 12px;
+        display: inline-block;
+    }
+
+    /* Блок техподдержки */
+    .support-block {
+        background: #151515;
+        border: 1px solid #2a2a2a;
+        border-radius: 8px;
+        padding: 16px;
+    }
+
+    .support-block .support-title {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        color: #fff;
+        font-weight: 700;
+        font-size: 14px;
+        margin-bottom: 8px;
+    }
+
+    .support-block .support-hours {
+        color: #888;
+        font-size: 12px;
+        margin-bottom: 12px;
+    }
+
+    .support-btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 6px;
+        width: 100%;
+        padding: 10px 14px;
+        background: var(--accent-color, #ff2a6d);
+        color: #000;
+        border: none;
+        border-radius: 4px;
+        font-family: inherit;
+        font-weight: 700;
+        font-size: 13px;
+        cursor: pointer;
+        transition: filter 0.15s;
+        margin-bottom: 8px;
+    }
+
+    .support-btn:hover { filter: brightness(1.15); }
+
+    .support-links {
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+        margin-top: 10px;
+        padding-top: 10px;
+        border-top: 1px dashed #2a2a2a;
+    }
+
+    .support-links a {
+        font-size: 12px;
+        color: #888;
+    }
+
+    .support-links a:hover { color: var(--accent-color, #ff2a6d); }
+
+    .footer-bottom {
+        border-top: 1px solid #222;
+        padding-top: 20px;
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: space-between;
+        gap: 12px;
+        font-size: 12px;
+        color: #666;
+    }
+
+    .footer-bottom a { color: #888; text-decoration: none; }
+    .footer-bottom a:hover { color: var(--accent-color, #ff2a6d); }
+
+    /* ================= МОДАЛКА ПОДДЕРЖКИ ================= */
+    .modal-overlay {
+        position: fixed;
+        inset: 0;
+        background: rgba(0, 0, 0, 0.75);
+        display: none;
+        align-items: center;
+        justify-content: center;
+        z-index: 1000;
+        padding: 20px;
+    }
+
+    .modal-overlay.open { display: flex; }
+
+    .modal {
+        background: #1a1a1a;
+        border: 1px solid var(--accent-color, #ff2a6d);
+        border-radius: 10px;
+        max-width: 460px;
+        width: 100%;
+        padding: 28px;
+        position: relative;
+        max-height: 90vh;
+        overflow-y: auto;
+    }
+
+    .modal h2 {
+        font-family: "Oswald", sans-serif;
+        color: var(--accent-color, #ff2a6d);
+        font-size: 20px;
+        margin-bottom: 8px;
+    }
+
+    .modal p.modal-sub {
+        color: #888;
+        font-size: 13px;
+        margin-bottom: 20px;
+        line-height: 1.5;
+    }
+
+    .modal-close {
+        position: absolute;
+        top: 12px;
+        right: 14px;
+        background: none;
+        border: none;
+        color: #888;
+        font-size: 24px;
+        cursor: pointer;
+        line-height: 1;
+    }
+
+    .modal-close:hover { color: #fff; }
+
+    .modal label {
+        display: block;
+        font-size: 13px;
+        color: #aaa;
+        margin-bottom: 6px;
+    }
+
+    .modal input,
+    .modal textarea,
+    .modal select {
+        width: 100%;
+        padding: 10px 12px;
+        background: #0d0d0d;
+        color: #fff;
+        border: 1px solid #333;
+        border-radius: 4px;
+        font-family: inherit;
+        font-size: 14px;
+        outline: none;
+        margin-bottom: 14px;
+    }
+
+    .modal input:focus,
+    .modal textarea:focus,
+    .modal select:focus { border-color: var(--accent-color, #ff2a6d); }
+
+    .modal textarea { resize: vertical; min-height: 90px; }
+
+    .modal .modal-actions { display: flex; gap: 10px; margin-top: 4px; }
+
+    .modal .btn-submit {
+        flex: 1;
+        padding: 11px 16px;
+        background: var(--accent-color, #ff2a6d);
+        color: #000;
+        border: none;
+        border-radius: 4px;
+        font-weight: 700;
+        cursor: pointer;
+        font-family: inherit;
+    }
+
+    .modal .btn-cancel {
+        padding: 11px 16px;
+        background: transparent;
+        color: #aaa;
+        border: 1px solid #333;
+        border-radius: 4px;
+        cursor: pointer;
+        font-family: inherit;
+    }
+
+    .modal .btn-cancel:hover { border-color: #666; color: #fff; }
+
+    .modal .success-msg {
+        display: none;
+        background: #1b3a1b;
+        color: #6bff8f;
+        padding: 12px;
+        border-radius: 4px;
+        font-size: 13px;
+        margin-bottom: 14px;
+        text-align: center;
+    }
+
+    .modal .success-msg.show { display: block; }
+</style>
+</head>
+<body>
+
+    <header class="header">
+        <div class="container header-inner">
+            <a href="index.html" class="logo">FIGHT CLUB COFFEE</a>
+
+            <nav class="nav" id="nav">
+                <a href="index.html" class="nav-link active">Главная</a>
+                <a href="catalog.html" class="nav-link">Каталог</a>
+                <a href="login.html" class="nav-link" id="auth-link">Вход</a>
+            </nav>
+
+            <div class="header-actions">
+                <a href="cart.html" class="cart-btn">Корзина (<span id="cart-count">0</span>)</a>
+                <button class="burger" id="burger" aria-label="Открыть меню" aria-expanded="false">
+                    <span></span><span></span><span></span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <main>
+        <!-- Баннер -->
+        <section class="hero">
+            <div class="container">
+                <h1 class="hero-title">ПЕРВОЕ ПРАВИЛО КЛУБА:<br>НЕ ПРОЛИВАЙ КОФЕ</h1>
+                <p class="hero-subtitle">Мы не продаем кофе. Мы продаем бодрость для тех, кто готов сражаться.</p>
+                <a href="catalog.html" class="btn btn-primary">Выбрать напиток</a>
+            </div>
+        </section>
+
+        <!-- Популярные товары -->
+        <section class="catalog container" id="catalog">
+            <h2 class="section-title">Популярные сорта</h2>
+
+            <div class="products-grid" id="popular-grid"></div>
+        </section>
+    </main>
+
+    <!-- ================= ФУТЕР ================= -->
+    <footer class="footer">
+        <div class="container">
+            <div class="footer-grid">
+
+                <!-- О кофейне -->
+                <div class="footer-col">
+                    <a href="index.html" class="footer-logo">FIGHT CLUB COFFEE</a>
+                    <p>Брутальный кофе для тех, кто не привык сдаваться. Свежая обжарка, доставка по Москве и мерч для настоящих бойцов.</p>
+                </div>
+
+                <!-- Навигация -->
+                <div class="footer-col">
+                    <h3>Навигация</h3>
+                    <a href="index.html">Главная</a>
+                    <a href="catalog.html">Каталог</a>
+                    <a href="cart.html">Корзина</a>
+                    <a href="login.html">Вход / Регистрация</a>
+                </div>
+
+                <!-- Контакты -->
+                <div class="footer-col">
+                    <h3>Контакты</h3>
+                    <p>г. Москва,<br>ул. Бойцовская, д. 1</p>
+                    <a href="tel:+79991234567">+7 (999) 123-45-67</a>
+                    <a href="mailto:hello@fightclub-coffee.ru">hello@fightclub-coffee.ru</a>
+                    <p style="margin-top:8px;">Ежедневно 8:00 — 22:00</p>
+                </div>
+
+                <!-- Техническая поддержка -->
+                <div class="footer-col">
+                    <h3>Техподдержка</h3>
+                    <div class="support-block">
+                        <div class="support-title">
+                            <span>🛠️</span> Поддержка сайта
+                        </div>
+                        <div class="support-hours">Отвечаем 9:00 — 21:00 (МСК)</div>
+                        <button class="support-btn" type="button" id="open-support">
+                            ✉️ Написать в поддержку
+                        </button>
+                        <a href="mailto:support@fightclub-coffee.ru" style="font-size:12px; color:#888; text-align:center; display:block;">
+                            support@fightclub-coffee.ru
+                        </a>
+                        <div class="support-links">
+                            <a href="#faq">Частые вопросы (FAQ)</a>
+                            <a href="#" id="report-bug">Сообщить об ошибке</a>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+
+            <div class="footer-bottom">
+                <span>&copy; 2026 Fight Club Coffee. Учебный проект.</span>
+                <span>
+                    <a href="#" id="privacy-link">Политика конфиденциальности</a> ·
+                    <a href="#" id="terms-link">Условия использования</a>
+                </span>
+            </div>
+        </div>
+    </footer>
+
+    <!-- ================= МОДАЛКА ПОДДЕРЖКИ ================= -->
+    <div class="modal-overlay" id="support-modal">
+        <div class="modal" role="dialog" aria-modal="true" aria-labelledby="support-modal-title">
+            <button class="modal-close" type="button" id="close-support" aria-label="Закрыть">×</button>
+            <h2 id="support-modal-title">Техническая поддержка</h2>
+            <p class="modal-sub">Опишите проблему — мы ответим на указанную почту в течение рабочего дня.</p>
+
+            <div class="success-msg" id="support-success">
+                ✅ Обращение отправлено! Мы свяжемся с вами.
+            </div>
+
+            <form id="support-form">
+                <label for="sup-name">Ваше имя</label>
+                <input type="text" id="sup-name" required placeholder="Как к вам обращаться?">
+
+                <label for="sup-email">Email для ответа</label>
+                <input type="email" id="sup-email" required placeholder="you@example.com">
+
+                <label for="sup-topic">Тема обращения</label>
+                <select id="sup-topic">
+                    <option value="site">Ошибка на сайте</option>
+                    <option value="order">Проблема с заказом</option>
+                    <option value="cart">Не работает корзина</option>
+                    <option value="account">Вход / личный кабинет</option>
+                    <option value="other">Другое</option>
+                </select>
+
+                <label for="sup-message">Сообщение</label>
+                <textarea id="sup-message" required placeholder="Что случилось? Опишите подробно..."></textarea>
+
+                <div class="modal-actions">
+                    <button type="submit" class="btn-submit">Отправить</button>
+                    <button type="button" class="btn-cancel" id="cancel-support">Отмена</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script src="products.js"></script>
+    <script src="script.js"></script>
+
+    <script>
+        // Три самых популярных товара берём из общего списка, а не хардкодим в HTML:
+        // правки в админке сразу видны и на главной
+        document.addEventListener('DOMContentLoaded', function () {
+            const grid = document.getElementById('popular-grid');
+            if (!grid) return;
+
+            const top = getProducts()
+                .filter(p => p.active)
+                .sort((a, b) => (b.popularity || 0) - (a.popularity || 0))
+                .slice(0, 3);
+
+            grid.innerHTML = top.map(function (p) {
+                return `
+                <article class="product-card">
+                    ${productImgHtml(p)}
+                    <button class="fav-btn" type="button" data-id="${p.id}" aria-pressed="false" aria-label="В избранное">♡</button>
+                    <div class="product-body">
+                        <h3 class="product-title">${escapeHtml(p.title)}</h3>
+                        <p class="product-desc">${escapeHtml(p.description || '')}</p>
+                        <div class="product-footer">
+                            <p class="product-price">${Number(p.price) || 0} ₽</p>
+                            <button class="btn btn-primary add-to-cart">В корзину</button>
+                        </div>
+                    </div>
+                </article>`;
+            }).join('');
+
+            // Переинициализируем кнопки «В корзину» и «Избранное» на новых карточках
+            if (typeof initAddToCart === 'function') initAddToCart();
+            if (typeof syncFavButtons === 'function') syncFavButtons();
+        });
+
+        // ================= МОДАЛКА ПОДДЕРЖКИ =================
+        (function () {
+            const modal = document.getElementById('support-modal');
+            const openBtn = document.getElementById('open-support');
+            const closeBtn = document.getElementById('close-support');
+            const cancelBtn = document.getElementById('cancel-support');
+            const form = document.getElementById('support-form');
+            const success = document.getElementById('support-success');
+
+            if (!modal) return;
+
+            function openModal() {
+                modal.classList.add('open');
+                success.classList.remove('show');
+                document.body.style.overflow = 'hidden';
+            }
+
+            function closeModal() {
+                modal.classList.remove('open');
+                document.body.style.overflow = '';
+                form.reset();
+            }
+
+            if (openBtn) openBtn.addEventListener('click', openModal);
+            if (closeBtn) closeBtn.addEventListener('click', closeModal);
+            if (cancelBtn) cancelBtn.addEventListener('click', closeModal);
+
+            modal.addEventListener('click', function (e) {
+                if (e.target === modal) closeModal();
+            });
+
+            document.addEventListener('keydown', function (e) {
+                if (e.key === 'Escape' && modal.classList.contains('open')) closeModal();
+            });
+
+            if (form) {
+                form.addEventListener('submit', function (e) {
+                    e.preventDefault();
+
+                    const ticket = {
+                        id: 'TCK-' + Date.now(),
+                        name: document.getElementById('sup-name').value.trim(),
+                        email: document.getElementById('sup-email').value.trim(),
+                        topic: document.getElementById('sup-topic').value,
+                        message: document.getElementById('sup-message').value.trim(),
+                        createdAt: new Date().toISOString(),
+                        status: 'new'
+                    };
+
+                    // Сохраняем тикет в localStorage (для учебного проекта).
+                    // В реальном проекте здесь был бы POST на сервер.
+                    const tickets = JSON.parse(localStorage.getItem('support_tickets') || '[]');
+                    tickets.push(ticket);
+                    localStorage.setItem('support_tickets', JSON.stringify(tickets));
+
+                    success.classList.add('show');
+                    form.reset();
+
+                    setTimeout(function () {
+                        success.classList.remove('show');
+                        closeModal();
+                    }, 2200);
+                });
+            }
+
+            // Кнопка «Сообщить об ошибке» — открывает ту же модалку с предвыбранной темой
+            const reportBtn = document.getElementById('report-bug');
+            if (reportBtn) {
+                reportBtn.addEventListener('click', function (e) {
+                    e.preventDefault();
+                    openModal();
+                    document.getElementById('sup-topic').value = 'site';
+                });
+            }
+        })();
+    </script>
+</body>
+</html>
