@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 420" width="800" height="420" role="img" aria-label="Американо в розовой чашке">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#181116"/>
+      <stop offset="1" stop-color="#0a080a"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="50%" cy="52%" r="58%">
+      <stop offset="0" stop-color="#ff2a6d" stop-opacity=".55"/>
+      <stop offset="55%" stop-color="#a5113f" stop-opacity=".22"/>
+      <stop offset="100%" stop-color="#0a080a" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="pink" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#e01559"/>
+      <stop offset=".45" stop-color="#ff4d85"/>
+      <stop offset="1" stop-color="#c01148"/>
+    </linearGradient>
+    <linearGradient id="coffee" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#6b3319"/>
+      <stop offset="1" stop-color="#2a1308"/>
+    </linearGradient>
+  </defs>
+  <rect width="800" height="420" fill="url(#bg)"/>
+  <rect width="800" height="420" fill="url(#glow)"/>
+  <ellipse cx="400" cy="326" rx="152" ry="26" fill="#000" opacity=".55"/>
+  <g stroke="#ffd9e4" stroke-linecap="round" fill="none" opacity=".45">
+    <path d="M372 170 c -14 -22 14 -34 0 -56" stroke-width="6"/>
+    <path d="M400 162 c -16 -26 16 -38 0 -64" stroke-width="7"/>
+    <path d="M428 170 c -14 -22 14 -34 0 -56" stroke-width="6"/>
+  </g>
+  <ellipse cx="400" cy="308" rx="136" ry="27" fill="#8c0b36"/>
+  <ellipse cx="400" cy="302" rx="136" ry="27" fill="url(#pink)"/>
+  <path d="M478 212 a32 32 0 0 1 0 52" fill="none" stroke="#e01559" stroke-width="14" stroke-linecap="round"/>
+  <path d="M478 212 a32 32 0 0 1 0 52" fill="none" stroke="#ff6b9d" stroke-width="6" stroke-linecap="round" opacity=".7"/>
+  <path d="M318 204 h164 l-13 76 a69 13 0 0 1 -138 0 Z" fill="url(#pink)"/>
+  <ellipse cx="400" cy="204" rx="82" ry="17" fill="#ff5a8c"/>
+  <ellipse cx="400" cy="204" rx="70" ry="12" fill="url(#coffee)"/>
+  <ellipse cx="384" cy="201" rx="22" ry="4" fill="#b3693c" opacity=".7"/>
+  <path d="M334 214 l-8 58" stroke="#ffd0dd" stroke-width="8" stroke-linecap="round" opacity=".45"/>
+</svg>
