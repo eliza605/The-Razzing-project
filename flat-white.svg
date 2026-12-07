@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 420" width="800" height="420" role="img" aria-label="Флэт уайт с рисунком на пенке">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#181116"/>
+      <stop offset="1" stop-color="#0a080a"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="50%" cy="52%" r="58%">
+      <stop offset="0" stop-color="#ff2a6d" stop-opacity=".5"/>
+      <stop offset="55%" stop-color="#a5113f" stop-opacity=".2"/>
+      <stop offset="100%" stop-color="#0a080a" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="porcelain" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#efe6e2"/>
+      <stop offset=".45" stop-color="#ffffff"/>
+      <stop offset="1" stop-color="#cfc2bc"/>
+    </linearGradient>
+    <radialGradient id="crema" cx="45%" cy="40%" r="65%">
+      <stop offset="0" stop-color="#f3e2cf"/>
+      <stop offset=".5" stop-color="#c99a63"/>
+      <stop offset="1" stop-color="#8a5c33"/>
+    </radialGradient>
+  </defs>
+  <rect width="800" height="420" fill="url(#bg)"/>
+  <rect width="800" height="420" fill="url(#glow)"/>
+  <ellipse cx="400" cy="326" rx="158" ry="26" fill="#000" opacity=".55"/>
+  <g stroke="#ffd9e4" stroke-linecap="round" fill="none" opacity=".35">
+    <path d="M386 166 c -14 -22 14 -34 0 -56" stroke-width="6"/>
+    <path d="M414 160 c -16 -26 16 -38 0 -60" stroke-width="7"/>
+  </g>
+  <ellipse cx="400" cy="306" rx="140" ry="27" fill="#cfc2bc"/>
+  <ellipse cx="400" cy="300" rx="140" ry="27" fill="url(#porcelain)"/>
+  <path d="M470 218 a30 30 0 0 1 0 50" fill="none" stroke="#efe6e2" stroke-width="14" stroke-linecap="round"/>
+  <path d="M300 214 h200 l-18 62 a82 14 0 0 1 -164 0 Z" fill="url(#porcelain)"/>
+  <ellipse cx="400" cy="214" rx="100" ry="20" fill="#ffffff"/>
+  <ellipse cx="400" cy="214" rx="88" ry="16" fill="url(#crema)"/>
+  <g fill="#fdf6ec" opacity=".9">
+    <ellipse cx="400" cy="196" rx="30" ry="5"/>
+    <ellipse cx="400" cy="204" rx="36" ry="6"/>
+    <ellipse cx="400" cy="213" rx="34" ry="6"/>
+    <ellipse cx="400" cy="222" rx="26" ry="5"/>
+    <ellipse cx="400" cy="230" rx="16" ry="4"/>
+  </g>
+  <path d="M400 190 l0 46" stroke="#8a5c33" stroke-width="2" opacity=".5"/>
+  <path d="M320 224 l-9 46" stroke="#ffffff" stroke-width="8" stroke-linecap="round" opacity=".55"/>
+</svg>
