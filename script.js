@@ -168,3 +168,17 @@ document.addEventListener('DOMContentLoaded', function () {
         }
     }
 });
+
+// Подставляет мобильную версию картинки товара (xxx-mobile.webp) на узких экранах
+function applyResponsiveImages(root) {
+    (root || document).querySelectorAll('img.product-img').forEach(img => {
+        const m = (img.getAttribute('src') || '').match(/^(images\/products\/[\w-]+)\.webp$/);
+        if (!m || img.parentElement.tagName === 'PICTURE') return;
+        const pic = document.createElement('picture');
+        pic.style.display = 'block';
+        pic.innerHTML = `<source media="(max-width: 600px)" srcset="${m[1]}-mobile.webp">`;
+        img.parentNode.insertBefore(pic, img);
+        pic.appendChild(img);
+    });
+}
+document.addEventListener('DOMContentLoaded', () => applyResponsiveImages());
