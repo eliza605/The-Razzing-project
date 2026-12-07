@@ -143,7 +143,7 @@
 
     <footer class="footer">
         <div class="container">
-            <p>&copy; 2024 Fight Club Coffee. Учебный проект.</p>
+            <p>&copy; 2026 Fight Club Coffee. Учебный проект.</p>
             <p>г. Москва, ул. Бойцовская, д. 1. Тел: +7 (999) 123-45-67</p>
         </div>
     </footer>
@@ -169,15 +169,11 @@
             // Данные берём один раз: из localStorage (правки админа) или из products.js
             const products = getProducts().filter(p => p.active);
 
-            function cardHtml(p) {
-                const img = p.imageUrl || NO_IMAGE;
-                const mobile = getMobileImage(img);
+                   function cardHtml(p) {
                 return `
                 <article class="product-card">
-                    <picture>
-                        ${mobile ? `<source media="(max-width: 768px)" srcset="${escapeHtml(mobile)}">` : ''}
-                        <img src="${escapeHtml(img)}" alt="${escapeHtml(p.title)}" class="product-img" width="800" height="420" loading="lazy">
-                    </picture>
+                    ${productImgHtml(p)}
+                    <button class="fav-btn" type="button" data-id="${p.id}" aria-pressed="false" aria-label="В избранное">♡</button>
                     <div class="product-body">
                         <h3 class="product-title">${escapeHtml(p.title)}</h3>
                         <p class="product-desc">${escapeHtml(p.description || '')}</p>
@@ -188,7 +184,6 @@
                     </div>
                 </article>`;
             }
-
             function sortFn(a, b) {
                 const sort = sortSelect.value;
                 if (sort === 'price-asc') return a.price - b.price;
@@ -220,6 +215,7 @@
             sortSelect.addEventListener('change', updateCatalog);
             searchInput.addEventListener('input', updateCatalog);
             updateCatalog();
+         syncFavButtons();
         });
     </script>
 </body>
