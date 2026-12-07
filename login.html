@@ -9,19 +9,24 @@
     <link href="https://fonts.googleapis.com/css2?family=Oswald:wght@400;700&family=Roboto:wght@400;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="style.css">
     <style>
-        .auth-container { max-width: 400px; margin: 80px auto; background: var(--card-bg); padding: 40px; border: 1px solid #333; border-radius: 4px; box-shadow: 0 10px 30px rgba(0,0,0,0.5); }
-        .auth-container h2 { text-align: center; margin-bottom: 30px; color: var(--accent-color); }
-        .form-group { margin-bottom: 20px; }
+        .auth-container { max-width: 420px; margin: 80px auto; background: var(--card-bg); padding: 40px; border: 1px solid #333; border-radius: 4px; box-shadow: 0 10px 30px rgba(0,0,0,0.5); }
+        .auth-container h2 { text-align: center; margin-bottom: 26px; color: var(--accent-color); }
+        .form-group { margin-bottom: 18px; }
         .form-group label { display: block; margin-bottom: 8px; font-size: 14px; color: var(--text-muted); }
         .form-group input { width: 100%; padding: 12px; background: #0a0a0a; border: 1px solid #444; color: white; border-radius: 4px; font-family: var(--font-body); }
         .form-group input:focus { outline: none; border-color: var(--accent-color); }
         .auth-btn { width: 100%; margin-top: 10px; }
-        .auth-link { display: block; text-align: center; margin-top: 20px; color: var(--accent-color); text-decoration: none; font-size: 14px; }
+        .auth-link { display: block; text-align: center; margin-top: 16px; color: var(--accent-color); text-decoration: none; font-size: 14px; }
         .auth-link:hover { text-decoration: underline; }
-        .auth-error { color: #ff6b6b; font-size: 14px; margin-bottom: 16px; display: none; }
+        .auth-error { color: #ff6b6b; font-size: 14px; margin-bottom: 14px; display: none; }
         .auth-error.visible { display: block; }
-        .auth-hint { color: var(--text-muted); font-size: 12px; text-align: center; margin-top: 20px; line-height: 1.5; }
-        @media (max-width: 480px) { .auth-container { margin: 40px 20px; padding: 28px 20px; } }
+        .auth-success { color: #4CAF50; font-size: 14px; margin-bottom: 14px; display: none; }
+        .auth-success.visible { display: block; }
+        .auth-hint { color: var(--text-muted); font-size: 12px; text-align: center; margin-top: 18px; line-height: 1.5; }
+        .hidden-block { display: none; }
+        .hidden-block.visible { display: block; }
+
+        @media (max-width: 480px) { .auth-container { margin: 40px 16px; padding: 28px 20px; } }
     </style>
 </head>
 <body>
@@ -46,97 +51,294 @@
     <main>
         <div class="auth-container">
             <h2 id="auth-title">ВХОД В КЛУБ</h2>
+
             <p class="auth-error" id="auth-error" role="alert"></p>
+            <p class="auth-success" id="auth-success"></p>
+
+            <div class="hidden-block" id="already-box">
+                <p style="text-align:center; margin-bottom:16px;">Вы уже вошли как <b id="already-email" style="color:var(--accent-color);"></b></p>
+                <a href="profile.html" class="btn btn-primary" style="display:block; text-align:center;">ПЕРЕЙТИ В КАБИНЕТ</a>
+                <a href="#" class="auth-link" id="switch-account">Войти под другим аккаунтом</a>
+            </div>
+
             <form id="auth-form" novalidate>
                 <div class="form-group">
                     <label for="email">E-mail</label>
-                    <input type="email" id="email" placeholder="tyler@example.com" autocomplete="email" required>
+                    <input type="email" id="email" placeholder="tyler@example.com" autocomplete="email">
                 </div>
-                <div class="form-group">
+
+                <div class="form-group" id="group-password">
                     <label for="password">Пароль</label>
-                    <input type="password" id="password" placeholder="••••••••" autocomplete="current-password" minlength="4" required>
+                    <input type="password" id="password" placeholder="••••••••" autocomplete="current-password">
                 </div>
+
+                <div class="form-group" id="group-code">
+                    <label for="code">Код подтверждения</label>
+                    <input type="text" id="code" placeholder="0000" inputmode="numeric" maxlength="4" autocomplete="one-time-code">
+                </div>
+
+                <div class="form-group" id="group-newpass">
+                    <label for="newpass">Новый пароль</label>
+                    <input type="password" id="newpass" placeholder="Минимум 4 символа" autocomplete="new-password">
+                </div>
+
+                <div class="form-group" id="group-newpass2">
+                    <label for="newpass2">Повторите пароль</label>
+                    <input type="password" id="newpass2" placeholder="Ещё раз" autocomplete="new-password">
+                </div>
+
                 <button type="submit" class="btn btn-primary auth-btn" id="auth-submit">ВОЙТИ</button>
             </form>
+
             <a href="#" class="auth-link" id="toggle-mode">Зарегистрироваться</a>
-            <p class="auth-hint">Учебный проект: аккаунты хранятся только в этом браузере (localStorage), без сервера.</p>
+            <a href="#" class="auth-link" id="forgot-link">Забыли пароль?</a>
+            <p class="auth-hint" id="auth-hint">Аккаунты хранятся только в этом браузере (localStorage), без сервера.</p>
         </div>
     </main>
+
+    <footer class="footer">
+        <div class="container">
+            <p>&copy; 2026 Fight Club Coffee. Учебный проект.</p>
+        </div>
+    </footer>
 
     <script src="script.js"></script>
     <script>
         (function () {
-            let mode = 'login'; // 'login' | 'register'
+            let mode = 'login'; // login | register | recover1 | recover2
 
             const form = document.getElementById('auth-form');
             const titleEl = document.getElementById('auth-title');
             const submitBtn = document.getElementById('auth-submit');
             const errorEl = document.getElementById('auth-error');
+            const successEl = document.getElementById('auth-success');
             const toggleLink = document.getElementById('toggle-mode');
+            const forgotLink = document.getElementById('forgot-link');
+            const hintEl = document.getElementById('auth-hint');
+
             const emailInput = document.getElementById('email');
             const passwordInput = document.getElementById('password');
+            const codeInput = document.getElementById('code');
+            const newpassInput = document.getElementById('newpass');
+            const newpass2Input = document.getElementById('newpass2');
+
+            const groupPassword = document.getElementById('group-password');
+            const groupCode = document.getElementById('group-code');
+            const groupNewpass = document.getElementById('group-newpass');
+            const groupNewpass2 = document.getElementById('group-newpass2');
+
+            // Если уже вошёл — не мучаем формой, показываем путь в кабинет
+            const logged = localStorage.getItem('currentUser');
+            if (logged) {
+                document.getElementById('already-email').textContent = logged;
+                document.getElementById('already-box').classList.add('visible');
+                form.style.display = 'none';
+                toggleLink.style.display = 'none';
+                forgotLink.style.display = 'none';
+                titleEl.textContent = 'ВЫ В КЛУБЕ';
+            }
+
+            document.getElementById('switch-account').addEventListener('click', function (e) {
+                e.preventDefault();
+                localStorage.removeItem('currentUser');
+                location.reload();
+            });
 
             function showError(text) {
                 errorEl.textContent = text;
                 errorEl.classList.add('visible');
+                successEl.classList.remove('visible');
             }
 
-            function clearError() {
+            function showSuccess(text) {
+                successEl.textContent = text;
+                successEl.classList.add('visible');
+                errorEl.classList.remove('visible');
+            }
+
+            function clearMessages() {
                 errorEl.textContent = '';
                 errorEl.classList.remove('visible');
+                successEl.textContent = '';
+                successEl.classList.remove('visible');
+            }
+
+            function setMode(next) {
+                mode = next;
+                clearMessages();
+                groupCode.style.display = 'none';
+                groupNewpass.style.display = 'none';
+                groupNewpass2.style.display = 'none';
+                groupPassword.style.display = 'block';
+                toggleLink.style.display = 'block';
+                forgotLink.style.display = 'block';
+                emailInput.disabled = false;
+
+                if (mode === 'login') {
+                    titleEl.textContent = 'ВХОД В КЛУБ';
+                    submitBtn.textContent = 'ВОЙТИ';
+                    toggleLink.textContent = 'Зарегистрироваться';
+                    forgotLink.textContent = 'Забыли пароль?';
+                    passwordInput.autocomplete = 'current-password';
+                    hintEl.textContent = 'Аккаунты хранятся только в этом браузере (localStorage), без сервера.';
+                } else if (mode === 'register') {
+                    titleEl.textContent = 'РЕГИСТРАЦИЯ';
+                    submitBtn.textContent = 'СОЗДАТЬ АККАУНТ';
+                    toggleLink.textContent = 'У меня уже есть аккаунт';
+                    forgotLink.style.display = 'none';
+                    passwordInput.autocomplete = 'new-password';
+                    hintEl.textContent = 'Пароль минимум 4 символа. Данные останутся в вашем браузере.';
+                } else if (mode === 'recover1') {
+                    titleEl.textContent = 'ВОССТАНОВЛЕНИЕ ПАРОЛЯ';
+                    submitBtn.textContent = 'ПОЛУЧИТЬ КОД';
+                    toggleLink.textContent = 'Вернуться ко входу';
+                    forgotLink.style.display = 'none';
+                    groupPassword.style.display = 'none';
+                    hintEl.textContent = 'Укажите e-mail, с которым регистрировались.';
+                } else if (mode === 'recover2') {
+                    titleEl.textContent = 'НОВЫЙ ПАРОЛЬ';
+                    submitBtn.textContent = 'СОХРАНИТЬ ПАРОЛЬ';
+                    toggleLink.textContent = 'Вернуться ко входу';
+                    forgotLink.style.display = 'none';
+                    groupPassword.style.display = 'none';
+                    groupCode.style.display = 'block';
+                    groupNewpass.style.display = 'block';
+                    groupNewpass2.style.display = 'block';
+                    emailInput.disabled = true;
+                }
             }
 
             toggleLink.addEventListener('click', function (e) {
                 e.preventDefault();
-                clearError();
-                mode = mode === 'login' ? 'register' : 'login';
-                const isLogin = mode === 'login';
-                titleEl.textContent = isLogin ? 'ВХОД В КЛУБ' : 'РЕГИСТРАЦИЯ';
-                submitBtn.textContent = isLogin ? 'ВОЙТИ' : 'СОЗДАТЬ АККАУНТ';
-                toggleLink.textContent = isLogin ? 'Зарегистрироваться' : 'У меня уже есть аккаунт';
-                passwordInput.autocomplete = isLogin ? 'current-password' : 'new-password';
+                if (mode === 'login' || mode === 'register') {
+                    setMode(mode === 'login' ? 'register' : 'login');
+                } else {
+                    sessionStorage.removeItem('fightclub_recovery');
+                    setMode('login');
+                }
             });
+
+            forgotLink.addEventListener('click', function (e) {
+                e.preventDefault();
+                sessionStorage.removeItem('fightclub_recovery');
+                setMode('recover1');
+            });
+
+            emailInput.addEventListener('input', clearMessages);
+
+            function normalizeEmail(value) {
+                return value.trim().toLowerCase();
+            }
+
+            function getUsers() {
+                let users = readJSON('fightclub_users', {});
+                if (!users || typeof users !== 'object' || Array.isArray(users)) users = {};
+
+                // Миграция со старого ключа, если аккаунты когда-то хранились как 'users'
+                const legacy = readJSON('users', null);
+                if (legacy && typeof legacy === 'object' && !Array.isArray(legacy)) {
+                    Object.keys(legacy).forEach(function (key) {
+                        const mail = normalizeEmail(key);
+                        if (!users[mail] && legacy[key] && legacy[key].password) {
+                            users[mail] = { password: String(legacy[key].password), createdAt: new Date().toISOString() };
+                        }
+                    });
+                }
+
+                // Приводим старые записи с e-mail в другом регистре к нижнему
+                Object.keys(users).forEach(function (key) {
+                    const mail = normalizeEmail(key);
+                    if (mail !== key && !users[mail]) {
+                        users[mail] = users[key];
+                        delete users[key];
+                    }
+                });
+
+                localStorage.setItem('fightclub_users', JSON.stringify(users));
+                return users;
+            }
+
+            function saveUsers(users) {
+                localStorage.setItem('fightclub_users', JSON.stringify(users));
+            }
 
             form.addEventListener('submit', function (e) {
                 e.preventDefault();
-                clearError();
+                clearMessages();
 
-                const email = emailInput.value.trim().toLowerCase();
-                const password = passwordInput.value;
+                const email = normalizeEmail(emailInput.value);
+                const emailOk = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email);
 
-                if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) {
-                    showError('Введите корректный e-mail.');
-                    emailInput.focus();
-                    return;
-                }
-                if (password.length < 4) {
-                    showError('Пароль должен содержать минимум 4 символа.');
-                    passwordInput.focus();
-                    return;
-                }
+                // Шаг 1 восстановления: проверяем, что аккаунт есть, и выдаём код
+                if (mode === 'recover1') {
+                    if (!emailOk) { showError('Введите корректный e-mail.'); emailInput.focus(); return; }
 
-                const users = readJSON('fightclub_users', {});
-                const safeUsers = (users && typeof users === 'object' && !Array.isArray(users)) ? users : {};
-
-                if (mode === 'register') {
-                    if (safeUsers[email]) {
-                        showError('Такой e-mail уже зарегистрирован. Войдите.');
+                    const users = getUsers();
+                    if (!users[email]) {
+                        showError('Аккаунт с таким e-mail не найден. Проверьте адрес или зарегистрируйтесь.');
                         return;
                     }
-                    safeUsers[email] = { password: password, createdAt: new Date().toISOString() };
-                    localStorage.setItem('fightclub_users', JSON.stringify(safeUsers));
-                } else if (!safeUsers[email]) {
-                    showError('Аккаунт с таким e-mail не найден. Сначала зарегистрируйтесь.');
+
+                    const code = String(Math.floor(1000 + Math.random() * 9000));
+                    sessionStorage.setItem('fightclub_recovery', JSON.stringify({ email: email, code: code }));
+
+                    setMode('recover2');
+                    showSuccess('Код подтверждения: ' + code + '. В учебном проекте письмо не отправляется — код показан здесь.');
+                    hintEl.textContent = 'Введите код и новый пароль.';
+                    codeInput.focus();
                     return;
-                } else if (safeUsers[email].password !== password) {
-                    showError('Неверный пароль для этого e-mail.');
+                }
+
+                // Шаг 2: проверяем код и меняем пароль
+                if (mode === 'recover2') {
+                    const raw = sessionStorage.getItem('fightclub_recovery');
+                    let rec = null;
+                    try { rec = raw ? JSON.parse(raw) : null; } catch (err) { rec = null; }
+
+                    if (!rec || !rec.email) { setMode('recover1'); showError('Сессия восстановления истекла. Запросите код заново.'); return; }
+                    if (codeInput.value.trim() !== rec.code) { showError('Неверный код подтверждения.'); codeInput.focus(); return; }
+
+                    const newPass = newpassInput.value;
+                    if (newPass.length < 4) { showError('Пароль должен содержать минимум 4 символа.'); newpassInput.focus(); return; }
+                    if (newPass !== newpass2Input.value) { showError('Пароли не совпадают.'); newpass2Input.focus(); return; }
+
+                    const users = getUsers();
+                    if (!users[rec.email]) { setMode('recover1'); showError('Аккаунт не найден.'); return; }
+
+                    users[rec.email].password = newPass;
+                    users[rec.email].updatedAt = new Date().toISOString();
+                    saveUsers(users);
+                    sessionStorage.removeItem('fightclub_recovery');
+
+                    setMode('login');
+                    emailInput.value = rec.email;
+                    passwordInput.value = '';
+                    showSuccess('Пароль изменён. Войдите с новым паролем.');
                     passwordInput.focus();
                     return;
+                }
+
+                // Обычный вход и регистрация
+                const password = passwordInput.value;
+                if (!emailOk) { showError('Введите корректный e-mail.'); emailInput.focus(); return; }
+                if (password.length < 4) { showError('Пароль должен содержать минимум 4 символа.'); passwordInput.focus(); return; }
+
+                const users = getUsers();
+
+                if (mode === 'register') {
+                    if (users[email]) { showError('Такой e-mail уже зарегистрирован. Войдите или восстановите пароль.'); return; }
+                    users[email] = { password: password, createdAt: new Date().toISOString() };
+                    saveUsers(users);
+                } else {
+                    if (!users[email]) { showError('Аккаунт с таким e-mail не найден. Сначала зарегистрируйтесь.'); return; }
+                    if (users[email].password !== password) { showError('Неверный пароль. Можно восстановить его по кнопке «Забыли пароль?».'); passwordInput.focus(); return; }
                 }
 
                 localStorage.setItem('currentUser', email);
                 window.location.href = 'profile.html';
             });
+
+            setMode('login');
         })();
     </script>
 </body>
