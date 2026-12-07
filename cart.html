@@ -70,6 +70,12 @@
         .co-row .co-group { flex: 1; }
         .card-fields { border-top: 1px solid #2a2a2a; margin-top: 6px; padding-top: 14px; }
         .card-fields[hidden] { display: none; }
+        
+        /* Стили для QR-кода */
+        .qr-fields { text-align: center; padding: 15px 0; }
+        .qr-fields[hidden] { display: none; }
+        .qr-fields img { width: 160px; height: 160px; background: white; padding: 10px; border-radius: 8px; }
+
         .co-error { color: #ff6b6b; font-size: 13px; min-height: 18px; margin-bottom: 8px; }
         .co-total { font-family: var(--font-heading); font-size: 20px; margin-bottom: 14px; }
         .co-total span { color: var(--accent-color); }
@@ -154,10 +160,12 @@
                     <label for="co-payment">Оплата</label>
                     <select id="co-payment">
                         <option value="card">Картой онлайн</option>
+                        <option value="qr">По QR-коду (СБП)</option> <!-- Новый способ оплаты -->
                         <option value="cash">При получении</option>
                     </select>
                 </div>
 
+                <!-- Поля для карты -->
                 <div class="card-fields" id="card-fields">
                     <div class="co-group">
                         <label for="co-card">Номер карты</label>
@@ -173,6 +181,14 @@
                             <input type="password" id="co-cvc" inputmode="numeric" maxlength="3" placeholder="123" autocomplete="cc-csc">
                         </div>
                     </div>
+                </div>
+
+                <!-- Блок для QR-кода -->
+                <div class="qr-fields" id="qr-fields" hidden>
+                    <p style="font-size: 13px; color: var(--text-muted); margin-bottom: 10px;">Отсканируйте QR-код для оплаты:</p>
+                    <a href="#" id="qr-link" target="_blank">
+                        <img id="qr-image" src="" alt="QR Code">
+                    </a>
                 </div>
 
                 <p class="co-error" id="co-error" role="alert"></p>
@@ -193,9 +209,16 @@
     <script src="script.js"></script>
 
     <script>
+        // Ваша секретная ссылка (Rickroll)
+        const QR_URL = 'https://music.yandex.ru/search?text=Rick%20Astley%20Never%20Gonna%20Give%20You%20Up';
+
         let currentTotal = 0;
 
         document.addEventListener('DOMContentLoaded', function () {
+            // Инициализация QR-кода
+            document.getElementById('qr-link').href = QR_URL;
+            document.getElementById('qr-image').src = 'https://api.qrserver.com/v1/create-qr-code/?size=150x150&data=' + encodeURIComponent(QR_URL);
+
             renderCart();
             document.getElementById('checkout-btn').addEventListener('click', openCheckout);
             document.getElementById('checkout-close').addEventListener('click', closeCheckout);
@@ -319,9 +342,20 @@
         }
 
         function toggleCardFields() {
-            const isCard = document.getElementById('co-payment').value === 'card';
+            const payment = document.getElementById('co-payment').value;
+            const isCard = payment === 'card';
+            const isQr = payment === 'qr';
+            
             document.getElementById('card-fields').hidden = !isCard;
-            document.getElementById('co-submit').textContent = isCard ? 'ОПЛАТИТЬ' : 'ОФОРМИТЬ ЗАКАЗ';
+            document.getElementById('qr-fields').hidden = !isQr;
+            
+            if (isCard) {
+                document.getElementById('co-submit').textContent = 'ОПЛАТИТЬ';
+            } else if (isQr) {
+                document.getElementById('co-submit').textContent = 'Я ОПЛАТИЛ';
+            } else {
+                document.getElementById('co-submit').textContent = 'ОФОРМИТЬ ЗАКАЗ';
+            }
         }
 
         function formatCard() {
@@ -407,8 +441,8 @@
                 phone: phone,
                 delivery: delivery,
                 address: delivery === 'courier' ? address : 'Самовывоз',
-                payment: payment === 'card' ? 'Картой онлайн' : 'При получении',
-                status: payment === 'card' ? 'Оплачен' : 'Ожидает оплаты'
+                payment: (payment === 'card' || payment === 'qr') ? 'Картой онлайн' : 'При получении',
+                status: (payment === 'card' || payment === 'qr') ? 'Оплачен' : 'Ожидает оплаты'
             };
 
             saveOrder(order);
@@ -417,11 +451,16 @@
             updateCartCount();
             renderCart();
 
+            // ПРИКОЛ: открываем ссылку с Rickroll в новой вкладке
+            if (payment === 'card') {
+                window.open(QR_URL, '_blank');
+            }
+
             document.getElementById('checkout-form').hidden = true;
             document.getElementById('checkout-success').hidden = false;
             document.getElementById('success-text').textContent =
                 order.number + ' на сумму ' + total.toLocaleString('ru-RU') + ' ₽. ' +
-                (payment === 'card' ? 'Оплата прошла, чек придёт на почту.' : 'Оплата при получении.');
+                (payment === 'card' || payment === 'qr' ? 'Оплата прошла, чек придёт на почту.' : 'Оплата при получении.');
         }
 
         function ordersOwner() {
