@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 420" width="800" height="420" role="img" aria-label="Капучино с рисунком сердца на пенке">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#181116"/>
+      <stop offset="1" stop-color="#0a080a"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="50%" cy="52%" r="58%">
+      <stop offset="0" stop-color="#ff2a6d" stop-opacity=".5"/>
+      <stop offset="55%" stop-color="#a5113f" stop-opacity=".2"/>
+      <stop offset="100%" stop-color="#0a080a" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="porcelain" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#efe6e2"/>
+      <stop offset=".45" stop-color="#ffffff"/>
+      <stop offset="1" stop-color="#cfc2bc"/>
+    </linearGradient>
+    <radialGradient id="foam" cx="50%" cy="45%" r="60%">
+      <stop offset="0" stop-color="#fff8f0"/>
+      <stop offset="1" stop-color="#e8d6c3"/>
+    </radialGradient>
+  </defs>
+  <rect width="800" height="420" fill="url(#bg)"/>
+  <rect width="800" height="420" fill="url(#glow)"/>
+  <ellipse cx="400" cy="330" rx="160" ry="28" fill="#000" opacity=".55"/>
+  <g stroke="#ffd9e4" stroke-linecap="round" fill="none" opacity=".5">
+    <path d="M368 158 c -14 -22 14 -34 0 -56" stroke-width="6"/>
+    <path d="M400 148 c -16 -26 16 -38 0 -64" stroke-width="7"/>
+    <path d="M432 158 c -14 -22 14 -34 0 -56" stroke-width="6"/>
+  </g>
+  <ellipse cx="400" cy="310" rx="140" ry="28" fill="#cfc2bc"/>
+  <ellipse cx="400" cy="304" rx="140" ry="28" fill="url(#porcelain)"/>
+  <path d="M486 210 a34 34 0 0 1 0 56" fill="none" stroke="#efe6e2" stroke-width="15" stroke-linecap="round"/>
+  <path d="M310 200 h180 l-16 76 a76 14 0 0 1 -148 0 Z" fill="url(#porcelain)"/>
+  <ellipse cx="400" cy="200" rx="90" ry="19" fill="#ffffff"/>
+  <ellipse cx="400" cy="200" rx="80" ry="15" fill="url(#foam)"/>
+  <path d="M400 213 c -22 -20 -34 -11 -34 -22 c 0 -8 7 -13 14 -13 c 8 0 15 5 20 11 c 5 -6 12 -11 20 -11 c 7 0 14 5 14 13 c 0 11 -12 2 -34 22 Z" fill="#c98b5e" opacity=".85"/>
+  <path d="M330 212 l-10 58" stroke="#ffffff" stroke-width="9" stroke-linecap="round" opacity=".55"/>
+</svg>
