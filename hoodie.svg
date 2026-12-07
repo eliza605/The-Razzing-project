@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 420" width="800" height="420" role="img" aria-label="Чёрное худи Fight Club">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#181116"/>
+      <stop offset="1" stop-color="#0a080a"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="50%" cy="50%" r="58%">
+      <stop offset="0" stop-color="#ff2a6d" stop-opacity=".45"/>
+      <stop offset="55%" stop-color="#a5113f" stop-opacity=".18"/>
+      <stop offset="100%" stop-color="#0a080a" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="fabric" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#2b2b31"/>
+      <stop offset=".5" stop-color="#17171b"/>
+      <stop offset="1" stop-color="#0b0b0e"/>
+    </linearGradient>
+  </defs>
+  <rect width="800" height="420" fill="url(#bg)"/>
+  <rect width="800" height="420" fill="url(#glow)"/>
+  <ellipse cx="400" cy="386" rx="150" ry="18" fill="#000" opacity=".5"/>
+  <path d="M340 108 c 0 -34 26 -54 60 -54 s 60 20 60 54 c 0 16 -14 24 -30 24 h -60 c -16 0 -30 -8 -30 -24 Z" fill="url(#fabric)" stroke="#3a3a42" stroke-width="3"/>
+  <path d="M356 112 c 10 -22 78 -22 88 0" fill="none" stroke="#4a4a54" stroke-width="5"/>
+  <path d="M340 108 l-58 26 -34 96 54 20 22 -52 v132 a10 10 0 0 0 10 10 h132 a10 10 0 0 0 10 -10 V198 l22 52 54 -20 -34 -96 -58 -26 Z" fill="url(#fabric)" stroke="#3a3a42" stroke-width="3" stroke-linejoin="round"/>
+  <path d="M330 286 h140 l-14 52 a8 8 0 0 1 -8 6 h-96 a8 8 0 0 1 -8 -6 Z" fill="#101013" stroke="#33333c" stroke-width="2"/>
+  <path d="M384 138 v46" stroke="#e8e2e6" stroke-width="4" stroke-linecap="round"/>
+  <path d="M416 138 v46" stroke="#e8e2e6" stroke-width="4" stroke-linecap="round"/>
+  <circle cx="384" cy="188" r="4" fill="#c9c3c7"/>
+  <circle cx="416" cy="188" r="4" fill="#c9c3c7"/>
+  <text x="400" y="268" font-family="Oswald, Arial Narrow, sans-serif" font-size="34" font-weight="700" fill="#ff2a6d" text-anchor="middle" letter-spacing="2">FC</text>
+  <path d="M352 180 q10 60 4 104" stroke="#000" stroke-width="3" fill="none" opacity=".3"/>
+  <path d="M448 180 q-10 60 -4 104" stroke="#000" stroke-width="3" fill="none" opacity=".3"/>
+</svg>
