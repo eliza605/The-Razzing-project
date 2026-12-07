@@ -1,7 +1,6 @@
 <!DOCTYPE html>
 <html lang="ru">
 <head>
-    <base href="/The-Razzing-project/">
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Корзина | Бойцовский клуб</title>
@@ -57,7 +56,7 @@
             <nav class="nav" id="nav">
                 <a href="index.html" class="nav-link">Главная</a>
                 <a href="catalog.html" class="nav-link">Каталог</a>
-                <a href="login.html" class="nav-link">Вход</a>
+                <a href="login.html" class="nav-link" id="auth-link">Вход</a>
             </nav>
             <div class="header-actions">
                 <!-- Кнопка корзины ведет на эту же страницу -->
@@ -77,14 +76,14 @@
             <!-- Итоговая сумма -->
             <div class="cart-summary" id="cart-summary" style="display: none;">
                 <div class="cart-total">Итого: <span id="cart-total-price">0 ₽</span></div>
-                <button class="btn btn-primary" onclick="alert('Заказ оформлен! (Имитация)');">ОФОРМИТЬ ЗАКАЗ</button>
+                <button class="btn btn-primary" onclick="checkout()">ОФОРМИТЬ ЗАКАЗ</button>
             </div>
         </section>
     </main>
 
     <footer class="footer">
         <div class="container">
-            <p>&copy; 2024 Fight Club Coffee. Учебный проект.</p>
+            <p>&copy; 2026 Fight Club Coffee. Учебный проект.</p>
         </div>
     </footer>
 
@@ -98,7 +97,7 @@
 
         function renderCart() {
             // Берем данные из памяти
-            const cart = JSON.parse(localStorage.getItem('cart')) || [];
+            const cart = getCart();
             const container = document.getElementById('cart-items-container');
             const summary = document.getElementById('cart-summary');
             const totalPriceEl = document.getElementById('cart-total-price');
@@ -112,6 +111,7 @@
                         <a href="catalog.html" class="btn btn-primary">Перейти в каталог</a>
                     </div>`;
                 summary.style.display = 'none';
+                updateCartCount();
                 return;
             }
 
@@ -123,9 +123,9 @@
                 total += item.price * item.qty;
                 html += `
                     <div class="cart-item">
-                        <img src="${item.img}" alt="${item.title}" class="cart-img">
+                        <img src="${escapeHtml(item.img)}" alt="${escapeHtml(item.title)}" class="cart-img">
                         <div class="cart-info">
-                            <h3>${item.title}</h3>
+                            <h3>${escapeHtml(item.title)}</h3>
                             <p>${item.price} ₽</p>
                         </div>
                         <div class="cart-qty">
@@ -148,7 +148,7 @@
 
         // Функция изменения количества (+ и -)
         function changeQty(index, delta) {
-            const cart = JSON.parse(localStorage.getItem('cart'));
+            const cart = getCart();
             cart[index].qty += delta;
             
             if (cart[index].qty <= 0) {
@@ -159,9 +159,16 @@
             renderCart(); // Перерисовываем страницу
         }
 
+        // Оформление заказа (имитация): очищаем корзину
+        function checkout() {
+            alert('Заказ оформлен! (Имитация)');
+            localStorage.removeItem('cart');
+            renderCart();
+        }
+
         // Функция удаления товара
         function removeItem(index) {
-            const cart = JSON.parse(localStorage.getItem('cart'));
+            const cart = getCart();
             cart.splice(index, 1);
             localStorage.setItem('cart', JSON.stringify(cart));
             renderCart();
