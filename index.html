@@ -69,7 +69,7 @@
             const top = getProducts()
                 .filter(p => p.active)
                 .sort((a, b) => (b.popularity || 0) - (a.popularity || 0))
-                .slice(0, 5);
+                .slice(0, 3);
 
                        grid.innerHTML = top.map(function (p) {
                 return `
