@@ -379,3 +379,13 @@ h1, h2, h3, .logo {
     z-index: 500;
     box-shadow: 0 8px 24px rgba(0,0,0,.5);
 }
+/* Главная: ровно три карточки в ряд */
+.popular-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+
+@media (max-width: 900px) {
+    .popular-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+@media (max-width: 620px) {
+    .popular-grid { grid-template-columns: 1fr; }
+}
