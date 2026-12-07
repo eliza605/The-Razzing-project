@@ -7,30 +7,30 @@
     <link href="https://fonts.googleapis.com/css2?family=Oswald:wght@400;700&family=Roboto:wght@400;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="style.css">
     <style>
-        .auth-container { max-width: 400px; margin: 80px auto; background: var(--card-bg); padding: 40px; border: 1px solid #333; border-radius: 4px; box-shadow: 0 10px 30px rgba(0,0,0,0.5); }
-        .auth-container h2 { text-align: center; margin-bottom: 30px; color: var(--accent-color); }
-        .form-group { margin-bottom: 20px; }
-        .form-group label { display: block; margin-bottom: 8px; font-size: 14px; color: var(--text-muted); }
-        .form-group input { width: 100%; padding: 12px; background: #0a0a0a; border: 1px solid #444; color: white; border-radius: 4px; font-family: var(--font-body); }
+        .auth-container { max-width: 420px; margin: 60px auto; background: var(--card-bg); padding: 40px; border: 1px solid #333; border-radius: 4px; box-shadow: 0 10px 30px rgba(0,0,0,.5); }
+        .auth-tabs { display: flex; margin-bottom: 25px; border-bottom: 1px solid #444; }
+        .auth-tabs button { flex: 1; background: none; border: none; color: var(--text-muted); padding: 12px; cursor: pointer; font-family: var(--font-heading); font-size: 18px; text-transform: uppercase; }
+        .auth-tabs button.active { color: var(--accent-color); border-bottom: 2px solid var(--accent-color); }
+        .form-group { margin-bottom: 16px; }
+        .form-group label { display: block; margin-bottom: 6px; font-size: 14px; color: var(--text-muted); }
+        .form-group input { width: 100%; padding: 12px; background: #0a0a0a; border: 1px solid #444; color: #fff; border-radius: 4px; font-family: var(--font-body); }
         .form-group input:focus { outline: none; border-color: var(--accent-color); }
-        .auth-btn { width: 100%; margin-top: 10px; }
-        .auth-link { display: block; text-align: center; margin-top: 20px; color: var(--text-muted); text-decoration: none; font-size: 14px; }
-        .auth-link:hover { color: var(--accent-color); }
+        .auth-btn { width: 100%; margin-top: 8px; }
+        .form-error { color: #ff6b6b; font-size: 14px; margin-bottom: 12px; min-height: 18px; }
+        form { display: none; } form.active { display: block; }
     </style>
 </head>
 <body>
-
     <header class="header">
         <div class="container header-inner">
             <a href="index.html" class="logo">FIGHT CLUB COFFEE</a>
             <nav class="nav" id="nav">
                 <a href="index.html" class="nav-link">Главная</a>
                 <a href="catalog.html" class="nav-link">Каталог</a>
-                <!-- Даем этой ссылке ID auth-link, чтобы JS мог её менять -->
                 <a href="login.html" class="nav-link active" id="auth-link">Вход</a>
             </nav>
             <div class="header-actions">
-                <a href="cart.html" class="cart-btn" style="text-decoration: none;">Корзина (<span id="cart-count">0</span>)</a>
+                <a href="cart.html" class="cart-btn" style="text-decoration:none;">Корзина (<span id="cart-count">0</span>)</a>
                 <button class="burger" id="burger"><span></span><span></span><span></span></button>
             </div>
         </div>
@@ -38,34 +38,65 @@
 
     <main>
         <div class="auth-container">
-            <h2>ВХОД В КЛУБ</h2>
-            <form id="login-form">
-                <div class="form-group">
-                    <label for="email">E-mail</label>
-                    <input type="email" id="email" placeholder="tyler@example.com" required>
-                </div>
-                <div class="form-group">
-                    <label for="password">Пароль</label>
-                    <input type="password" id="password" placeholder="••••••••" required>
-                </div>
+            <div class="auth-tabs">
+                <button class="active" data-form="login-form">Вход</button>
+                <button data-form="register-form">Регистрация</button>
+            </div>
+            <p class="form-error" id="form-error"></p>
+
+            <form id="login-form" class="active">
+                <div class="form-group"><label for="l-email">E-mail</label><input type="email" id="l-email" required></div>
+                <div class="form-group"><label for="l-pass">Пароль</label><input type="password" id="l-pass" required></div>
                 <button type="submit" class="btn btn-primary auth-btn">ВОЙТИ</button>
             </form>
-            <a href="#" class="auth-link" style="color: var(--accent-color);">Зарегистрироваться</a>
+
+            <form id="register-form">
+                <div class="form-group"><label for="r-name">Имя</label><input type="text" id="r-name" required minlength="2"></div>
+                <div class="form-group"><label for="r-email">E-mail</label><input type="email" id="r-email" required></div>
+                <div class="form-group"><label for="r-phone">Телефон</label><input type="tel" id="r-phone" placeholder="+7 (999) 000-00-00" required></div>
+                <div class="form-group"><label for="r-pass">Пароль (минимум 6 символов)</label><input type="password" id="r-pass" required minlength="6"></div>
+                <div class="form-group"><label for="r-pass2">Повторите пароль</label><input type="password" id="r-pass2" required></div>
+                <button type="submit" class="btn btn-primary auth-btn">ЗАРЕГИСТРИРОВАТЬСЯ</button>
+            </form>
         </div>
     </main>
 
     <script src="script.js"></script>
+    <script src="account.js"></script>
     <script>
-        document.getElementById('login-form').addEventListener('submit', function(event) {
-            event.preventDefault(); // Останавливаем перезагрузку
-            
-            const email = document.getElementById('email').value;
-            
-            // Сохраняем пользователя в память браузера
-            localStorage.setItem('currentUser', email);
-            
-            // Перекидываем в личный кабинет
-            window.location.href = 'profile.html';
+        const errBox = document.getElementById('form-error');
+        const params = new URLSearchParams(location.search);
+        // Разрешаем возврат только на свои страницы вида name.html
+        const next = /^[a-z]+\.html$/.test(params.get('next') || '') ? params.get('next') : 'profile.html';
+        if (params.get('next')) errBox.textContent = 'Войдите или зарегистрируйтесь, чтобы продолжить.';
+
+        document.querySelectorAll('.auth-tabs button').forEach(btn => btn.addEventListener('click', () => {
+            document.querySelectorAll('.auth-tabs button, form').forEach(el => el.classList.remove('active'));
+            btn.classList.add('active');
+            document.getElementById(btn.dataset.form).classList.add('active');
+            errBox.textContent = '';
+        }));
+
+        const validPhone = p => /^[78]\d{10}$/.test(p.replace(/\D/g, ''));
+
+        document.getElementById('login-form').addEventListener('submit', async e => {
+            e.preventDefault();
+            const r = await loginUser(document.getElementById('l-email').value, document.getElementById('l-pass').value);
+            if (r.ok) location.href = next; else errBox.textContent = r.error;
+        });
+
+        document.getElementById('register-form').addEventListener('submit', async e => {
+            e.preventDefault();
+            const pass = document.getElementById('r-pass').value, phone = document.getElementById('r-phone').value;
+            if (!validPhone(phone)) { errBox.textContent = 'Введите корректный телефон (11 цифр, начиная с +7 или 8)'; return; }
+            if (pass.length < 6) { errBox.textContent = 'Пароль должен быть не короче 6 символов'; return; }
+            if (pass !== document.getElementById('r-pass2').value) { errBox.textContent = 'Пароли не совпадают'; return; }
+            const r = await registerUser({
+                name: document.getElementById('r-name').value.trim(),
+                email: document.getElementById('r-email').value,
+                phone: phone.trim(), password: pass
+            });
+            if (r.ok) location.href = next; else errBox.textContent = r.error;
         });
     </script>
 </body>
