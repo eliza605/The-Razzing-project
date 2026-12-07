@@ -19,19 +19,14 @@
         }
         .filter-input { flex-grow: 1; max-width: 400px; cursor: text; }
         .product-card.hidden { display: none; }
+        .catalog-empty { color: var(--text-muted); text-align: center; padding: 40px 0; display: none; }
 
         /* Навигация по разделам каталога */
-        .catalog-nav {
-            display: flex; flex-wrap: wrap; gap: 12px;
-            justify-content: flex-start; margin-bottom: 30px;
-        }
+        .catalog-nav { display: flex; flex-wrap: wrap; gap: 12px; margin-bottom: 30px; }
         .catalog-nav a {
-            text-decoration: none; color: white;
-            background: var(--card-bg);
-            border: 1px solid var(--accent-color);
-            padding: 8px 18px; border-radius: 4px;
-            font-family: var(--font-body);
-            transition: 0.2s;
+            text-decoration: none; color: white; background: var(--card-bg);
+            border: 1px solid var(--accent-color); padding: 8px 18px; border-radius: 4px;
+            font-family: var(--font-body); transition: 0.2s;
         }
         .catalog-nav a:hover { background: var(--accent-color); color: #000; }
 
@@ -43,9 +38,8 @@
             border-bottom: 2px solid var(--accent-color);
         }
         .catalog-section__title {
-            font-family: var(--font-heading);
-            font-size: 26px; text-transform: uppercase;
-            color: var(--accent-color);
+            font-family: var(--font-heading); font-size: 26px;
+            text-transform: uppercase; color: var(--accent-color);
         }
 
         /* Сетка товаров */
@@ -55,37 +49,32 @@
             gap: 20px;
         }
 
-        /* Карточка товара */
+        /* Карточка товара (переопределяем padding/центрирование из style.css,
+           иначе картинка не доходит до краёв, а отступы удваиваются) */
         .product-card {
-            position: relative;
-            background: var(--card-bg);
-            border: 1px solid #333;
-            border-radius: 6px;
-            padding: 0; text-align: left;
-            overflow: hidden;
-            display: flex; flex-direction: column;
-            transition: 0.2s;
+            background: var(--card-bg); border: 1px solid #333; border-radius: 6px;
+            overflow: hidden; display: flex; flex-direction: column;
+            padding: 0; text-align: left; transition: 0.2s;
         }
         .product-card:hover { border-color: var(--accent-color); transform: translateY(-3px); }
-        .product-img { width: 100%; height: 180px; object-fit: cover; display: block; margin-bottom: 0; }
-        .product-body { padding: 16px; display: flex; flex-direction: column; gap: 10px; flex-grow: 1; }
-        .product-title { font-family: var(--font-heading); font-size: 18px; color: white; }
-        .product-desc { font-size: 13px; color: #aaa; line-height: 1.4; }
-        .product-footer { display: flex; justify-content: space-between; align-items: center; margin-top: auto; padding-top: 10px; }
-        .product-price { font-weight: 700; color: var(--accent-color); font-size: 18px; margin-bottom: 0; }
-
-        /* Кнопка «Избранное» (сердечко) */
-        .fav-btn {
-            position: absolute; top: 10px; right: 10px; z-index: 2;
-            width: 36px; height: 36px; border-radius: 50%;
-            border: 1px solid var(--accent-color);
-            background: rgba(0, 0, 0, 0.65);
-            color: var(--accent-color);
-            font-size: 20px; line-height: 1; cursor: pointer;
-            display: flex; align-items: center; justify-content: center;
-            transition: 0.2s;
+        .product-card picture { display: block; }
+        .product-img {
+            width: 100%; height: auto; aspect-ratio: 800 / 420;
+            object-fit: cover; display: block; margin: 0; background: #141014;
         }
-        .fav-btn:hover, .fav-btn.active { background: var(--accent-color); color: #fff; }
+        .product-body { padding: 16px; display: flex; flex-direction: column; gap: 10px; flex-grow: 1; }
+        .product-title { font-family: var(--font-heading); font-size: 18px; color: white; margin: 0; }
+        .product-desc { font-size: 13px; color: #aaa; line-height: 1.4; }
+        .product-footer { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-top: auto; padding-top: 10px; }
+        .product-price { font-weight: 700; color: var(--accent-color); font-size: 18px; margin: 0; white-space: nowrap; }
+
+        /* Мобильная версия: одна колонка, картинка 4:3 */
+        @media (max-width: 768px) {
+            .products-grid { grid-template-columns: 1fr; }
+            .product-img { aspect-ratio: 600 / 450; }
+            .filter-select, .filter-input { width: 100%; max-width: none; }
+            .filters { gap: 12px; }
+        }
     </style>
 </head>
 <body>
@@ -99,8 +88,8 @@
                 <a href="login.html" class="nav-link" id="auth-link">Вход</a>
             </nav>
             <div class="header-actions">
-                <a href="cart.html" class="cart-btn" style="text-decoration: none;">Корзина (<span id="cart-count">0</span>)</a>
-                <button class="burger" id="burger" aria-label="Открыть меню">
+                <a href="cart.html" class="cart-btn">Корзина (<span id="cart-count">0</span>)</a>
+                <button class="burger" id="burger" aria-label="Открыть меню" aria-expanded="false">
                     <span></span><span></span><span></span>
                 </button>
             </div>
@@ -108,28 +97,28 @@
     </header>
 
     <main>
-        <section class="catalog container" style="padding-top: 60px;">
-            <h1 class="hero-title" style="font-size: 42px; text-align: left; margin-bottom: 40px;">КАТАЛОГ</h1>
+        <section class="catalog container">
+            <h1 class="hero-title page-title">КАТАЛОГ</h1>
 
             <!-- Навигация по разделам -->
-            <nav class="catalog-nav">
+            <nav class="catalog-nav" aria-label="Разделы каталога">
                 <a href="#coffee">Кофе-бар</a>
                 <a href="#merch">Мерч клуба</a>
             </nav>
 
             <!-- Фильтры -->
             <div class="filters">
-                <select class="filter-select" id="sort-select">
+                <select class="filter-select" id="sort-select" aria-label="Сортировка">
                     <option value="popular">Сортировка: По популярности</option>
                     <option value="price-asc">Сортировка: Сначала дешевле</option>
                     <option value="price-desc">Сортировка: Сначала дороже</option>
                 </select>
-                <select class="filter-select" id="category-select">
+                <select class="filter-select" id="category-select" aria-label="Категория">
                     <option value="all">Категория: Все</option>
                     <option value="coffee">Только кофе</option>
                     <option value="merch">Только мерч</option>
                 </select>
-                <input type="text" class="filter-input" id="search-input" placeholder="Поиск по названию...">
+                <input type="search" class="filter-input" id="search-input" placeholder="Поиск по названию..." aria-label="Поиск">
             </div>
 
             <!-- ============ РАЗДЕЛ: КОФЕ ============ -->
@@ -137,87 +126,7 @@
                 <div class="catalog-section__header">
                     <h2 class="catalog-section__title">Кофе-бар</h2>
                 </div>
-                <div class="products-grid" id="products-coffee">
-
-                    <article class="product-card" data-category="coffee" data-price="250" data-popular="10">
-                        <button class="fav-btn" type="button" aria-label="Добавить в избранное" title="В избранное">♡</button>
-                        <img src="https://placehold.co/400x200/1e1e1e/ff2a6d?text=Coffee+1" alt="Эспрессо" class="product-img">
-                        <div class="product-body">
-                            <h3 class="product-title">Эспрессо "Тайлер Дёрден"</h3>
-                            <p class="product-desc">Молотые кофейные зёрна, вода</p>
-                            <div class="product-footer">
-                                <p class="product-price">250 ₽</p>
-                                <button class="btn btn-primary add-to-cart">В корзину</button>
-                            </div>
-                        </div>
-                    </article>
-
-                    <article class="product-card" data-category="coffee" data-price="320" data-popular="8">
-                        <button class="fav-btn" type="button" aria-label="Добавить в избранное" title="В избранное">♡</button>
-                        <img src="https://placehold.co/400x200/1e1e1e/ff2a6d?text=Coffee+2" alt="Латте" class="product-img">
-                        <div class="product-body">
-                            <h3 class="product-title">Латте "Проект Разгром"</h3>
-                            <p class="product-desc">Горячее вспененное молоко, эспрессо</p>
-                            <div class="product-footer">
-                                <p class="product-price">320 ₽</p>
-                                <button class="btn btn-primary add-to-cart">В корзину</button>
-                            </div>
-                        </div>
-                    </article>
-
-                    <article class="product-card" data-category="coffee" data-price="300" data-popular="9">
-                        <button class="fav-btn" type="button" aria-label="Добавить в избранное" title="В избранное">♡</button>
-                        <img src="https://placehold.co/400x200/1e1e1e/ff2a6d?text=Coffee+3" alt="Капучино" class="product-img">
-                        <div class="product-body">
-                            <h3 class="product-title">Капучино "Мыло"</h3>
-                            <p class="product-desc">Эспрессо, молоко, плотная пенка</p>
-                            <div class="product-footer">
-                                <p class="product-price">300 ₽</p>
-                                <button class="btn btn-primary add-to-cart">В корзину</button>
-                            </div>
-                        </div>
-                    </article>
-
-                    <article class="product-card" data-category="coffee" data-price="200" data-popular="7">
-                        <button class="fav-btn" type="button" aria-label="Добавить в избранное" title="В избранное">♡</button>
-                        <img src="https://placehold.co/400x200/1e1e1e/ff2a6d?text=Coffee+4" alt="Американо" class="product-img">
-                        <div class="product-body">
-                            <h3 class="product-title">Американо "Бойцовский"</h3>
-                            <p class="product-desc">Эспрессо + горячая вода</p>
-                            <div class="product-footer">
-                                <p class="product-price">200 ₽</p>
-                                <button class="btn btn-primary add-to-cart">В корзину</button>
-                            </div>
-                        </div>
-                    </article>
-
-                    <article class="product-card" data-category="coffee" data-price="280" data-popular="6">
-                        <button class="fav-btn" type="button" aria-label="Добавить в избранное" title="В избранное">♡</button>
-                        <img src="https://placehold.co/400x200/1e1e1e/ff2a6d?text=Coffee+5" alt="Флэт Уайт" class="product-img">
-                        <div class="product-body">
-                            <h3 class="product-title">Флэт Уайт "Тайлер"</h3>
-                            <p class="product-desc">Двойной эспрессо + микропенка</p>
-                            <div class="product-footer">
-                                <p class="product-price">280 ₽</p>
-                                <button class="btn btn-primary add-to-cart">В корзину</button>
-                            </div>
-                        </div>
-                    </article>
-
-                    <article class="product-card" data-category="coffee" data-price="350" data-popular="5">
-                        <button class="fav-btn" type="button" aria-label="Добавить в избранное" title="В избранное">♡</button>
-                        <img src="https://placehold.co/400x200/1e1e1e/ff2a6d?text=Coffee+6" alt="Раф" class="product-img">
-                        <div class="product-body">
-                            <h3 class="product-title">Раф "Марла Сингер"</h3>
-                            <p class="product-desc">Сливки, ваниль, эспрессо</p>
-                            <div class="product-footer">
-                                <p class="product-price">350 ₽</p>
-                                <button class="btn btn-primary add-to-cart">В корзину</button>
-                            </div>
-                        </div>
-                    </article>
-
-                </div>
+                <div class="products-grid" id="products-coffee"></div>
             </section>
 
             <!-- ============ РАЗДЕЛ: МЕРЧ ============ -->
@@ -225,98 +134,21 @@
                 <div class="catalog-section__header">
                     <h2 class="catalog-section__title">Мерч клуба</h2>
                 </div>
-                <div class="products-grid" id="products-merch">
-
-                    <article class="product-card" data-category="merch" data-price="1500" data-popular="10">
-                        <button class="fav-btn" type="button" aria-label="Добавить в избранное" title="В избранное">♡</button>
-                        <img src="https://placehold.co/400x200/1e1e1e/ff2a6d?text=Merch+1" alt="Футболка" class="product-img">
-                        <div class="product-body">
-                            <h3 class="product-title">Футболка "Первое правило"</h3>
-                            <p class="product-desc">Не упоминать о ...</p>
-                            <div class="product-footer">
-                                <p class="product-price">1500 ₽</p>
-                                <button class="btn btn-primary add-to-cart">В корзину</button>
-                            </div>
-                        </div>
-                    </article>
-
-                    <article class="product-card" data-category="merch" data-price="500" data-popular="9">
-                        <button class="fav-btn" type="button" aria-label="Добавить в избранное" title="В избранное">♡</button>
-                        <img src="https://placehold.co/400x200/1e1e1e/ff2a6d?text=Merch+2" alt="Мыло" class="product-img">
-                        <div class="product-body">
-                            <h3 class="product-title">Мыло ручной работы "Розовое"</h3>
-                            <p class="product-desc">Натуральное, с ароматом розы</p>
-                            <div class="product-footer">
-                                <p class="product-price">500 ₽</p>
-                                <button class="btn btn-primary add-to-cart">В корзину</button>
-                            </div>
-                        </div>
-                    </article>
-
-                    <article class="product-card" data-category="merch" data-price="800" data-popular="8">
-                        <button class="fav-btn" type="button" aria-label="Добавить в избранное" title="В избранное">♡</button>
-                        <img src="https://placehold.co/400x200/1e1e1e/ff2a6d?text=Merch+3" alt="Кружка" class="product-img">
-                        <div class="product-body">
-                            <h3 class="product-title">Кружка "I am Jack's Coffee"</h3>
-                            <p class="product-desc">Керамика, 350 мл</p>
-                            <div class="product-footer">
-                                <p class="product-price">800 ₽</p>
-                                <button class="btn btn-primary add-to-cart">В корзину</button>
-                            </div>
-                        </div>
-                    </article>
-
-                    <article class="product-card" data-category="merch" data-price="3500" data-popular="7">
-                        <button class="fav-btn" type="button" aria-label="Добавить в избранное" title="В избранное">♡</button>
-                        <img src="https://placehold.co/400x200/1e1e1e/ff2a6d?text=Merch+4" alt="Худи" class="product-img">
-                        <div class="product-body">
-                            <h3 class="product-title">Худи "Fight Club"</h3>
-                            <p class="product-desc">Хлопок 50%, Полиэстер 50%, чёрный</p>
-                            <div class="product-footer">
-                                <p class="product-price">3500 ₽</p>
-                                <button class="btn btn-primary add-to-cart">В корзину</button>
-                            </div>
-                        </div>
-                    </article>
-
-                    <article class="product-card" data-category="merch" data-price="600" data-popular="6">
-                        <button class="fav-btn" type="button" aria-label="Добавить в избранное" title="В избранное">♡</button>
-                        <img src="https://placehold.co/400x200/1e1e1e/ff2a6d?text=Merch+5" alt="Шоппер" class="product-img">
-                        <div class="product-body">
-                            <h3 class="product-title">Шоппер "Проект Разгром"</h3>
-                            <p class="product-desc">Холщовая сумка</p>
-                            <div class="product-footer">
-                                <p class="product-price">600 ₽</p>
-                                <button class="btn btn-primary add-to-cart">В корзину</button>
-                            </div>
-                        </div>
-                    </article>
-
-                    <article class="product-card" data-category="merch" data-price="200" data-popular="5">
-                        <button class="fav-btn" type="button" aria-label="Добавить в избранное" title="В избранное">♡</button>
-                        <img src="https://placehold.co/400x200/1e1e1e/ff2a6d?text=Merch+6" alt="Стикеры" class="product-img">
-                        <div class="product-body">
-                            <h3 class="product-title">Стикерпак "Мыло"</h3>
-                            <p class="product-desc">Набор стикеров</p>
-                            <div class="product-footer">
-                                <p class="product-price">200 ₽</p>
-                                <button class="btn btn-primary add-to-cart">В корзину</button>
-                            </div>
-                        </div>
-                    </article>
-
-                </div>
+                <div class="products-grid" id="products-merch"></div>
             </section>
+
+            <p class="catalog-empty" id="catalog-empty">Ничего не найдено. Первое правило поиска: попробуйте другое слово.</p>
         </section>
     </main>
 
     <footer class="footer">
         <div class="container">
-            <p>&copy; 2026 Fight Club Coffee. Учебный проект.</p>
+            <p>&copy; 2024 Fight Club Coffee. Учебный проект.</p>
             <p>г. Москва, ул. Бойцовская, д. 1. Тел: +7 (999) 123-45-67</p>
         </div>
     </footer>
 
+    <script src="products.js"></script>
     <script src="script.js"></script>
 
     <script>
@@ -324,72 +156,64 @@
             const categorySelect = document.getElementById('category-select');
             const sortSelect = document.getElementById('sort-select');
             const searchInput = document.getElementById('search-input');
-            const coffeeGrid = document.getElementById('products-coffee');
-            const merchGrid = document.getElementById('products-merch');
-            const coffeeSection = document.getElementById('coffee');
-            const merchSection = document.getElementById('merch');
+            const grids = {
+                coffee: document.getElementById('products-coffee'),
+                merch: document.getElementById('products-merch')
+            };
+            const sections = {
+                coffee: document.getElementById('coffee'),
+                merch: document.getElementById('merch')
+            };
+            const emptyMsg = document.getElementById('catalog-empty');
 
-            // 1. Если админ менял товары в этом браузере — перерисовываем карточки
-            //    (делаем это ДО сбора карточек, чтобы фильтры работали с актуальными)
-            function renderFromStorage() {
-                let stored = null;
-                try { stored = JSON.parse(localStorage.getItem('fightclub_products')); } catch (e) {}
-                if (!Array.isArray(stored)) return;
+            // Данные берём один раз: из localStorage (правки админа) или из products.js
+            const products = getProducts().filter(p => p.active);
 
-                const active = stored.filter(p => p.active);
-                const render = (container, items) => {
-                    container.innerHTML = items.map(p => `
-                        <article class="product-card" data-category="${escapeHtml(p.category)}" data-price="${Number(p.price) || 0}" data-popular="${Number(p.popularity) || 0}">
-                            <button class="fav-btn" type="button" aria-label="Добавить в избранное" title="В избранное">♡</button>
-                            <img src="${escapeHtml(p.imageUrl || 'https://placehold.co/400x200/1e1e1e/ff2a6d?text=No+image')}" alt="${escapeHtml(p.title)}" class="product-img">
-                            <div class="product-body">
-                                <h3 class="product-title">${escapeHtml(p.title)}</h3>
-                                <p class="product-desc">${escapeHtml(p.description || '')}</p>
-                                <div class="product-footer">
-                                    <p class="product-price">${Number(p.price) || 0} ₽</p>
-                                    <button class="btn btn-primary add-to-cart">В корзину</button>
-                                </div>
-                            </div>
-                        </article>
-                    `).join('');
-                };
-                render(coffeeGrid, active.filter(p => p.category === 'coffee'));
-                render(merchGrid, active.filter(p => p.category === 'merch'));
+            function cardHtml(p) {
+                const img = p.imageUrl || NO_IMAGE;
+                const mobile = getMobileImage(img);
+                return `
+                <article class="product-card">
+                    <picture>
+                        ${mobile ? `<source media="(max-width: 768px)" srcset="${escapeHtml(mobile)}">` : ''}
+                        <img src="${escapeHtml(img)}" alt="${escapeHtml(p.title)}" class="product-img" width="800" height="420" loading="lazy">
+                    </picture>
+                    <div class="product-body">
+                        <h3 class="product-title">${escapeHtml(p.title)}</h3>
+                        <p class="product-desc">${escapeHtml(p.description || '')}</p>
+                        <div class="product-footer">
+                            <p class="product-price">${Number(p.price) || 0} ₽</p>
+                            <button class="btn btn-primary add-to-cart">В корзину</button>
+                        </div>
+                    </div>
+                </article>`;
             }
-            renderFromStorage();
 
-            // Подсвечиваем сердечки у товаров, которые уже в избранном
-            markFavorites();
-
-            // 2. Фильтры, поиск, сортировка
-            const products = Array.from(document.querySelectorAll('.product-card'));
+            function sortFn(a, b) {
+                const sort = sortSelect.value;
+                if (sort === 'price-asc') return a.price - b.price;
+                if (sort === 'price-desc') return b.price - a.price;
+                return (b.popularity || 0) - (a.popularity || 0);
+            }
 
             function updateCatalog() {
                 const category = categorySelect.value;
-                const sort = sortSelect.value;
                 const searchText = searchInput.value.toLowerCase().trim();
+                let totalVisible = 0;
 
-                products.forEach(product => {
-                    const productCategory = product.getAttribute('data-category');
-                    const productTitle = product.querySelector('.product-title').textContent.toLowerCase();
-                    const visible = (category === 'all' || productCategory === category) && productTitle.includes(searchText);
-                    product.classList.toggle('hidden', !visible);
+                ['coffee', 'merch'].forEach(cat => {
+                    const items = products
+                        .filter(p => p.category === cat)
+                        .filter(() => category === 'all' || category === cat)
+                        .filter(p => p.title.toLowerCase().includes(searchText))
+                        .sort(sortFn);
+
+                    grids[cat].innerHTML = items.map(cardHtml).join('');
+                    sections[cat].style.display = items.length ? '' : 'none';
+                    totalVisible += items.length;
                 });
 
-                const sortFn = (a, b) => {
-                    if (sort === 'price-asc') return a.dataset.price - b.dataset.price;
-                    if (sort === 'price-desc') return b.dataset.price - a.dataset.price;
-                    return b.dataset.popular - a.dataset.popular;
-                };
-
-                const coffeeProducts = products.filter(p => p.dataset.category === 'coffee').sort(sortFn);
-                const merchProducts = products.filter(p => p.dataset.category === 'merch').sort(sortFn);
-
-                coffeeProducts.forEach(p => coffeeGrid.appendChild(p));
-                merchProducts.forEach(p => merchGrid.appendChild(p));
-
-                coffeeSection.style.display = coffeeProducts.some(p => !p.classList.contains('hidden')) ? '' : 'none';
-                merchSection.style.display = merchProducts.some(p => !p.classList.contains('hidden')) ? '' : 'none';
+                emptyMsg.style.display = totalVisible ? 'none' : 'block';
             }
 
             categorySelect.addEventListener('change', updateCatalog);
