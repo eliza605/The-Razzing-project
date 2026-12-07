@@ -7,7 +7,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Oswald:wght@400;700&family=Roboto:wght@400;700&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="style.css?v=6">
 
     <style>
         .profile-container { padding-block: 60px; display: flex; gap: 40px; align-items: flex-start; }
@@ -15,18 +15,23 @@
         .profile-sidebar h3 { color: var(--accent-color); margin-bottom: 20px; border-bottom: 1px solid #444; padding-bottom: 10px; }
         .profile-sidebar button {
             display: block; width: 100%; text-align: left; padding: 10px;
-            background: none; border: none; color: white; cursor: pointer;
+            background: none; border: none; color: #fff; cursor: pointer;
             font-family: var(--font-body); font-size: 16px; margin-bottom: 5px;
         }
-        .profile-sidebar button:hover, .profile-sidebar button.active { background: var(--accent-color); color: white; }
+        .profile-sidebar button:hover,
+        .profile-sidebar button.active { background: var(--accent-color); color: #fff; }
 
         .profile-content { flex-grow: 1; min-width: 0; background: var(--card-bg); padding: 30px; border: 1px solid #333; }
         .tab-content { display: none; }
         .tab-content.active { display: block; }
 
-        .profile-content h2 { margin-bottom: 20px; color: white; }
-        .user-info p { font-size: 18px; margin-bottom: 15px; }
-        .user-info span { color: var(--accent-color); font-weight: bold; overflow-wrap: anywhere; }
+        .profile-content h2 { margin-bottom: 20px; color: #fff; }
+        .user-info p { font-size: 18px; margin-bottom: 15px; overflow-wrap: anywhere; }
+        .user-info span { color: var(--accent-color); font-weight: 700; }
+        .status-ok { color: #4CAF50 !important; }
+
+        /* Кнопка на всю ширину — текст больше не обрезается */
+        .btn-wide { display: block; width: 100%; max-width: 420px; margin-top: 20px; white-space: normal; }
 
         .edit-form { display: none; margin-top: 20px; }
         .edit-form.visible { display: block; }
@@ -35,27 +40,43 @@
         .edit-form input {
             width: 100%; max-width: 400px; padding: 10px;
             background: #0a0a0a; border: 1px solid var(--accent-color);
-            color: white; border-radius: 4px; font-family: var(--font-body);
+            color: #fff; border-radius: 4px; font-family: var(--font-body);
         }
         .edit-actions { margin-top: 20px; display: flex; gap: 10px; flex-wrap: wrap; }
+        .btn-grey { background: #444; }
 
-        .order-item { border: 1px solid #444; padding: 16px; margin-bottom: 15px; border-radius: 4px; }
-        .order-head { display: flex; justify-content: space-between; gap: 10px; flex-wrap: wrap; margin-bottom: 12px; }
-        .order-status { color: #4CAF50; font-weight: bold; }
+        /* Заказы */
+        .order-item { border: 1px solid #444; padding: 15px; margin-bottom: 15px; border-radius: 4px; }
+        .order-head { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 8px; margin-bottom: 10px; font-size: 15px; }
+        .order-status { font-weight: 700; }
+        .order-status.done { color: #4CAF50; }
         .order-status.pending { color: #ffb703; }
-        .order-line { display: flex; align-items: center; gap: 10px; padding: 8px 0; border-top: 1px solid #2a2a2a; font-size: 14px; }
-        .order-thumb { width: 64px; height: 34px; object-fit: cover; border-radius: 3px; background: #141014; flex-shrink: 0; }
-        .order-line-title { flex-grow: 1; min-width: 0; overflow-wrap: anywhere; }
-        .order-line-price { white-space: nowrap; color: var(--text-muted); }
-        .order-foot { display: flex; justify-content: space-between; gap: 10px; flex-wrap: wrap; margin-top: 12px; font-size: 14px; color: var(--text-muted); }
-        .order-foot b { color: var(--accent-color); font-size: 16px; }
+        .order-line { display: flex; align-items: center; gap: 12px; padding: 6px 0; }
+        .order-thumb {
+            width: 64px; height: 44px; object-fit: cover; border-radius: 4px;
+            background: #141014; border: 1px solid #333; flex-shrink: 0;
+        }
+        .order-line-title { flex-grow: 1; font-size: 14px; overflow-wrap: anywhere; }
+        .order-line-price { color: var(--text-muted); font-size: 14px; white-space: nowrap; }
+        .order-foot { margin-top: 10px; border-top: 1px solid #333; padding-top: 10px; display: flex; justify-content: space-between; flex-wrap: wrap; gap: 6px; font-size: 14px; }
+        .order-foot strong { color: var(--accent-color); }
 
-        .favorites-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 16px; }
-        .favorites-grid .product-card { background: #141414; }
-        .favorites-empty { color: var(--text-muted); }
+        /* Избранное */
+        .favorites-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 18px; }
+        .fav-card { background: #252525; border: 1px solid #333; border-radius: 6px; overflow: hidden; display: flex; flex-direction: column; }
+        .fav-card img { width: 100%; aspect-ratio: 800 / 420; object-fit: cover; display: block; background: #141014; }
+        .fav-body { padding: 12px; display: flex; flex-direction: column; gap: 8px; flex-grow: 1; }
+        .fav-title { font-family: var(--font-heading); font-size: 16px; line-height: 1.25; }
+        .fav-price { color: var(--accent-color); font-weight: 700; }
+        .fav-actions { display: flex; gap: 8px; margin-top: auto; }
+        .fav-actions .btn { flex: 1; padding: 8px 10px; font-size: 13px; }
+        .btn-dark { background: #3a3a3a; }
+
+        .empty-note { color: var(--text-muted); line-height: 1.6; }
+        .empty-note a { color: var(--accent-color); }
 
         @media (max-width: 768px) {
-            .profile-container { flex-direction: column; }
+            .profile-container { flex-direction: column; padding-block: 30px; }
             .profile-sidebar { width: 100%; }
             .profile-content { padding: 20px; width: 100%; }
         }
@@ -87,7 +108,7 @@
                 <button class="tab-btn active" data-tab="tab-profile">Мой профиль</button>
                 <button class="tab-btn" data-tab="tab-orders">История заказов</button>
                 <button class="tab-btn" data-tab="tab-favorites">Избранное</button>
-                <button onclick="logout()" style="color: #ff4d4d; margin-top: 20px;">Выйти из клуба</button>
+                <button id="logout-btn" style="color:#ff4d4d; margin-top:20px;">Выйти из клуба</button>
             </aside>
 
             <section class="profile-content">
@@ -96,8 +117,309 @@
                     <h2>ДАННЫЕ БОЙЦА</h2>
 
                     <div class="user-info" id="view-mode">
-                        <p>Имя: <span id="user-name">Загрузка...</span></p>
-                        <p>E-mail: <span id="user-email">Загрузка...</span></p>
-                        <p>Телефон: <span id="user-phone">Загрузка...</span></p>
-                        <p>Статус: <span style="color: #4CAF50;">Участник клуба</span></p>
-                        <button class="btn btn-primary" style="margin-top: 20px;" id="edit-btn">РЕДАКТИРОВАТЬ ПРОФ
+                        <p>Имя: <span id="user-name">—</span></p>
+                        <p>E-mail: <span id="user-email">—</span></p>
+                        <p>Телефон: <span id="user-phone">—</span></p>
+                        <p>Статус: <span class="status-ok">Участник клуба</span></p>
+                        <button class="btn btn-primary btn-wide" id="edit-btn">РЕДАКТИРОВАТЬ ПРОФИЛЬ</button>
+                    </div>
+
+                    <div class="edit-form" id="edit-mode">
+                        <div class="form-group">
+                            <label for="input-name">Ваше имя</label>
+                            <input type="text" id="input-name" placeholder="Введите имя" maxlength="60">
+                        </div>
+                        <div class="form-group">
+                            <label for="input-phone">Ваш телефон</label>
+                            <input type="tel" id="input-phone" placeholder="+7 (999) 000-00-00" maxlength="30">
+                        </div>
+                        <div class="edit-actions">
+                            <button class="btn btn-primary" id="save-btn">СОХРАНИТЬ</button>
+                            <button class="btn btn-grey" id="cancel-btn">ОТМЕНА</button>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="tab-orders" class="tab-content">
+                    <h2>ИСТОРИЯ ЗАКАЗОВ</h2>
+                    <div id="orders-list"></div>
+                </div>
+
+                <div id="tab-favorites" class="tab-content">
+                    <h2>ИЗБРАННОЕ</h2>
+                    <div class="favorites-grid" id="favorites-grid"></div>
+                    <p class="empty-note" id="favorites-empty" style="display:none;"></p>
+                </div>
+
+            </section>
+        </div>
+    </main>
+
+    <footer class="footer">
+        <div class="container">
+            <p>&copy; 2026 Fight Club Coffee. Учебный проект.</p>
+            <p>г. Москва, ул. Бойцовская, д. 1. Тел: +7 (999) 123-45-67</p>
+        </div>
+    </footer>
+
+    <script src="products.js"></script>
+    <script src="script.js"></script>
+
+    <script>
+    (function () {
+        'use strict';
+
+        /* ---------- Помощники (не зависят от других файлов) ---------- */
+        function readJSON(key, fallback) {
+            try {
+                var raw = localStorage.getItem(key);
+                var val = raw ? JSON.parse(raw) : null;
+                return val === null ? fallback : val;
+            } catch (e) { return fallback; }
+        }
+        function esc(s) {
+            return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+                return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+            });
+        }
+
+        var USER = localStorage.getItem('currentUser');
+        if (!USER) {
+            window.location.replace('login.html');
+            return;
+        }
+
+        /* ---------- Профиль ---------- */
+        var PROFILES_KEY = 'fightclub_profiles';
+        var allProfiles = readJSON(PROFILES_KEY, {});
+        if (!allProfiles || typeof allProfiles !== 'object' || Array.isArray(allProfiles)) allProfiles = {};
+
+        var legacy = readJSON('userProfile', null);
+        if (legacy && legacy.email && !allProfiles[legacy.email]) {
+            allProfiles[legacy.email] = { name: legacy.name || '', phone: legacy.phone || '' };
+            localStorage.setItem(PROFILES_KEY, JSON.stringify(allProfiles));
+            localStorage.removeItem('userProfile');
+        }
+
+        var userProfile = allProfiles[USER];
+        if (!userProfile || typeof userProfile !== 'object') {
+            userProfile = {
+                name: readJSON('currentUserName', '') || 'Имя Бойца',
+                phone: '+7 (999) 000-00-00'
+            };
+            allProfiles[USER] = userProfile;
+            localStorage.setItem(PROFILES_KEY, JSON.stringify(allProfiles));
+        }
+
+        var viewMode = document.getElementById('view-mode');
+        var editMode = document.getElementById('edit-mode');
+
+        function renderProfile() {
+            document.getElementById('user-email').textContent = USER;
+            document.getElementById('user-name').textContent = userProfile.name || '—';
+            document.getElementById('user-phone').textContent = userProfile.phone || '—';
+        }
+
+        function showEdit(on) {
+            viewMode.style.display = on ? 'none' : 'block';
+            editMode.classList.toggle('visible', on);
+            if (on) {
+                document.getElementById('input-name').value = userProfile.name || '';
+                document.getElementById('input-phone').value = userProfile.phone || '';
+                document.getElementById('input-name').focus();
+            }
+        }
+
+        document.getElementById('edit-btn').addEventListener('click', function () { showEdit(true); });
+        document.getElementById('cancel-btn').addEventListener('click', function () { showEdit(false); });
+
+        document.getElementById('save-btn').addEventListener('click', function () {
+            var newName = document.getElementById('input-name').value.trim();
+            var newPhone = document.getElementById('input-phone').value.trim();
+
+            if (newName.length < 2) { alert('Введите имя.'); return; }
+            if (!/^[+\d][\d\s()\-]{5,}$/.test(newPhone)) {
+                alert('Телефон должен содержать цифры, например +7 (999) 000-00-00.');
+                return;
+            }
+
+            userProfile.name = newName;
+            userProfile.phone = newPhone;
+            allProfiles[USER] = userProfile;
+            localStorage.setItem(PROFILES_KEY, JSON.stringify(allProfiles));
+
+            var users = readJSON('fightclub_users', []);
+            if (Array.isArray(users)) {
+                var u = users.find(function (x) { return x && x.email === USER; });
+                if (u) { u.name = newName; localStorage.setItem('fightclub_users', JSON.stringify(users)); }
+            }
+
+            renderProfile();
+            showEdit(false);
+        });
+
+        renderProfile();
+
+        /* ---------- Заказы ---------- */
+        function ordersOwner() { return USER || 'guest'; }
+
+        function renderOrders() {
+            var list = document.getElementById('orders-list');
+            var all = readJSON('fightclub_orders', {});
+            var mine = all && Array.isArray(all[ordersOwner()]) ? all[ordersOwner()] : [];
+
+            if (!mine.length) {
+                list.innerHTML = '<p class="empty-note">Заказов пока нет. Самое время выбрать что-нибудь в ' +
+                    '<a href="catalog.html">каталоге</a>.</p>';
+                return;
+            }
+
+            var html = mine.slice().reverse().map(function (o) {
+                var statusText = o.status || 'В доставке';
+                var done = statusText === 'Выполнен' || statusText === 'done';
+                var lines = (Array.isArray(o.items) ? o.items : []).map(function (it) {
+                    var img = it.img || it.imageUrl || 'espresso.svg';
+                    return '<div class="order-line">' +
+                        '<img class="order-thumb" src="' + esc(img) + '" alt="" loading="lazy" ' +
+                        'onerror="this.onerror=null;this.src=\'espresso.svg\'">' +
+                        '<span class="order-line-title">' + esc(it.title || 'Товар') + ' × ' + (Number(it.qty) || 1) + '</span>' +
+                        '<span class="order-line-price">' + (Number(it.price) || 0) + ' ₽</span>' +
+                        '</div>';
+                }).join('');
+
+                var date = '';
+                if (o.date) {
+                    var d = new Date(o.date);
+                    if (!isNaN(d.getTime())) date = d.toLocaleDateString('ru-RU');
+                }
+                var payText = o.payment === 'cash' ? 'наличными' : (o.payment === 'qr' ? 'по QR' : 'картой');
+                var delText = o.delivery === 'pickup' ? 'самовывоз' : 'курьер';
+
+                return '<div class="order-item">' +
+                    '<div class="order-head"><strong>Заказ ' + esc(o.number || '') + '</strong>' +
+                    '<span style="color:var(--text-muted);">' + esc(date) + '</span></div>' +
+                    lines +
+                    '<div class="order-foot">' +
+                    '<span>Оплата: ' + payText + ' · ' + delText + '</span>' +
+                    '<span>Сумма: <strong>' + (Number(o.total) || 0) + ' ₽</strong></span>' +
+                    '</div>' +
+                    '<div style="margin-top:8px;"><span class="order-status ' + (done ? 'done' : 'pending') + '">' + esc(statusText) + '</span></div>' +
+                    '</div>';
+            }).join('');
+
+            list.innerHTML = html;
+        }
+
+        /* ---------- Избранное ---------- */
+        var FAV_KEY = 'fightclub_favorites';
+
+        function favsOfUser() {
+            var all = readJSON(FAV_KEY, {});
+            var mine = all && all[ordersOwner()];
+            return Array.isArray(mine) ? mine.map(String) : [];
+        }
+
+        function saveFavs(ids) {
+            var all = readJSON(FAV_KEY, {});
+            if (!all || typeof all !== 'object' || Array.isArray(all)) all = {};
+            all[ordersOwner()] = ids;
+            localStorage.setItem(FAV_KEY, JSON.stringify(all));
+        }
+
+        function allProducts() {
+            try {
+                if (typeof getProducts === 'function') return getProducts();
+            } catch (e) { /* игнорируем */ }
+            var stored = readJSON('fightclub_products', null);
+            return Array.isArray(stored) ? stored : [];
+        }
+
+        function renderFavorites() {
+            var grid = document.getElementById('favorites-grid');
+            var empty = document.getElementById('favorites-empty');
+            var ids = favsOfUser();
+            var products = allProducts().filter(function (p) {
+                return ids.indexOf(String(p.id)) !== -1;
+            });
+
+            if (!products.length) {
+                grid.innerHTML = '';
+                empty.style.display = 'block';
+                empty.innerHTML = 'Вы пока не добавили ни одного товара в избранное. ' +
+                    'Сердечко на карточке в <a href="catalog.html">каталоге</a> — и товар здесь.';
+                return;
+            }
+
+            empty.style.display = 'none';
+            grid.innerHTML = products.map(function (p) {
+                return '<div class="fav-card">' +
+                    '<img src="' + esc(p.imageUrl || 'espresso.svg') + '" alt="' + esc(p.title) + '" loading="lazy" ' +
+                    'onerror="this.onerror=null;this.src=\'espresso.svg\'">' +
+                    '<div class="fav-body">' +
+                    '<div class="fav-title">' + esc(p.title) + '</div>' +
+                    '<div class="fav-price">' + (Number(p.price) || 0) + ' ₽</div>' +
+                    '<div class="fav-actions">' +
+                    '<button class="btn btn-primary" data-add-cart="' + esc(p.id) + '">В корзину</button>' +
+                    '<button class="btn btn-dark" data-unfav="' + esc(p.id) + '">Убрать</button>' +
+                    '</div></div></div>';
+            }).join('');
+        }
+
+        document.getElementById('favorites-grid').addEventListener('click', function (e) {
+            var add = e.target.closest('[data-add-cart]');
+            if (add) {
+                var id = add.getAttribute('data-add-cart');
+                var p = allProducts().find(function (x) { return String(x.id) === id; });
+                if (!p) return;
+                var cart = readJSON('cart', []);
+                if (!Array.isArray(cart)) cart = [];
+                var same = cart.find(function (i) { return i.title === p.title && Number(i.price) === Number(p.price); });
+                if (same) same.qty = (Number(same.qty) || 0) + 1;
+                else cart.push({ title: p.title, price: Number(p.price) || 0, img: p.imageUrl || 'espresso.svg', qty: 1 });
+                localStorage.setItem('cart', JSON.stringify(cart));
+                if (typeof updateCartCount === 'function') updateCartCount();
+                add.textContent = 'Добавлено';
+                setTimeout(function () { add.textContent = 'В корзину'; }, 1200);
+                return;
+            }
+
+            var unfav = e.target.closest('[data-unfav]');
+            if (unfav) {
+                var uid = unfav.getAttribute('data-unfav');
+                saveFavs(favsOfUser().filter(function (x) { return x !== uid; }));
+                renderFavorites();
+            }
+        });
+
+        /* ---------- Вкладки ---------- */
+        function openTab(tabId, btn) {
+            var tabs = document.querySelectorAll('.tab-content');
+            for (var i = 0; i < tabs.length; i++) tabs[i].classList.remove('active');
+            var buttons = document.querySelectorAll('.tab-btn');
+            for (var j = 0; j < buttons.length; j++) buttons[j].classList.remove('active');
+            document.getElementById(tabId).classList.add('active');
+            if (btn) btn.classList.add('active');
+            if (tabId === 'tab-orders') renderOrders();
+            if (tabId === 'tab-favorites') renderFavorites();
+        }
+
+        var tabButtons = document.querySelectorAll('.tab-btn');
+        for (var k = 0; k < tabButtons.length; k++) {
+            (function (btn) {
+                btn.addEventListener('click', function () { openTab(btn.getAttribute('data-tab'), btn); });
+            })(tabButtons[k]);
+        }
+
+        /* ---------- Выход ---------- */
+        document.getElementById('logout-btn').addEventListener('click', function () {
+            localStorage.removeItem('currentUser');
+            window.location.href = 'index.html';
+        });
+
+        /* ---------- Старт ---------- */
+        renderOrders();
+        renderFavorites();
+    })();
+    </script>
+</body>
+</html>
