@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 420" width="800" height="420" role="img" aria-label="Розовое мыло ручной работы с пузырьками">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#181116"/>
+      <stop offset="1" stop-color="#0a080a"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="50%" cy="52%" r="58%">
+      <stop offset="0" stop-color="#ff2a6d" stop-opacity=".5"/>
+      <stop offset="55%" stop-color="#a5113f" stop-opacity=".2"/>
+      <stop offset="100%" stop-color="#0a080a" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="soap" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ff8fb3"/>
+      <stop offset=".45" stop-color="#ff5c93"/>
+      <stop offset="1" stop-color="#d81a5b"/>
+    </linearGradient>
+    <radialGradient id="bubble" cx="35%" cy="30%" r="70%">
+      <stop offset="0" stop-color="#ffffff" stop-opacity=".85"/>
+      <stop offset="60%" stop-color="#ffc2d6" stop-opacity=".35"/>
+      <stop offset="100%" stop-color="#ff2a6d" stop-opacity=".15"/>
+    </radialGradient>
+  </defs>
+  <rect width="800" height="420" fill="url(#bg)"/>
+  <rect width="800" height="420" fill="url(#glow)"/>
+  <ellipse cx="400" cy="322" rx="150" ry="24" fill="#000" opacity=".5"/>
+  <g>
+    <circle cx="278" cy="150" r="26" fill="url(#bubble)"/>
+    <circle cx="530" cy="128" r="18" fill="url(#bubble)"/>
+    <circle cx="556" cy="196" r="11" fill="url(#bubble)"/>
+    <circle cx="250" cy="232" r="13" fill="url(#bubble)"/>
+    <circle cx="316" cy="104" r="9" fill="url(#bubble)"/>
+  </g>
+  <g>
+    <rect x="288" y="196" width="224" height="112" rx="22" fill="#b0144a"/>
+    <rect x="288" y="188" width="224" height="112" rx="22" fill="url(#soap)"/>
+    <rect x="312" y="212" width="176" height="64" rx="14" fill="#ffd0e0" opacity=".35"/>
+    <ellipse cx="400" cy="244" rx="34" ry="15" fill="none" stroke="#fff" stroke-width="4" opacity=".75"/>
+    <path d="M378 244 q22 -14 44 0" fill="none" stroke="#fff" stroke-width="4" opacity=".75"/>
+    <path d="M312 200 h176" stroke="#fff" stroke-width="6" opacity=".35" stroke-linecap="round"/>
+  </g>
+</svg>
