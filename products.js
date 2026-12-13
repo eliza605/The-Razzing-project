@@ -2,18 +2,26 @@
 const PRODUCTS_STORAGE_KEY = 'fightclub_products';
 
 const DEFAULT_PRODUCTS = [
-    { id: 1,  title: 'Эспрессо "Тайлер Дёрден"',      price: 250,  category: 'coffee', popularity: 10, active: true, description: 'Молотые кофейные зёрна, вода',        imageUrl: 'espresso.svg' },
-    { id: 2,  title: 'Латте "Проект Разгром"',        price: 320,  category: 'coffee', popularity: 8,  active: true, description: 'Горячее вспененное молоко, эспрессо', imageUrl: 'latte.svg' },
-    { id: 3,  title: 'Капучино "Мыло"',               price: 300,  category: 'coffee', popularity: 9,  active: true, description: 'Эспрессо, молоко, плотная пенка',     imageUrl: 'cappuccino.svg' },
-    { id: 4,  title: 'Американо "Бойцовский"',        price: 200,  category: 'coffee', popularity: 7,  active: true, description: 'Эспрессо + горячая вода',             imageUrl: 'americano.svg' },
-    { id: 5,  title: 'Флэт Уайт "Тайлер"',            price: 280,  category: 'coffee', popularity: 6,  active: true, description: 'Двойной эспрессо + микропенка',       imageUrl: 'flat-white.svg' },
-    { id: 6,  title: 'Раф "Марла Сингер"',            price: 350,  category: 'coffee', popularity: 5,  active: true, description: 'Сливки, ваниль, эспрессо',            imageUrl: 'raf.svg' },
-    { id: 7,  title: 'Футболка "Первое правило"',     price: 1500, category: 'merch',  popularity: 10, active: true, description: 'Не упоминать о ...',                  imageUrl: 'tshirt.svg' },
-    { id: 8,  title: 'Мыло ручной работы "Розовое"',  price: 500,  category: 'merch',  popularity: 9,  active: true, description: 'Натуральное, с ароматом розы',        imageUrl: 'soap.svg' },
-    { id: 9,  title: 'Кружка "I am Jack\'s Coffee"',  price: 800,  category: 'merch',  popularity: 8,  active: true, description: 'Керамика, 350 мл',                    imageUrl: 'mug.svg' },
-    { id: 10, title: 'Худи "Fight Club"',             price: 3500, category: 'merch',  popularity: 7,  active: true, description: 'Хлопок 50%, Полиэстер 50%, чёрный',   imageUrl: 'hoodie.svg' },
-    { id: 11, title: 'Шоппер "Проект Разгром"',       price: 600,  category: 'merch',  popularity: 6,  active: true, description: 'Холщовая сумка',                      imageUrl: 'shopper.svg' },
-    { id: 12, title: 'Стикерпак "Мыло"',              price: 200,  category: 'merch',  popularity: 5,  active: true, description: 'Набор стикеров',                      imageUrl: 'stickers.svg' }
+    { id: 1, title: 'Эспрессо "Тайлер Дёрден"', price: 250, category: 'coffee', popularity: 10, active: true, 
+      description: 'Молотые кофейные зёрна, вода', imageUrl: 'espresso.svg',
+      ingredients: 'Отборные зёрна арабики (100%), очищенная вода.',
+      reviews: [{ author: 'Боец', text: 'Отлично бодрит перед спаррингом!' }, { author: 'Марла', text: 'Горько, но я привыкла.' }] 
+    },
+    { id: 2, title: 'Латте "Проект Разгром"', price: 320, category: 'coffee', popularity: 8, active: true, 
+      description: 'Горячее вспененное молоко, эспрессо', imageUrl: 'latte.svg',
+      ingredients: 'Эспрессо, молоко (3.2%).',
+      reviews: [{ author: 'Боб', text: 'Молока многовато, но вкусно.' }] 
+    },
+    { id: 3, title: 'Капучино "Мыло"', price: 300, category: 'coffee', popularity: 9, active: true, description: 'Эспрессо, молоко, плотная пенка', imageUrl: 'cappuccino.svg', ingredients: 'Эспрессо, вспененное молоко.', reviews: [] },
+    { id: 4, title: 'Американо "Бойцовский"', price: 200, category: 'coffee', popularity: 7, active: true, description: 'Эспрессо + горячая вода', imageUrl: 'americano.svg', ingredients: 'Эспрессо, горячая вода.', reviews: [] },
+    { id: 5, title: 'Флэт Уайт "Тайлер"', price: 280, category: 'coffee', popularity: 6, active: true, description: 'Двойной эспрессо + микропенка', imageUrl: 'flat-white.svg', ingredients: 'Двойной эспрессо, молоко.', reviews: [] },
+    { id: 6, title: 'Раф "Марла Сингер"', price: 350, category: 'coffee', popularity: 5, active: true, description: 'Сливки, ваниль, эспрессо', imageUrl: 'raf.svg', ingredients: 'Сливки, ванильный сироп, эспрессо.', reviews: [] },
+    { id: 7, title: 'Футболка "Первое правило"', price: 1500, category: 'merch', popularity: 10, active: true, description: 'Не упоминать о ...', imageUrl: 'tshirt.svg', ingredients: '100% хлопок.', reviews: [{author: 'Тайлер', text: 'Идеально сидит.'}] },
+    { id: 8, title: 'Мыло ручной работы "Розовое"', price: 500, category: 'merch', popularity: 9, active: true, description: 'Натуральное, с ароматом розы', imageUrl: 'soap.svg', ingredients: 'Натуральные масла, ароматизатор.', reviews: [] },
+    { id: 9, title: 'Кружка "I am Jack\'s Coffee"', price: 800, category: 'merch', popularity: 8, active: true, description: 'Керамика, 350 мл', imageUrl: 'mug.svg', ingredients: 'Керамика.', reviews: [] },
+    { id: 10, title: 'Худи "Fight Club"', price: 3500, category: 'merch', popularity: 7, active: true, description: 'Хлопок 50%, Полиэстер 50%, чёрный', imageUrl: 'hoodie.svg', ingredients: 'Хлопок, полиэстер.', reviews: [] },
+    { id: 11, title: 'Шоппер "Проект Разгром"', price: 600, category: 'merch', popularity: 6, active: true, description: 'Холщовая сумка', imageUrl: 'shopper.svg', ingredients: 'Плотный холст.', reviews: [] },
+    { id: 12, title: 'Стикерпак "Мыло"', price: 200, category: 'merch', popularity: 5, active: true, description: 'Набор стикеров', imageUrl: 'stickers.svg', ingredients: 'Винил.', reviews: [] }
 ];
 
 function getProducts() {
