@@ -494,3 +494,100 @@ h1, h2, h3, .logo {
     .faq-item summary { font-size: 15px; padding: 14px 16px; }
     .faq-answer { padding: 0 16px 16px; }
 }
+
+/* ============================================================
+   ОБНОВЛЕНИЕ РАЗМЕРОВ ШРИФТОВ (Для ПК и Мобильных)
+   ============================================================ */
+
+/* 1. ГЛОБАЛЬНЫЕ ШРИФТЫ (Для ПК) */
+body {
+    font-size: 16px; /* Базовый шрифт чуть больше */
+}
+
+/* Увеличиваем текст в карточках товаров */
+.product-title {
+    font-size: 20px; /* Было 18px */
+}
+.product-desc {
+    font-size: 15px; /* Было 13px (теперь читается легче) */
+}
+.product-price {
+    font-size: 20px; /* Было 18px */
+}
+.product-footer .btn {
+    font-size: 15px; /* Было 14px */
+}
+
+/* Увеличиваем шрифты в шапке */
+.nav-link {
+    font-size: 15px; /* Было 14px */
+}
+.cart-btn {
+    font-size: 15px; /* Было 14px */
+}
+
+/* Увеличиваем заголовки */
+.hero-title {
+    font-size: 60px; /* Было 56px */
+}
+.hero-subtitle {
+    font-size: 22px; /* Было 20px */
+}
+.section-title {
+    font-size: 38px; /* Было 36px */
+}
+
+/* Увеличиваем текст в FAQ */
+.faq-item summary {
+    font-size: 18px; /* Было 16px */
+}
+.faq-answer {
+    font-size: 16px; /* Было 14px */
+}
+
+
+/*  2. ШРИФТЫ ДЛЯ МОБИЛЬНЫХ ТЕЛЕФОНОВ*/
+@media (max-width: 768px) {
+    /* Увеличиваем заголовки, чтобы они не были слишком мелкими на телефоне */
+    .hero-title {
+        font-size: 36px; /* Было 32px */
+    }
+    .hero-subtitle {
+        font-size: 18px; /* Было 16px */
+    }
+    .page-title {
+        font-size: 32px; /* Было 30px */
+    }
+    .section-title {
+        font-size: 30px; /* Было 28px */
+    }
+
+    /* Текст в карточках на телефоне */
+    .product-title {
+        font-size: 20px; 
+    }
+    .product-desc {
+        font-size: 15px;
+    }
+    
+    /* Текст в FAQ на телефоне */
+    .faq-item summary {
+        font-size: 16px;
+    }
+    .faq-answer {
+        font-size: 15px;
+    }
+}
+
+/* Для очень маленьких экранов */
+@media (max-width: 420px) {
+    .logo {
+        font-size: 18px; /* Было 17px */
+    }
+    .hero-title {
+        font-size: 30px; /* Было 27px */
+    }
+    .cart-btn {
+        font-size: 13px; /* Было 12px */
+    }
+}
