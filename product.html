@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>О товаре | Бойцовский клуб</title>
+    <link href="https://fonts.googleapis.com/css2?family=Oswald:wght@400;700&family=Roboto:wght@400;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <header class="header">
+        <div class="container header-inner">
+            <a href="index.html" class="logo">FIGHT CLUB COFFEE</a>
+            <nav class="nav"><a href="index.html" class="nav-link">Главная</a><a href="catalog.html" class="nav-link">Каталог</a></nav>
+        </div>
+    </header>
+    <main class="container" style="padding: 60px 0;">
+        <div style="display: flex; gap: 40px; flex-wrap: wrap;">
+            <img src="espresso.svg" alt="Товар" style="width: 400px; border-radius: 8px; border: 1px solid var(--accent-color);">
+            <div style="flex: 1; min-width: 300px;">
+                <h1 id="p-title" style="font-size: 36px; color: var(--accent-color);">Загрузка...</h1>
+                <p id="p-desc" style="color: #aaa; margin-bottom: 20px;"></p>
+                <h3 style="color: #fff; margin-top: 20px;">Состав:</h3>
+                <p id="p-ingredients" style="color: #fff; margin-bottom: 20px;"></p>
+                <p style="font-size: 32px; color: var(--accent-color); font-weight: bold; margin-bottom: 20px;" id="p-price"></p>
+                <button class="btn btn-primary add-to-cart" style="width: 100%; font-size: 18px;">Добавить в корзину</button>
+                
+                <h3 style="color: #fff; margin-top: 40px; border-bottom: 2px solid var(--accent-color); padding-bottom: 10px;">Отзывы:</h3>
+                <div id="reviews-list"></div>
+            </div>
+        </div>
+    </main>
+    <script src="products.js"></script>
+    <script src="script.js"></script>
+    <script>
+        // В реальном проекте ID берется из URL (?id=1), для примера берем 1
+        const urlParams = new URLSearchParams(window.location.search);
+        const productId = parseInt(urlParams.get('id')) || 1;
+        
+        const p = getProducts().find(x => x.id === productId);
+        if (p) {
+            document.title = p.title;
+            document.getElementById('p-title').textContent = p.title;
+            document.getElementById('p-desc').textContent = p.description;
+            document.getElementById('p-ingredients').textContent = p.ingredients || 'Информация уточняется';
+            document.getElementById('p-price').textContent = p.price + ' ₽';
+            
+            const revList = document.getElementById('reviews-list');
+            if (p.reviews && p.reviews.length > 0) {
+                revList.innerHTML = p.reviews.map(r => `
+                    <div style="background: #1e1e1e; padding: 15px; border-radius: 4px; margin-bottom: 10px;">
+                        <strong style="color: var(--accent-color);">${r.author}</strong>
+                        <p style="color: #ccc; margin-top: 5px;">${r.text}</p>
+                    </div>
+                `).join('');
+            } else {
+                revList.innerHTML = '<p style="color: #aaa;">Отзывов пока нет.</p>';
+            }
+        }
+    </script>
+</body>
+</html>
