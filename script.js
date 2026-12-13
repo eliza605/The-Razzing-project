@@ -1,3 +1,49 @@
+const STORAGE = { adminSession: 'fightclub_admin_session' };
+
+document.addEventListener('DOMContentLoaded', function () {
+    // ... (оставляем ваш код бургера, авторизации и т.д.)
+    // В блоке "--- 3. ДОБАВЛЕНИЕ В КОРЗИНУ ---" заменяем получение данных:
+    
+    document.addEventListener('click', function (e) {
+        const button = e.target.closest('.add-to-cart');
+        if (!button) return;
+        const card = button.closest('.product-card');
+        if (!card) return;
+
+        const title = card.querySelector('.product-title').textContent.trim();
+        const price = parseInt(card.querySelector('.product-price').textContent.replace(/\D/g, ''), 10) || 0;
+        const imgEl = card.querySelector('.product-img');
+        const img = imgEl ? (imgEl.getAttribute('src') || '') : '';
+        
+        // ЧИТАЕМ СИРОП И МОЛОКО (если они есть в карточке)
+        const milkSelect = card.querySelector('.milk-select');
+        const syrupSelect = card.querySelector('.syrup-select');
+        const milk = milkSelect ? milkSelect.value : '';
+        const syrup = syrupSelect ? syrupSelect.value : '';
+
+        const cart = readJSON('cart', []);
+        const safeCart = Array.isArray(cart) ? cart : [];
+        
+        // Ищем товар с такими же параметрами
+        const existingItem = safeCart.find(item => 
+            item.title === title && Number(item.price) === price && 
+            item.milk === milk && item.syrup === syrup
+        );
+
+        if (existingItem) {
+            existingItem.qty = (Number(existingItem.qty) || 0) + 1;
+        } else {
+            safeCart.push({ title: title, price: price, img: img, qty: 1, milk: milk, syrup: syrup });
+        }
+
+        localStorage.setItem('cart', JSON.stringify(safeCart));
+        updateCartCount();
+        
+        // ... (визуальный эффект нажатия)
+    });
+    // ... (остальной код)
+});
+
 document.addEventListener('DOMContentLoaded', function () {
 
     // --- 1. МОБИЛЬНОЕ МЕНЮ (БУРГЕР) ---
