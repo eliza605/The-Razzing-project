@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="ru">
 <head>
+    <base href="/The-Razzing-project/">
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Вход | Бойцовский клуб</title>
@@ -25,6 +26,9 @@
         .auth-hint { color: var(--text-muted); font-size: 12px; text-align: center; margin-top: 18px; line-height: 1.5; }
         .hidden-block { display: none; }
         .hidden-block.visible { display: block; }
+        
+        /* Скрываем лишние поля по умолчанию, чтобы они не мигали при загрузке */
+        #group-code, #group-newpass, #group-newpass2 { display: none; }
 
         @media (max-width: 480px) { .auth-container { margin: 40px 16px; padding: 28px 20px; } }
     </style>
@@ -102,9 +106,9 @@
         </div>
     </footer>
     
-<script src="footer.js"></script>
-    
+    <script src="footer.js"></script>
     <script src="script.js"></script>
+    
     <script>
         (function () {
             let mode = 'login'; // login | register | recover1 | recover2
@@ -128,6 +132,16 @@
             const groupCode = document.getElementById('group-code');
             const groupNewpass = document.getElementById('group-newpass');
             const groupNewpass2 = document.getElementById('group-newpass2');
+
+            // ДОБАВЛЕНО: Вспомогательная функция для безопасного чтения JSON из localStorage
+            function readJSON(key, fallback) {
+                try {
+                    const value = localStorage.getItem(key);
+                    return value ? JSON.parse(value) : fallback;
+                } catch (e) {
+                    return fallback;
+                }
+            }
 
             // Если уже вошёл — не мучаем формой, показываем путь в кабинет
             const logged = localStorage.getItem('currentUser');
@@ -168,10 +182,13 @@
             function setMode(next) {
                 mode = next;
                 clearMessages();
+                
+                // Скрываем все дополнительные группы
                 groupCode.style.display = 'none';
                 groupNewpass.style.display = 'none';
                 groupNewpass2.style.display = 'none';
                 groupPassword.style.display = 'block';
+                
                 toggleLink.style.display = 'block';
                 forgotLink.style.display = 'block';
                 emailInput.disabled = false;
@@ -233,10 +250,11 @@
             }
 
             function getUsers() {
+                // Используем нашу новую функцию readJSON
                 let users = readJSON('fightclub_users', {});
                 if (!users || typeof users !== 'object' || Array.isArray(users)) users = {};
 
-                // Миграция со старого ключа, если аккаунты когда-то хранились как 'users'
+                // Миграция со старого ключа
                 const legacy = readJSON('users', null);
                 if (legacy && typeof legacy === 'object' && !Array.isArray(legacy)) {
                     Object.keys(legacy).forEach(function (key) {
@@ -247,7 +265,7 @@
                     });
                 }
 
-                // Приводим старые записи с e-mail в другом регистре к нижнему
+                // Приводим старые записи к нижнему регистру
                 Object.keys(users).forEach(function (key) {
                     const mail = normalizeEmail(key);
                     if (mail !== key && !users[mail]) {
@@ -336,6 +354,7 @@
                     if (users[email].password !== password) { showError('Неверный пароль. Можно восстановить его по кнопке «Забыли пароль?».'); passwordInput.focus(); return; }
                 }
 
+                // Сохраняем пользователя и переходим в профиль
                 localStorage.setItem('currentUser', email);
                 window.location.href = 'profile.html';
             });
