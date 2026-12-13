@@ -1,52 +1,122 @@
+// Константы
 const STORAGE = { adminSession: 'fightclub_admin_session' };
+const FAV_KEY = 'fightclub_favorites';
 
-document.addEventListener('DOMContentLoaded', function () {
-    // ... (оставляем ваш код бургера, авторизации и т.д.)
-    // В блоке "--- 3. ДОБАВЛЕНИЕ В КОРЗИНУ ---" заменяем получение данных:
+// --- ВСПОМОГАТЕЛЬНЫЕ ФУНКЦИИ ---
+function readJSON(key, fallback) {
+    try {
+        const value = JSON.parse(localStorage.getItem(key));
+        return value === null ? fallback : value;
+    } catch (e) {
+        return fallback;
+    }
+}
+
+function escapeHtml(s) {
+    return String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+}
+
+// --- КОРЗИНА ---
+function updateCartCount() {
+    const cart = readJSON('cart', []);
+    const totalQty = Array.isArray(cart) ? cart.reduce((sum, item) => sum + (Number(item.qty) || 0), 0) : 0;
+    const cartCountDisplay = document.getElementById('cart-count');
+    if (cartCountDisplay) cartCountDisplay.textContent = totalQty;
+}
+
+// Обработчик добавления в корзину (с учетом сиропа и молока)
+document.addEventListener('click', function (e) {
+    const button = e.target.closest('.add-to-cart');
+    if (!button) return;
+
+    const card = button.closest('.product-card');
+    if (!card) return;
+
+    const title = card.querySelector('.product-title').textContent.trim();
     
-    document.addEventListener('click', function (e) {
-        const button = e.target.closest('.add-to-cart');
-        if (!button) return;
-        const card = button.closest('.product-card');
-        if (!card) return;
+    // СЧИТАЕМ ДОПОЛНИТЕЛЬНУЮ СТОИМОСТЬ
+    let basePrice = parseInt(card.querySelector('.product-price').textContent.replace(/\D/g, ''), 10) || 0;
+    let milkSelect = card.querySelector('.milk-select');
+    let syrupSelect = card.querySelector('.syrup-select');
+    
+    let milk = '';
+    let syrup = '';
+    
+    if (milkSelect) {
+        milk = milkSelect.value;
+        if (milk === 'Миндальное' || milk === 'Овсяное') basePrice += 50; // +50 за молоко
+    }
+    if (syrupSelect) {
+        syrup = syrupSelect.value;
+        if (syrup === 'Ваниль' || syrup === 'Карамель') basePrice += 40; // +40 за сироп
+    }
 
-        const title = card.querySelector('.product-title').textContent.trim();
-        const price = parseInt(card.querySelector('.product-price').textContent.replace(/\D/g, ''), 10) || 0;
-        const imgEl = card.querySelector('.product-img');
-        const img = imgEl ? (imgEl.getAttribute('src') || '') : '';
-        
-        // ЧИТАЕМ СИРОП И МОЛОКО (если они есть в карточке)
-        const milkSelect = card.querySelector('.milk-select');
-        const syrupSelect = card.querySelector('.syrup-select');
-        const milk = milkSelect ? milkSelect.value : '';
-        const syrup = syrupSelect ? syrupSelect.value : '';
+    const imgEl = card.querySelector('.product-img');
+    const img = imgEl ? (imgEl.getAttribute('src') || '') : '';
 
-        const cart = readJSON('cart', []);
-        const safeCart = Array.isArray(cart) ? cart : [];
-        
-        // Ищем товар с такими же параметрами
-        const existingItem = safeCart.find(item => 
-            item.title === title && Number(item.price) === price && 
-            item.milk === milk && item.syrup === syrup
-        );
+    const cart = readJSON('cart', []);
+    const safeCart = Array.isArray(cart) ? cart : [];
+    
+    // Ищем совпадение по названию и опциям
+    const existingItem = safeCart.find(item => 
+        item.title === title && 
+        Number(item.price) === basePrice && 
+        item.milk === milk && 
+        item.syrup === syrup
+    );
 
-        if (existingItem) {
-            existingItem.qty = (Number(existingItem.qty) || 0) + 1;
-        } else {
-            safeCart.push({ title: title, price: price, img: img, qty: 1, milk: milk, syrup: syrup });
-        }
+    if (existingItem) {
+        existingItem.qty = (Number(existingItem.qty) || 0) + 1;
+    } else {
+        safeCart.push({ 
+            title: title, 
+            price: basePrice, 
+            img: img, 
+            qty: 1, 
+            milk: milk, 
+            syrup: syrup 
+        });
+    }
 
-        localStorage.setItem('cart', JSON.stringify(safeCart));
-        updateCartCount();
-        
-        // ... (визуальный эффект нажатия)
-    });
-    // ... (остальной код)
+    localStorage.setItem('cart', JSON.stringify(safeCart));
+    updateCartCount();
+
+    if (button.dataset.busy) return;
+    button.dataset.busy = '1';
+    const originalText = button.textContent;
+    button.textContent = 'Добавлено!';
+    button.style.backgroundColor = '#4CAF50';
+    setTimeout(function () {
+        button.textContent = originalText;
+        button.style.backgroundColor = '';
+        delete button.dataset.busy;
+    }, 1000);
 });
 
-document.addEventListener('DOMContentLoaded', function () {
+// --- АВТОРИЗАЦИЯ ---
+function initAuthLink() {
+    const currentUser = localStorage.getItem('currentUser');
+    const authLink = document.getElementById('auth-link');
 
-    // --- 1. МОБИЛЬНОЕ МЕНЮ (БУРГЕР) ---
+    if (authLink) {
+        if (currentUser) {
+            authLink.textContent = 'Личный кабинет';
+            authLink.href = 'profile.html';
+        } else {
+            authLink.textContent = 'Вход';
+            authLink.href = 'login.html';
+        }
+    }
+}
+
+function logout() {
+    localStorage.removeItem('currentUser');
+    alert('Вы вышли из клуба.');
+    window.location.href = 'index.html';
+}
+
+// --- МОБИЛЬНОЕ МЕНЮ (БУРГЕР) ---
+function initBurger() {
     const burger = document.getElementById('burger');
     const nav = document.getElementById('nav');
 
@@ -63,96 +133,9 @@ document.addEventListener('DOMContentLoaded', function () {
             }
         });
     }
-
-    // --- 2. СЧЁТЧИК КОРЗИНЫ ---
-    updateCartCount();
-    syncFavButtons();
-
-    // --- 3. ДОБАВЛЕНИЕ В КОРЗИНУ ---
-    document.addEventListener('click', function (e) {
-        const button = e.target.closest('.add-to-cart');
-        if (!button) return;
-
-        const card = button.closest('.product-card');
-        if (!card) return;
-
-        const title = card.querySelector('.product-title').textContent.trim();
-        const price = parseInt(card.querySelector('.product-price').textContent.replace(/\D/g, ''), 10) || 0;
-        const imgEl = card.querySelector('.product-img');
-        const img = imgEl ? (imgEl.getAttribute('src') || '') : '';
-
-        const cart = readJSON('cart', []);
-        const safeCart = Array.isArray(cart) ? cart : [];
-        const existingItem = safeCart.find(item => item.title === title && Number(item.price) === price);
-        if (existingItem) {
-            existingItem.qty = (Number(existingItem.qty) || 0) + 1;
-        } else {
-            safeCart.push({ title: title, price: price, img: img, qty: 1 });
-        }
-
-        localStorage.setItem('cart', JSON.stringify(safeCart));
-        updateCartCount();
-
-        if (button.dataset.busy) return;
-        button.dataset.busy = '1';
-        const originalText = button.textContent;
-        button.textContent = 'Добавлено!';
-        button.style.backgroundColor = '#4CAF50';
-        setTimeout(function () {
-            button.textContent = originalText;
-            button.style.backgroundColor = '';
-            delete button.dataset.busy;
-        }, 1000);
-    });
-
-    // --- 4. ПРОВЕРКА АВТОРИЗАЦИИ ---
-    const currentUser = localStorage.getItem('currentUser');
-    const authLink = document.getElementById('auth-link');
-
-    if (authLink) {
-        if (currentUser) {
-            authLink.textContent = 'Личный кабинет';
-            authLink.href = 'profile.html';
-        } else {
-            authLink.textContent = 'Вход';
-            authLink.href = 'login.html';
-        }
-    }
-});
-
-// Безопасное чтение JSON
-function readJSON(key, fallback) {
-    try {
-        const value = JSON.parse(localStorage.getItem(key));
-        return value === null ? fallback : value;
-    } catch (e) {
-        return fallback;
-    }
 }
 
-// Экранирование текста
-function escapeHtml(s) {
-    return String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-}
-
-function updateCartCount() {
-    const cart = readJSON('cart', []);
-    const totalQty = Array.isArray(cart) ? cart.reduce((sum, item) => sum + (Number(item.qty) || 0), 0) : 0;
-    const cartCountDisplay = document.getElementById('cart-count');
-    if (cartCountDisplay) cartCountDisplay.textContent = totalQty;
-}
-
-function logout() {
-    localStorage.removeItem('currentUser');
-    alert('Вы вышли из клуба.');
-    window.location.href = 'index.html';
-}
-
-/* ==================== ИЗБРАННОЕ ==================== */
-
-const FAV_KEY = 'fightclub_favorites';
-
-// У каждого аккаунта свой список; до входа — общий гостевой
+// --- ИЗБРАННОЕ ---
 function favOwner() {
     return localStorage.getItem('currentUser') || 'guest';
 }
@@ -185,7 +168,6 @@ function toggleFavorite(id) {
     return i === -1;
 }
 
-// Приводит все сердечки на странице к актуальному состоянию
 function syncFavButtons() {
     document.querySelectorAll('.fav-btn').forEach(function (btn) {
         const active = isFavorite(btn.dataset.id);
@@ -196,7 +178,6 @@ function syncFavButtons() {
     });
 }
 
-// Клик по сердечку на любой странице
 document.addEventListener('click', function (e) {
     const btn = e.target.closest('.fav-btn');
     if (!btn) return;
@@ -205,11 +186,7 @@ document.addEventListener('click', function (e) {
     if (window.showFavToast) window.showFavToast(added);
 });
 
-
-
-/* ---------- 7. АДМИН-ПАНЕЛЬ ---------- */
-
-// ВНИМАНИЕ: пароль в клиентском коде виден. Только для учебного проекта!
+// --- АДМИН-ПАНЕЛЬ ---
 const ADMIN_USER = 'admin';
 const ADMIN_PASS = 'fightclub2024';
 
@@ -240,7 +217,6 @@ const AdminPanel = {
         if (this.isLoggedIn()) this.showAdmin();
         else this.showLogin();
 
-        // форма логина
         const loginBtn = document.getElementById('login-btn');
         if (loginBtn) {
             loginBtn.addEventListener('click', () => {
@@ -254,7 +230,6 @@ const AdminPanel = {
             });
         }
 
-        // форма товара
         const form = document.getElementById('product-form');
         if (form) {
             form.addEventListener('submit', e => {
@@ -263,11 +238,9 @@ const AdminPanel = {
             });
         }
 
-        // кнопка сброса
         const resetBtn = document.getElementById('reset-btn');
         if (resetBtn) resetBtn.addEventListener('click', () => this.resetForm());
 
-        // экспорт
         const exportBtn = document.getElementById('export-btn');
         if (exportBtn) exportBtn.addEventListener('click', () => this.exportJson());
 
@@ -354,7 +327,7 @@ const AdminPanel = {
         if (id) {
             const idx = this.products.findIndex(p => p.id === id);
             if (idx >= 0) {
-                product.active = this.products[idx].active; // сохраняем статус
+                product.active = this.products[idx].active;
                 this.products[idx] = product;
             }
         } else {
@@ -419,24 +392,14 @@ const AdminPanel = {
     }
 };
 
-/* ---------- ТОЧКА ВХОДА ---------- */
-
+// --- ЗАПУСК ПРИ ЗАГРУЗКЕ СТРАНИЦЫ ---
 document.addEventListener('DOMContentLoaded', function () {
     // 1. Общие для всех страниц
     initBurger();
     updateCartCount();
     initAuthLink();
+    syncFavButtons();
 
-    // 2. Каталог (если есть сетки товаров)
-    const isCatalog = document.getElementById('products-coffee') ||
-                      document.getElementById('products-merch');
-    if (isCatalog) {
-        renderCatalog();
-    } else {
-        // На главной/других страницах — просто навешиваем кнопки на статичные карточки
-        initAddToCart();
-    }
-
-    // 3. Админка (если есть login-view)
+    // 2. Админка (если есть элементы)
     AdminPanel.init();
 });
