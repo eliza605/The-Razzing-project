@@ -1,8 +1,10 @@
-// Константы
+// --- 1. ГЛОБАЛЬНЫЕ КОНСТАНТЫ ---
 const STORAGE = { adminSession: 'fightclub_admin_session' };
 const FAV_KEY = 'fightclub_favorites';
+const ADMIN_USER = 'admin';
+const ADMIN_PASS = 'fightclub2024';
 
-// --- ВСПОМОГАТЕЛЬНЫЕ ФУНКЦИИ ---
+// --- 2. ВСПОМОГАТЕЛЬНЫЕ ФУНКЦИИ ---
 function readJSON(key, fallback) {
     try {
         const value = JSON.parse(localStorage.getItem(key));
@@ -16,7 +18,7 @@ function escapeHtml(s) {
     return String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 }
 
-// --- КОРЗИНА ---
+// --- 3. КОРЗИНА (Счетчик и добавление) ---
 function updateCartCount() {
     const cart = readJSON('cart', []);
     const totalQty = Array.isArray(cart) ? cart.reduce((sum, item) => sum + (Number(item.qty) || 0), 0) : 0;
@@ -24,7 +26,7 @@ function updateCartCount() {
     if (cartCountDisplay) cartCountDisplay.textContent = totalQty;
 }
 
-// Обработчик добавления в корзину (с учетом сиропа и молока)
+// Глобальный обработчик клика по кнопке "В корзину"
 document.addEventListener('click', function (e) {
     const button = e.target.closest('.add-to-cart');
     if (!button) return;
@@ -57,7 +59,7 @@ document.addEventListener('click', function (e) {
     const cart = readJSON('cart', []);
     const safeCart = Array.isArray(cart) ? cart : [];
     
-    // Ищем совпадение по названию и опциям
+    // Ищем совпадение по названию и ОПЦИЯМ
     const existingItem = safeCart.find(item => 
         item.title === title && 
         Number(item.price) === basePrice && 
@@ -81,6 +83,7 @@ document.addEventListener('click', function (e) {
     localStorage.setItem('cart', JSON.stringify(safeCart));
     updateCartCount();
 
+    // Визуальный эффект
     if (button.dataset.busy) return;
     button.dataset.busy = '1';
     const originalText = button.textContent;
@@ -93,7 +96,26 @@ document.addEventListener('click', function (e) {
     }, 1000);
 });
 
-// --- АВТОРИЗАЦИЯ ---
+// --- 4. МОБИЛЬНОЕ МЕНЮ И АВТОРИЗАЦИЯ ---
+function initBurger() {
+    const burger = document.getElementById('burger');
+    const nav = document.getElementById('nav');
+
+    if (burger && nav) {
+        burger.setAttribute('aria-expanded', 'false');
+        burger.addEventListener('click', function () {
+            const isOpen = nav.classList.toggle('active');
+            burger.setAttribute('aria-expanded', String(isOpen));
+        });
+        nav.addEventListener('click', function (e) {
+            if (e.target.closest('a')) {
+                nav.classList.remove('active');
+                burger.setAttribute('aria-expanded', 'false');
+            }
+        });
+    }
+}
+
 function initAuthLink() {
     const currentUser = localStorage.getItem('currentUser');
     const authLink = document.getElementById('auth-link');
@@ -115,27 +137,7 @@ function logout() {
     window.location.href = 'index.html';
 }
 
-// --- МОБИЛЬНОЕ МЕНЮ (БУРГЕР) ---
-function initBurger() {
-    const burger = document.getElementById('burger');
-    const nav = document.getElementById('nav');
-
-    if (burger && nav) {
-        burger.setAttribute('aria-expanded', 'false');
-        burger.addEventListener('click', function () {
-            const isOpen = nav.classList.toggle('active');
-            burger.setAttribute('aria-expanded', String(isOpen));
-        });
-        nav.addEventListener('click', function (e) {
-            if (e.target.closest('a')) {
-                nav.classList.remove('active');
-                burger.setAttribute('aria-expanded', 'false');
-            }
-        });
-    }
-}
-
-// --- ИЗБРАННОЕ ---
+// --- 5. ИЗБРАННОЕ ---
 function favOwner() {
     return localStorage.getItem('currentUser') || 'guest';
 }
@@ -178,6 +180,7 @@ function syncFavButtons() {
     });
 }
 
+// Обработчик клика по сердечку
 document.addEventListener('click', function (e) {
     const btn = e.target.closest('.fav-btn');
     if (!btn) return;
@@ -186,10 +189,7 @@ document.addEventListener('click', function (e) {
     if (window.showFavToast) window.showFavToast(added);
 });
 
-// --- АДМИН-ПАНЕЛЬ ---
-const ADMIN_USER = 'admin';
-const ADMIN_PASS = 'fightclub2024';
-
+// --- 6. АДМИН-ПАНЕЛЬ ---
 const AdminPanel = {
     products: [],
 
@@ -273,7 +273,9 @@ const AdminPanel = {
     },
 
     persist() {
-        saveProducts(this.products);
+        if (typeof saveProducts === 'function') {
+            saveProducts(this.products);
+        }
     },
 
     renderTable() {
@@ -392,14 +394,11 @@ const AdminPanel = {
     }
 };
 
-// --- ЗАПУСК ПРИ ЗАГРУЗКЕ СТРАНИЦЫ ---
+// --- 7. ЗАПУСК ВСЕХ СИСТЕМ ПРИ ЗАГРУЗКЕ ---
 document.addEventListener('DOMContentLoaded', function () {
-    // 1. Общие для всех страниц
     initBurger();
     updateCartCount();
     initAuthLink();
     syncFavButtons();
-
-    // 2. Админка (если есть элементы)
     AdminPanel.init();
 });
