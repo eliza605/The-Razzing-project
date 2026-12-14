@@ -1,14 +1,50 @@
-<!-- О компании — кратко -->
-<section class="about-brief container">
-    <h2 class="section-title">О компании</h2>
-    <p class="about-lead">
-        Fight Club Coffee — это не просто кофейня. Это место, где кофе варят так же,
-        как дерутся на ринге: честно, жёстко и без компромиссов.
-    </p>
-    <p style="color:#bbb; line-height:1.8; margin-bottom:20px; max-width:720px;">
-        Начали в 2026-м с обжарки в гараже, сегодня — три кофейни в Москве,
-        собственная обжарка и доставка. Мы не гонимся за трендами: берём хорошее зерно,
-        обжариваем небольшими партиями и варим так, чтобы вы вернулись.
-    </p>
-    <a href="about.html" class="btn btn-primary">Читать полностью</a>
-</section>
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>О компании | Бойцовский клуб</title>
+    <link href="https://fonts.googleapis.com/css2?family=Oswald:wght@400;700&family=Roboto:wght@400;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <header class="header">
+        <div class="container header-inner">
+            <a href="index.html" class="logo">FIGHT CLUB COFFEE</a>
+            <nav class="nav" id="nav">
+                <a href="index.html" class="nav-link">Главная</a>
+                <a href="catalog.html" class="nav-link">Каталог</a>
+                <a href="favorites.html" class="nav-link">Избранное</a>
+                <a href="faq.html" class="nav-link">FAQ</a>
+                <a href="login.html" class="nav-link" id="auth-link">Вход</a>
+            </nav>
+            <div class="header-actions">
+                <a href="cart.html" class="cart-btn">Корзина (<span id="cart-count">0</span>)</a>
+                <button class="burger" id="burger"><span></span><span></span><span></span></button>
+            </div>
+        </div>
+    </header>
+
+    <main class="container" style="padding: 60px 0;">
+        <h1 class="hero-title page-title">О КОМПАНИИ</h1>
+        <div style="max-width: 800px; color: #bbb; font-size: 18px; line-height: 1.8;">
+            <p style="color: #fff; font-size: 24px; font-family: var(--font-heading); margin-bottom: 20px;">
+                Fight Club Coffee — это не просто кофейня.
+            </p>
+            <p style="margin-bottom: 20px;">
+                Это место, где кофе варят так же, как дерутся на ринге: честно, жёстко и без компромиссов.
+            </p>
+            <p style="margin-bottom: 20px;">
+                Начали в 2026-м с обжарки в гараже, сегодня — три кофейни в Москве, собственная обжарка и доставка. 
+                Мы не гонимся за трендами: берём хорошее зерно, обжариваем небольшими партиями и варим так, чтобы вы вернулись.
+            </p>
+            <p style="margin-bottom: 20px;">
+                У нас нет секретного меню. У нас есть только одно правило: <strong style="color: var(--accent-color);">если ты здесь — ты свой.</strong>
+            </p>
+        </div>
+    </main>
+
+    <script src="script.js"></script>
+    <script src="footer.js"></script>
+</body>
+</html>
