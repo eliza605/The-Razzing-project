@@ -8,17 +8,19 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Oswald:wght@400;700&family=Roboto:wght@400;700&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="style.css?v=6">
+    <link rel="stylesheet" href="style.css?v=7">
 <style>
     #popular-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    @media (max-width: 900px) { #popular-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+    @media (max-width: 620px) { #popular-grid { grid-template-columns: 1fr; } }
 
-    @media (max-width: 900px) {
-        #popular-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-    }
-
-    @media (max-width: 620px) {
-        #popular-grid { grid-template-columns: 1fr; }
-    }
+    /* Стили для блока О компании */
+    .about-section { padding: 80px 0; background: #111; border-top: 1px solid #222; border-bottom: 1px solid #222; margin-top: 40px; }
+    .about-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 40px; align-items: center; }
+    .about-text h2 { color: var(--accent-color); margin-bottom: 20px; font-size: 36px; }
+    .about-text p { color: #bbb; line-height: 1.8; margin-bottom: 20px; font-size: 16px; }
+    .about-image img { width: 100%; border-radius: 8px; border: 2px solid var(--accent-color); box-shadow: 0 10px 30px rgba(255,42,109,0.2); }
+    @media (max-width: 768px) { .about-grid { grid-template-columns: 1fr; } }
 </style>
 </head>
 <body>
@@ -30,6 +32,8 @@
             <nav class="nav" id="nav">
                 <a href="index.html" class="nav-link active">Главная</a>
                 <a href="catalog.html" class="nav-link">Каталог</a>
+                <a href="favorites.html" class="nav-link">Избранное</a> <!-- НОВАЯ ССЫЛКА -->
+                <a href="faq.html" class="nav-link">FAQ</a> <!-- НОВАЯ ССЫЛКА -->
                 <a href="login.html" class="nav-link" id="auth-link">Вход</a>
             </nav>
 
@@ -55,8 +59,34 @@
         <!-- Популярные товары -->
         <section class="catalog container" id="catalog">
             <h2 class="section-title">Популярные сорта</h2>
-
             <div class="products-grid" id="popular-grid"></div>
+        </section>
+
+        <!-- ИЗБРАННОЕ (Появляется только если есть избранные товары) -->
+        <section class="catalog container" id="favorites-section" style="display: none; padding-top: 0;">
+            <h2 class="section-title">Ваше Избранное</h2>
+            <div class="products-grid" id="home-favorites-grid"></div>
+        </section>
+
+        <!-- О КОМПАНИИ -->
+        <section class="about-section">
+            <div class="container about-grid">
+                <div class="about-text">
+                    <h2 class="section-title" style="text-align: left;">О КОМПАНИИ</h2>
+                    <p style="font-size: 20px; color: #fff; font-family: var(--font-heading); margin-bottom: 10px;">
+                        Fight Club Coffee — это не просто кофейня.
+                    </p>
+                    <p>
+                        Это место, где кофе варят так же, как дерутся на ринге: честно, жёстко и без компромиссов. 
+                        Начали в 2026-м с обжарки в гараже, сегодня — три кофейни в Москве, собственная обжарка и доставка. 
+                        Мы не гонимся за трендами: берём хорошее зерно, обжариваем небольшими партиями и варим так, чтобы вы вернулись.
+                    </p>
+                    <a href="about.html" class="btn btn-primary">Читать полностью</a>
+                </div>
+                <div class="about-image">
+                    <img src="https://placehold.co/600x400/1e1e1e/ff2a6d?text=Fight+Club+Coffee" alt="О компании">
+                </div>
+            </div>
         </section>
     </main>
 
@@ -65,36 +95,58 @@
     <script src="footer.js"></script>
 
     <script>
-        // Три самых популярных товара берём из общего списка, а не хардкодим в HTML:
-        // правки в админке сразу видны и на главной
         document.addEventListener('DOMContentLoaded', function () {
+            // 1. Вывод популярных товаров
             const grid = document.getElementById('popular-grid');
-            if (!grid) return;
+            if (grid) {
+                const top = getProducts()
+                    .filter(p => p.active)
+                    .sort((a, b) => (b.popularity || 0) - (a.popularity || 0))
+                    .slice(0, 3);
 
-            const top = getProducts()
-                .filter(p => p.active)
-                .sort((a, b) => (b.popularity || 0) - (a.popularity || 0))
-                .slice(0, 3);
-
-                       grid.innerHTML = top.map(function (p) {
-                return `
-                <article class="product-card">
-                    ${productImgHtml(p)}
-                    <button class="fav-btn" type="button" data-id="${p.id}" aria-pressed="false" aria-label="В избранное">♡</button>
-                    <div class="product-body">
-                        <h3 class="product-title">${escapeHtml(p.title)}</h3>
-                        <p class="product-desc">${escapeHtml(p.description || '')}</p>
-                        <div class="product-footer">
-                            <p class="product-price">${Number(p.price) || 0} ₽</p>
-                            <button class="btn btn-primary add-to-cart">В корзину</button>
+                grid.innerHTML = top.map(function (p) {
+                    return `
+                    <article class="product-card">
+                        ${productImgHtml(p)}
+                        <button class="fav-btn" type="button" data-id="${p.id}" aria-pressed="false" aria-label="В избранное">♡</button>
+                        <div class="product-body">
+                            <h3 class="product-title">${escapeHtml(p.title)}</h3>
+                            <p class="product-desc">${escapeHtml(p.description || '')}</p>
+                            <div class="product-footer">
+                                <p class="product-price">${Number(p.price) || 0} ₽</p>
+                                <button class="btn btn-primary add-to-cart">В корзину</button>
+                            </div>
                         </div>
-                    </div>
-                </article>`;
-            }).join('');
-            syncFavButtons();
+                    </article>`;
+                }).join('');
+                syncFavButtons();
+            }
+
+            // 2. Вывод Избранного на главной
+            const favGrid = document.getElementById('home-favorites-grid');
+            if (favGrid) {
+                const favs = getFavorites();
+                if (favs.length > 0) {
+                    document.getElementById('favorites-section').style.display = 'block';
+                    const allProds = getProducts().filter(p => favs.includes(Number(p.id)));
+                    favGrid.innerHTML = allProds.map(function(p) {
+                        return `
+                        <article class="product-card">
+                            ${productImgHtml(p)}
+                            <button class="fav-btn active" type="button" data-id="${p.id}" aria-pressed="true" aria-label="В избранное">♥</button>
+                            <div class="product-body">
+                                <h3 class="product-title">${escapeHtml(p.title)}</h3>
+                                <div class="product-footer">
+                                    <p class="product-price">${p.price} ₽</p>
+                                    <button class="btn btn-primary add-to-cart">В корзину</button>
+                                </div>
+                            </div>
+                        </article>`;
+                    }).join('');
+                    syncFavButtons();
+                }
+            }
         });
     </script>
-    
- <script src="footer.js"></script>
 </body>
 </html>
