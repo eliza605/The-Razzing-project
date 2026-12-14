@@ -66,6 +66,8 @@
                     '<a href="index.html">Главная</a>' +
                     '<a href="catalog.html">Каталог</a>' +
                     '<a href="favorites.html">Избранное</a>' +
+                    '<a href="about.html">О нас</a>' + // <-- ДОБАВЛЕНА ССЫЛКА НА О НАС
+                    '<a href="faq.html">FAQ</a>' +
                     '<a href="cart.html">Корзина</a>' +
                 '</div>' +
                 '<div class="footer-col">' +
@@ -83,7 +85,7 @@
                         '<button class="support-btn" type="button" data-open-support>✉️ Написать в поддержку</button>' +
                         '<a href="mailto:support@fightclub-coffee.ru" style="font-size:12px; color:#888; text-align:center; display:block;">support@fightclub-coffee.ru</a>' +
                         '<div class="support-links">' +
-                            '<a href="faq.html">Частые вопросы (FAQ)</a>' + // Исправлена ссылка на страницу
+                            '<a href="faq.html">Частые вопросы (FAQ)</a>' +
                             '<a href="#" data-report-bug>Сообщить об ошибке</a>' +
                         '</div>' +
                     '</div>' +
