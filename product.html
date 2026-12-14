@@ -3,60 +3,217 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>О товаре | Бойцовский клуб</title>
-    <link href="https://fonts.googleapis.com/css2?family=Oswald:wght@400;700&family=Roboto:wght@400;700&display=swap" rel="stylesheet">
+    <title>Товар | Fight Club Coffee</title>
     <link rel="stylesheet" href="style.css">
+    <style>
+        .product-page { padding: 60px 0; }
+        .pp-layout { display: grid; grid-template-columns: 1fr 1fr; gap: 32px; }
+        .pp-image { width: 100%; border-radius: 8px; border: 1px solid #333; }
+        .pp-title { font-family: var(--font-heading); font-size: 32px; color: #fff; margin-bottom: 12px; }
+        .pp-desc { color: #bbb; font-size: 15px; line-height: 1.7; margin-bottom: 20px; }
+        .pp-price { font-size: 28px; font-weight: 700; color: var(--accent-color); margin-bottom: 20px; }
+        .pp-options { display: flex; flex-direction: column; gap: 10px; margin-bottom: 20px; }
+        .pp-options select { padding: 10px; background: #111; color: #fff; border: 1px solid #444; border-radius: 4px; }
+        .pp-actions { display: flex; gap: 10px; }
+        .pp-reviews { margin-top: 40px; padding-top: 24px; border-top: 1px solid #2a2a2a; }
+        .pp-review { background: #111; border: 1px solid #2a2a2a; border-radius: 6px; padding: 12px; margin-bottom: 10px; }
+        .pp-review-head { display: flex; justify-content: space-between; margin-bottom: 6px; }
+        .pp-review-name { color: #fff; font-weight: 700; }
+        .pp-review-stars { color: #ffb400; }
+        .pp-review-text { color: #bbb; font-size: 13px; }
+        @media (max-width: 700px) { .pp-layout { grid-template-columns: 1fr; } }
+    </style>
 </head>
 <body>
     <header class="header">
         <div class="container header-inner">
             <a href="index.html" class="logo">FIGHT CLUB COFFEE</a>
-            <nav class="nav"><a href="index.html" class="nav-link">Главная</a><a href="catalog.html" class="nav-link">Каталог</a></nav>
-        </div>
-    </header>
-    <main class="container" style="padding: 60px 0;">
-        <div style="display: flex; gap: 40px; flex-wrap: wrap;">
-            <img src="espresso.svg" alt="Товар" style="width: 400px; border-radius: 8px; border: 1px solid var(--accent-color);">
-            <div style="flex: 1; min-width: 300px;">
-                <h1 id="p-title" style="font-size: 36px; color: var(--accent-color);">Загрузка...</h1>
-                <p id="p-desc" style="color: #aaa; margin-bottom: 20px;"></p>
-                <h3 style="color: #fff; margin-top: 20px;">Состав:</h3>
-                <p id="p-ingredients" style="color: #fff; margin-bottom: 20px;"></p>
-                <p style="font-size: 32px; color: var(--accent-color); font-weight: bold; margin-bottom: 20px;" id="p-price"></p>
-                <button class="btn btn-primary add-to-cart" style="width: 100%; font-size: 18px;">Добавить в корзину</button>
-                
-                <h3 style="color: #fff; margin-top: 40px; border-bottom: 2px solid var(--accent-color); padding-bottom: 10px;">Отзывы:</h3>
-                <div id="reviews-list"></div>
+            <nav class="nav" id="nav">
+                <a href="index.html" class="nav-link">Главная</a>
+                <a href="catalog.html" class="nav-link">Каталог</a>
+                <a href="favorites.html" class="nav-link">Избранное</a>
+                <a href="faq.html" class="nav-link">FAQ</a>
+                <a href="about.html" class="nav-link">О нас</a>
+                <a href="login.html" class="nav-link" id="auth-link">Вход</a>
+            </nav>
+            <div class="header-actions">
+                <a href="cart.html" class="cart-btn">Корзина (<span id="cart-count">0</span>)</a>
+                <button class="burger" id="burger"><span></span><span></span><span></span></button>
             </div>
         </div>
+    </header>
+
+    <main class="container product-page">
+        <a href="catalog.html" style="color: var(--accent-color); text-decoration: none; display: inline-block; margin-bottom: 20px;">← Назад в каталог</a>
+
+        <div class="pp-layout" id="pp-content" style="display: none;">
+            <div><img id="pp-image" class="pp-image" alt=""></div>
+            <div>
+                <h1 id="pp-title" class="pp-title"></h1>
+                <p id="pp-desc" class="pp-desc"></p>
+                <p id="pp-price" class="pp-price"></p>
+                <div id="pp-options" class="pp-options"></div>
+                <div class="pp-actions">
+                    <button class="btn btn-primary" id="pp-add">В корзину</button>
+                    <button class="fav-btn" id="pp-fav" type="button" aria-pressed="false">♡</button>
+                </div>
+            </div>
+        </div>
+
+        <p id="pp-not-found" style="color:#aaa; display: none;">Товар не найден. <a href="catalog.html" style="color:var(--accent-color);">Вернуться в каталог</a></p>
+
+        <div class="pp-reviews" id="pp-reviews" style="display: none;">
+            <h3 style="font-family: var(--font-heading); color: var(--accent-color); margin-bottom: 14px;">Отзывы <span id="pp-reviews-count">(0)</span></h3>
+            <div id="pp-reviews-list"></div>
+            <form id="pp-review-form" style="display: flex; flex-direction: column; gap: 10px; background: #111; border: 1px solid #2a2a2a; border-radius: 6px; padding: 14px; margin-top: 16px;">
+                <div style="display: flex; gap: 10px;">
+                    <input type="text" id="pp-review-name" placeholder="Ваше имя" required style="flex: 1; padding: 10px; background: #0d0d0d; color: #fff; border: 1px solid #333; border-radius: 4px;">
+                    <select id="pp-review-rating" style="width: 170px; padding: 10px; background: #0d0d0d; color: #fff; border: 1px solid #333; border-radius: 4px;">
+                        <option value="5">★★★★★ Отлично</option>
+                        <option value="4">★★★★☆ Хорошо</option>
+                        <option value="3">★★★☆☆ Нормально</option>
+                        <option value="2">★★☆☆☆ Плохо</option>
+                        <option value="1">★☆☆☆☆ Ужасно</option>
+                    </select>
+                </div>
+                <textarea id="pp-review-text" placeholder="Поделитесь впечатлением..." required style="padding: 10px; background: #0d0d0d; color: #fff; border: 1px solid #333; border-radius: 4px; min-height: 70px;"></textarea>
+                <button type="submit" class="btn btn-primary">Оставить отзыв</button>
+            </form>
+        </div>
     </main>
+
     <script src="products.js"></script>
     <script src="script.js"></script>
+    <script src="footer.js"></script>
     <script>
-        // В реальном проекте ID берется из URL (?id=1), для примера берем 1
-        const urlParams = new URLSearchParams(window.location.search);
-        const productId = parseInt(urlParams.get('id')) || 1;
-        
-        const p = getProducts().find(x => x.id === productId);
-        if (p) {
-            document.title = p.title;
-            document.getElementById('p-title').textContent = p.title;
-            document.getElementById('p-desc').textContent = p.description;
-            document.getElementById('p-ingredients').textContent = p.ingredients || 'Информация уточняется';
-            document.getElementById('p-price').textContent = p.price + ' ₽';
-            
-            const revList = document.getElementById('reviews-list');
-            if (p.reviews && p.reviews.length > 0) {
-                revList.innerHTML = p.reviews.map(r => `
-                    <div style="background: #1e1e1e; padding: 15px; border-radius: 4px; margin-bottom: 10px;">
-                        <strong style="color: var(--accent-color);">${r.author}</strong>
-                        <p style="color: #ccc; margin-top: 5px;">${r.text}</p>
-                    </div>
-                `).join('');
-            } else {
-                revList.innerHTML = '<p style="color: #aaa;">Отзывов пока нет.</p>';
+        document.addEventListener('DOMContentLoaded', function () {
+            const params = new URLSearchParams(location.search);
+            const id = params.get('id');
+            const product = getProducts().find(p => String(p.id) === String(id));
+
+            if (!product) {
+                document.getElementById('pp-not-found').style.display = 'block';
+                return;
             }
-        }
+
+            document.getElementById('pp-content').style.display = 'grid';
+            document.getElementById('pp-reviews').style.display = 'block';
+            document.getElementById('pp-image').src = product.imageUrl || '';
+            document.getElementById('pp-image').alt = product.title;
+            document.getElementById('pp-title').textContent = product.title;
+            document.getElementById('pp-desc').textContent = product.description || '';
+            document.getElementById('pp-price').textContent = `${Number(product.price) || 0} ₽`;
+
+            const isCoffee = product.category === 'coffee';
+            const isClothing = product.category === 'merch' && (
+                product.title.toLowerCase().includes('футболка') ||
+                product.title.toLowerCase().includes('худи') ||
+                product.title.toLowerCase().includes('шоппер')
+            );
+
+            let optHtml = '';
+            if (isCoffee) {
+                optHtml += `
+                    <select id="pp-milk">
+                        <option value="Обычное">Молоко: Обычное (0₽)</option>
+                        <option value="Миндальное">Молоко: Миндальное (+50₽)</option>
+                        <option value="Овсяное">Молоко: Овсяное (+50₽)</option>
+                        <option value="Без молока">Без молока (0₽)</option>
+                    </select>
+                    <select id="pp-syrup">
+                        <option value="Без сиропа">Сироп: Без сиропа (0₽)</option>
+                        <option value="Ваниль">Сироп: Ваниль (+40₽)</option>
+                        <option value="Карамель">Сироп: Карамель (+40₽)</option>
+                    </select>`;
+            }
+            if (isClothing) {
+                optHtml += `
+                    <select id="pp-size">
+                        <option value="S">Размер: S</option>
+                        <option value="M">Размер: M</option>
+                        <option value="L">Размер: L</option>
+                        <option value="XL">Размер: XL</option>
+                        <option value="XXL">Размер: XXL</option>
+                    </select>`;
+            }
+            document.getElementById('pp-options').innerHTML = optHtml;
+
+            // Отзывы
+            const getReviews = pid => JSON.parse(localStorage.getItem('product_reviews') || '{}')[pid] || [];
+            const saveReviews = (pid, list) => {
+                const all = JSON.parse(localStorage.getItem('product_reviews') || '{}');
+                all[pid] = list;
+                localStorage.setItem('product_reviews', JSON.stringify(all));
+            };
+            const stars = n => '★'.repeat(n) + '☆'.repeat(5 - n);
+
+            function renderReviews() {
+                const list = getReviews(product.id);
+                document.getElementById('pp-reviews-count').textContent = `(${list.length})`;
+                document.getElementById('pp-reviews-list').innerHTML = list.length
+                    ? list.map(r => `
+                        <div class="pp-review">
+                            <div class="pp-review-head">
+                                <span class="pp-review-name">${escapeHtml(r.name)}</span>
+                                <span class="pp-review-stars">${stars(r.rating)}</span>
+                            </div>
+                            <div style="color:#666; font-size:12px; margin-bottom:6px;">${new Date(r.createdAt).toLocaleDateString('ru-RU')}</div>
+                            <p class="pp-review-text">${escapeHtml(r.text)}</p>
+                        </div>`).join('')
+                    : '<p style="color:#666; font-style:italic;">Пока нет отзывов. Будьте первым!</p>';
+            }
+            renderReviews();
+
+            // Добавить в корзину
+            document.getElementById('pp-add').addEventListener('click', function () {
+                const milkSel = document.getElementById('pp-milk');
+                const syrupSel = document.getElementById('pp-syrup');
+                const sizeSel = document.getElementById('pp-size');
+
+                let finalTitle = product.title;
+                let finalPrice = Number(product.price) || 0;
+                const options = {};
+
+                if (milkSel) {
+                    options.milk = milkSel.value;
+                    if (milkSel.value === 'Миндальное' || milkSel.value === 'Овсяное') finalPrice += 50;
+                    if (milkSel.value !== 'Обычное' && milkSel.value !== 'Без молока') finalTitle += ` (${milkSel.value})`;
+                }
+                if (syrupSel) {
+                    options.syrup = syrupSel.value;
+                    if (syrupSel.value === 'Ваниль' || syrupSel.value === 'Карамель') finalPrice += 40;
+                    if (syrupSel.value !== 'Без сиропа') finalTitle += ` (${syrupSel.value})`;
+                }
+                if (sizeSel) {
+                    options.size = sizeSel.value;
+                    finalTitle += ` [${sizeSel.value}]`;
+                }
+
+                const cart = JSON.parse(localStorage.getItem('cart')) || [];
+                const existing = cart.find(item => item.title === finalTitle);
+                if (existing) existing.qty += 1;
+                else cart.push({ title: finalTitle, price: finalPrice, img: product.imageUrl || '', qty: 1, options });
+                localStorage.setItem('cart', JSON.stringify(cart));
+                if (typeof updateCartCount === 'function') updateCartCount();
+
+                this.textContent = 'Добавлено!';
+                setTimeout(() => this.textContent = 'В корзину', 1000);
+            });
+
+            // Отзыв
+            document.getElementById('pp-review-form').addEventListener('submit', function (e) {
+                e.preventDefault();
+                const name = document.getElementById('pp-review-name').value.trim();
+                const rating = parseInt(document.getElementById('pp-review-rating').value, 10);
+                const text = document.getElementById('pp-review-text').value.trim();
+                if (!name || !text) return;
+                const list = getReviews(product.id);
+                list.unshift({ name, rating, text, createdAt: new Date().toISOString() });
+                saveReviews(product.id, list);
+                this.reset();
+                renderReviews();
+            });
+        });
     </script>
 </body>
 </html>
