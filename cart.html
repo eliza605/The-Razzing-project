@@ -23,7 +23,12 @@
         .cart-info { flex-grow: 1; min-width: 0; }
         .cart-info h3 { font-size: 20px; margin-bottom: 5px; overflow-wrap: anywhere; }
         .cart-info p { color: var(--accent-color); font-weight: bold; font-size: 18px; margin-bottom: 5px; }
-        .cart-options { font-size: 14px; color: #aaa; display: block; line-height: 1.4; }
+        .cart-options { display: flex; flex-direction: column; gap: 6px; margin-top: 8px; }
+        .cart-options select { 
+            background: #111; color: #ccc; border: 1px solid #444; 
+            padding: 4px 8px; border-radius: 4px; font-size: 12px; outline: none;
+        }
+        .cart-options select:focus { border-color: var(--accent-color); }
         .cart-qty { display: flex; align-items: center; gap: 15px; }
         .cart-qty button {
             background: none; border: 1px solid var(--accent-color); color: var(--accent-color);
@@ -59,6 +64,7 @@
                 <a href="catalog.html" class="nav-link">Каталог</a>
                 <a href="favorites.html" class="nav-link">Избранное</a>
                 <a href="faq.html" class="nav-link">FAQ</a>
+                <a href="about.html" class="nav-link">О нас</a>
                 <a href="login.html" class="nav-link" id="auth-link">Вход</a>
             </nav>
             <div class="header-actions">
@@ -119,16 +125,30 @@
                 const qty = Number(item.qty) || 1;
                 total += price * qty;
                 
-                // ФОРМИРУЕМ СТРОКУ С ОПЦИЯМИ
-                let optionsText = '';
-                if (item.milk && item.milk !== 'Обычное' && item.milk !== 'Без молока') {
-                    optionsText += `<div>Молоко: ${item.milk}</div>`;
-                }
-                if (item.syrup && item.syrup !== 'Без сиропа') {
-                    optionsText += `<div>Сироп: ${item.syrup}</div>`;
-                }
-                if (item.size) {
-                    optionsText += `<div>Размер: ${item.size}</div>`;
+                // Проверяем, является ли товар кофе или одеждой (по названию)
+                const isCoffee = !item.size; // если размера нет, значит это кофе
+                
+                let optionsHtml = '';
+                if (item.milk !== undefined || item.syrup !== undefined) {
+                    optionsHtml += `<select onchange="updateCartOption(${index}, 'milk', this.value)">
+                        <option value="Обычное" ${item.milk === 'Обычное' ? 'selected' : ''}>Молоко: Обычное</option>
+                        <option value="Миндальное" ${item.milk === 'Миндальное' ? 'selected' : ''}>Молоко: Миндальное (+50₽)</option>
+                        <option value="Овсяное" ${item.milk === 'Овсяное' ? 'selected' : ''}>Молоко: Овсяное (+50₽)</option>
+                        <option value="Без молока" ${item.milk === 'Без молока' ? 'selected' : ''}>Без молока</option>
+                    </select>
+                    <select onchange="updateCartOption(${index}, 'syrup', this.value)">
+                        <option value="Без сиропа" ${item.syrup === 'Без сиропа' ? 'selected' : ''}>Сироп: Без сиропа</option>
+                        <option value="Ваниль" ${item.syrup === 'Ваниль' ? 'selected' : ''}>Сироп: Ваниль (+40₽)</option>
+                        <option value="Карамель" ${item.syrup === 'Карамель' ? 'selected' : ''}>Сироп: Карамель (+40₽)</option>
+                    </select>`;
+                } else if (item.size !== undefined) {
+                    optionsHtml += `<select onchange="updateCartOption(${index}, 'size', this.value)">
+                        <option value="S" ${item.size === 'S' ? 'selected' : ''}>Размер: S</option>
+                        <option value="M" ${item.size === 'M' ? 'selected' : ''}>Размер: M</option>
+                        <option value="L" ${item.size === 'L' ? 'selected' : ''}>Размер: L</option>
+                        <option value="XL" ${item.size === 'XL' ? 'selected' : ''}>Размер: XL</option>
+                        <option value="XXL" ${item.size === 'XXL' ? 'selected' : ''}>Размер: XXL</option>
+                    </select>`;
                 }
 
                 return `
@@ -137,7 +157,7 @@
                         <div class="cart-info">
                             <h3>${escapeHtml(item.title)}</h3>
                             <p>${price} ₽</p>
-                            ${optionsText ? `<div class="cart-options">${optionsText}</div>` : ''}
+                            <div class="cart-options">${optionsHtml}</div>
                         </div>
                         <div class="cart-qty">
                             <button type="button" data-action="dec" data-index="${index}" aria-label="Уменьшить">&minus;</button>
@@ -153,6 +173,40 @@
             summary.style.display = 'block';
             updateCartCount();
         }
+
+        // Функция обновления опций прямо в корзине
+        window.updateCartOption = function(index, key, value) {
+            const cart = readCart();
+            if (!cart[index]) return;
+
+            // Пересчитываем цену
+            let basePrice = 0;
+            // Находим базовую цену в products.js
+            const allProds = getProducts();
+            const foundProd = allProds.find(p => p.title === cart[index].title);
+            if (foundProd) {
+                basePrice = Number(foundProd.price) || 0;
+            } else {
+                // Если не нашли (например, товар удален), оставляем старую цену без наценок
+                basePrice = cart[index].price;
+                if (cart[index].milk === 'Миндальное' || cart[index].milk === 'Овсяное') basePrice -= 50;
+                if (cart[index].syrup === 'Ваниль' || cart[index].syrup === 'Карамель') basePrice -= 40;
+            }
+
+            if (key === 'milk') {
+                cart[index].milk = value;
+                if (value === 'Миндальное' || value === 'Овсяное') basePrice += 50;
+            } else if (key === 'syrup') {
+                cart[index].syrup = value;
+                if (value === 'Ваниль' || value === 'Карамель') basePrice += 40;
+            } else if (key === 'size') {
+                cart[index].size = value;
+            }
+
+            cart[index].price = basePrice;
+            localStorage.setItem('cart', JSON.stringify(cart));
+            renderCart();
+        };
 
         document.getElementById('cart-items-container').addEventListener('click', function (e) {
             const btn = e.target.closest('button[data-action]');
@@ -173,7 +227,7 @@
             }
 
             localStorage.setItem('cart', JSON.stringify(cart));
-            renderCart(); // Перерисовываем корзину и пересчитываем сумму
+            renderCart();
         });
     </script>
 </body>
