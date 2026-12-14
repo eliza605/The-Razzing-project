@@ -281,7 +281,6 @@ h1, h2, h3, .logo {
     .pm-review-row { flex-direction: column; }
     .pm-review-row select { width: 100%; }
 }
-}
 
 /* ---------- ЭФФЕКТ УВЕЛИЧЕНИЯ КАРТИНКИ ---------- */
 .product-img {
