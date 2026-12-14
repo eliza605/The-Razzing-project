@@ -19,92 +19,81 @@ function escapeHtml(s) {
 }
 
 // --- 3. КОРЗИНА ---
-function updateCartCount() {
-    const cart = readJSON('cart', []);
-    const totalQty = Array.isArray(cart) ? cart.reduce((sum, item) => sum + (Number(item.qty) || 0), 0) : 0;
-    const cartCountDisplay = document.getElementById('cart-count');
-    if (cartCountDisplay) cartCountDisplay.textContent = totalQty;
-}
+function initAddToCart() {
+    const buttons = document.querySelectorAll('.add-to-cart');
+    if (!buttons.length) return;
 
-// Обработчик добавления в корзину
-document.addEventListener('click', function (e) {
-    const button = e.target.closest('.add-to-cart');
-    if (!button) return;
+    buttons.forEach(button => {
+        button.addEventListener('click', function () {
+            const card = this.closest('.product-card');
+            if (!card) return;
 
-    const card = button.closest('.product-card');
-    if (!card) return;
+            const titleEl = card.querySelector('.product-title');
+            const priceEl = card.querySelector('.product-price');
+            const imgEl = card.querySelector('.product-img');
+            if (!titleEl || !priceEl) return;
 
-    const title = card.querySelector('.product-title').textContent.trim();
-    
-    // Парсим базовую цену из HTML
-    let basePrice = parseInt(card.querySelector('.product-price').textContent.replace(/\D/g, ''), 10) || 0;
-    
-    // Ищем выпадающие списки
-    let milkSelect = card.querySelector('.milk-select');
-    let syrupSelect = card.querySelector('.syrup-select');
-    let sizeSelect = card.querySelector('.size-select');
-    
-    let milk = '';
-    let syrup = '';
-    let size = '';
-    
-    // Считаем наценки
-    if (milkSelect) {
-        milk = milkSelect.value;
-        if (milk === 'Миндальное' || milk === 'Овсяное') basePrice += 50;
-    }
-    if (syrupSelect) {
-        syrup = syrupSelect.value;
-        if (syrup === 'Ваниль' || syrup === 'Карамель') basePrice += 40;
-    }
-    if (sizeSelect) {
-        size = sizeSelect.value;
-    }
+            const baseTitle = titleEl.textContent.trim();
+            const basePrice = parseInt(priceEl.textContent.replace(/\D/g, ''), 10) || 0;
+            const img = imgEl ? imgEl.src : '';
 
-    const imgEl = card.querySelector('.product-img');
-    const img = imgEl ? (imgEl.getAttribute('src') || '') : '';
+            // ---- Опции: читаем ТОЛЬКО то, что реально есть в карточке ----
+            const milkSelect  = card.querySelector('.milk-select');
+            const syrupSelect = card.querySelector('.syrup-select');
+            const sizeSelect  = card.querySelector('.size-select');
 
-    const cart = readJSON('cart', []);
-    const safeCart = Array.isArray(cart) ? cart : [];
-    
-    // Ищем товар с такими же опциями
-    const existingItem = safeCart.find(item => 
-        item.title === title && 
-        Number(item.price) === basePrice && 
-        item.milk === milk && 
-        item.syrup === syrup &&
-        item.size === size
-    );
+            let finalTitle = baseTitle;
+            let finalPrice = basePrice;
+            let options = {};
 
-    if (existingItem) {
-        existingItem.qty = (Number(existingItem.qty) || 0) + 1;
-    } else {
-        safeCart.push({ 
-            title: title, 
-            price: basePrice, 
-            img: img, 
-            qty: 1, 
-            milk: milk, 
-            syrup: syrup,
-            size: size
+            if (milkSelect) {
+                const milk = milkSelect.value;
+                options.milk = milk;
+                if (milk === 'Миндальное' || milk === 'Овсяное') finalPrice += 50;
+                if (milk !== 'Обычное' && milk !== 'Без молока') finalTitle += ` (${milk})`;
+            }
+
+            if (syrupSelect) {
+                const syrup = syrupSelect.value;
+                options.syrup = syrup;
+                if (syrup === 'Ваниль' || syrup === 'Карамель') finalPrice += 40;
+                if (syrup !== 'Без сиропа') finalTitle += ` (${syrup})`;
+            }
+
+            if (sizeSelect) {
+                const size = sizeSelect.value;
+                options.size = size;
+                finalTitle += ` [${size}]`;
+            }
+
+            // ---- Корзина ----
+            const cart = JSON.parse(localStorage.getItem('cart')) || [];
+            const existing = cart.find(item => item.title === finalTitle);
+            if (existing) {
+                existing.qty += 1;
+            } else {
+                cart.push({
+                    title: finalTitle,
+                    price: finalPrice,
+                    img: img,
+                    qty: 1,
+                    options: options
+                });
+            }
+
+            localStorage.setItem('cart', JSON.stringify(cart));
+            if (typeof updateCartCount === 'function') updateCartCount();
+
+            const originalText = button.textContent;
+            button.textContent = 'Добавлено!';
+            button.style.backgroundColor = '#4CAF50';
+            setTimeout(() => {
+                button.textContent = originalText;
+                button.style.backgroundColor = '';
+            }, 1000);
         });
-    }
-
-    localStorage.setItem('cart', JSON.stringify(safeCart));
-    updateCartCount();
-
-    // Визуальный эффект
-    if (button.dataset.busy) return;
-    button.dataset.busy = '1';
-    const originalText = button.textContent;
-    button.textContent = 'Добавлено!';
-    button.style.backgroundColor = '#4CAF50';
-    setTimeout(function () {
-        button.textContent = originalText;
-        button.style.backgroundColor = '';
-        delete button.dataset.busy;
-    }, 1000);
-});
+    });
+}
 
 // --- 4. МЕНЮ И АВТОРИЗАЦИЯ ---
 function initBurger() {
