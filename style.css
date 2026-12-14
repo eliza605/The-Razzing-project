@@ -540,3 +540,21 @@ body {
     .hero-title { font-size: 30px; }
     .cart-btn { font-size: 13px; }
 }
+/* Снег */
+body::before {
+    content: '';
+    position: fixed;
+    top: -10px;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    z-index: 0;
+    background-image: radial-gradient(white 1px, transparent 1px);
+    background-size: 50px 50px;
+    animation: snow 10s linear infinite;
+    opacity: 0.3;
+}
+@keyframes snow {
+    to { background-position: 0 50px; }
+}
