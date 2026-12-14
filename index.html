@@ -168,5 +168,54 @@
             });
         });
     </script>
+    <!-- ================= МОДАЛКА ТОВАРА ================= -->
+<div class="product-modal-overlay" id="product-modal">
+    <div class="product-modal" role="dialog" aria-modal="true" aria-labelledby="pm-title">
+        <button class="pm-close" type="button" id="pm-close" aria-label="Закрыть">×</button>
+
+        <div class="pm-layout">
+            <!-- Левая колонка: картинка -->
+            <div class="pm-image-wrap">
+                <img id="pm-image" src="" alt="" class="pm-image">
+            </div>
+
+            <!-- Правая колонка: инфо -->
+            <div class="pm-info">
+                <h2 id="pm-title" class="pm-title"></h2>
+                <p id="pm-desc" class="pm-desc"></p>
+                <p id="pm-price" class="pm-price"></p>
+
+                <!-- Опции -->
+                <div id="pm-options" class="pm-options"></div>
+
+                <div class="pm-actions">
+                    <button type="button" class="btn btn-primary" id="pm-add">В корзину</button>
+                    <button type="button" class="fav-btn pm-fav" id="pm-fav" aria-pressed="false">♡</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Отзывы -->
+        <div class="pm-reviews">
+            <h3 class="pm-reviews-title">Отзывы <span id="pm-reviews-count">(0)</span></h3>
+            <div id="pm-reviews-list" class="pm-reviews-list"></div>
+
+            <form id="pm-review-form" class="pm-review-form">
+                <div class="pm-review-row">
+                    <input type="text" id="pm-review-name" placeholder="Ваше имя" required maxlength="40">
+                    <select id="pm-review-rating" aria-label="Оценка">
+                        <option value="5">★★★★★ Отлично</option>
+                        <option value="4">★★★★☆ Хорошо</option>
+                        <option value="3">★★★☆☆ Нормально</option>
+                        <option value="2">★★☆☆☆ Плохо</option>
+                        <option value="1">★☆☆☆☆ Ужасно</option>
+                    </select>
+                </div>
+                <textarea id="pm-review-text" placeholder="Поделитесь впечатлением..." required maxlength="500"></textarea>
+                <button type="submit" class="btn btn-primary">Оставить отзыв</button>
+            </form>
+        </div>
+    </div>
+</div>
 </body>
 </html>
