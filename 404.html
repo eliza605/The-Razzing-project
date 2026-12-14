@@ -2,15 +2,40 @@
 <html lang="ru">
 <head>
     <meta charset="UTF-8">
-    <title>404 - Страница не найдена</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>404 - Страница не найдена | Бойцовский клуб</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Oswald:wght@400;700&family=Roboto:wght@400;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="style.css">
+    <style>
+        .error-container { display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: 70vh; text-align: center; padding: 20px; }
+        .error-code { font-size: 150px; font-family: var(--font-heading); color: var(--accent-color); line-height: 1; margin-bottom: 20px; text-shadow: 0 0 20px rgba(255,42,109,0.5); }
+        .error-title { font-size: 32px; color: #fff; margin-bottom: 15px; font-family: var(--font-heading); }
+        .error-text { color: #aaa; margin-bottom: 30px; font-size: 18px; }
+    </style>
 </head>
 <body>
-    <div style="text-align: center; padding: 150px 20px;">
-        <h1 style="font-size: 120px; color: var(--accent-color); margin: 0;">404</h1>
-        <h2 style="font-size: 30px; color: white; margin-bottom: 20px;">ПЕРВОЕ ПРАВИЛО КЛУБА: НЕ ТЕРЯЙСЯ</h2>
-        <p style="color: #aaa; margin-bottom: 30px;">Такой страницы не существует. Возможно, её съел Тайлер.</p>
+    <header class="header">
+        <div class="container header-inner">
+            <a href="index.html" class="logo">FIGHT CLUB COFFEE</a>
+            <nav class="nav" id="nav">
+                <a href="index.html" class="nav-link">Главная</a>
+                <a href="catalog.html" class="nav-link">Каталог</a>
+                <a href="favorites.html" class="nav-link">Избранное</a>
+                <a href="faq.html" class="nav-link">FAQ</a>
+                <a href="login.html" class="nav-link" id="auth-link">Вход</a>
+            </nav>
+        </div>
+    </header>
+
+    <main class="container error-container">
+        <div class="error-code">404</div>
+        <h1 class="error-title">ПЕРВОЕ ПРАВИЛО КЛУБА: НЕ ТЕРЯЙСЯ</h1>
+        <p class="error-text">Такой страницы не существует. Возможно, её съел Тайлер.</p>
         <a href="index.html" class="btn btn-primary">ВЕРНУТЬСЯ НА ГЛАВНУЮ</a>
-    </div>
+    </main>
+    
+    <script src="footer.js"></script>
 </body>
 </html>
