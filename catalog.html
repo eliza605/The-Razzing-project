@@ -165,55 +165,56 @@
             // Данные берём один раз: из localStorage (правки админа) или из products.js
             const products = getProducts().filter(p => p.active);
             
-            function cardHtml(p) {
-                // Проверяем, является ли товар одеждой/шоппером (чтобы показать размеры)
-                const isClothing = p.category === 'merch' && 
-                    (p.title.toLowerCase().includes('футболка') || 
-                     p.title.toLowerCase().includes('худи') || 
-                     p.title.toLowerCase().includes('шоппер'));
+           function cardHtml(p) {
+    const isCoffee = p.category === 'coffee';
 
-                return `
-                <article class="product-card" data-category="${p.category}" data-price="${p.price}" data-popular="${p.popularity || 0}">
-                    ${productImgHtml(p)}
-                    <button class="fav-btn" type="button" data-id="${p.id}" aria-pressed="false" aria-label="В избранное">♡</button>
-                    <div class="product-body">
-                        <h3 class="product-title">${escapeHtml(p.title)}</h3>
-                        <p class="product-desc">${escapeHtml(p.description || '')}</p>
-                        
-                        <!-- ОПЦИИ ДЛЯ КОФЕ -->
-                        ${p.category === 'coffee' ? `
-                        <div class="product-options" style="display: flex; flex-direction: column; gap: 8px; margin: 10px 0;">
-                            <select class="milk-select" style="width: 100%; padding: 8px; background: #111; color: #fff; border: 1px solid #444; border-radius: 4px; outline: none; font-size: 13px;">
-                                <option value="Обычное">Молоко: Обычное (0₽)</option>
-                                <option value="Миндальное">Молоко: Миндальное (+50₽)</option>
-                                <option value="Овсяное">Молоко: Овсяное (+50₽)</option>
-                                <option value="Без молока">Без молока (0₽)</option>
-                            </select>
-                            <select class="syrup-select" style="width: 100%; padding: 8px; background: #111; color: #fff; border: 1px solid #444; border-radius: 4px; outline: none; font-size: 13px;">
-                                <option value="Без сиропа">Сироп: Без сиропа (0₽)</option>
-                                <option value="Ваниль">Сироп: Ваниль (+40₽)</option>
-                                <option value="Карамель">Сироп: Карамель (+40₽)</option>
-                            </select>
-                        </div>` : ''}
+    const isClothing = p.category === 'merch' && (
+        p.title.toLowerCase().includes('футболка') ||
+        p.title.toLowerCase().includes('худи') ||
+        p.title.toLowerCase().includes('шоппер')
+    );
 
-                        <!-- ОПЦИИ ДЛЯ МЕРЧА (Размеры) -->
-                        ${isClothing ? `
-                        <div class="product-options" style="display: flex; flex-direction: column; gap: 8px; margin: 10px 0;">
-                            <select class="size-select" style="width: 100%; padding: 8px; background: #111; color: #fff; border: 1px solid #444; border-radius: 4px; outline: none; font-size: 13px;">
-                                <option value="S">Размер: S</option>
-                                <option value="M">Размер: M</option>
-                                <option value="L">Размер: L</option>
-                                <option value="XL">Размер: XL</option>
-                                <option value="XXL">Размер: XXL</option>
-                            </select>
-                        </div>` : ''}
-                        
-                        <div class="product-footer">
-                            <p class="product-price">${Number(p.price) || 0} ₽</p>
-                            <button class="btn btn-primary add-to-cart">В корзину</button>
-                        </div>
-                    </div>
-                </article>`;
+    return `
+    <article class="product-card" data-category="${p.category}" data-price="${p.price}" data-popular="${p.popularity || 0}">
+        ${productImgHtml(p)}
+        <button class="fav-btn" type="button" data-id="${p.id}" aria-pressed="false" aria-label="В избранное">♡</button>
+        <div class="product-body">
+            <h3 class="product-title">${escapeHtml(p.title)}</h3>
+            <p class="product-desc">${escapeHtml(p.description || '')}</p>
+
+            ${isCoffee ? `
+            <div class="product-options" style="display: flex; flex-direction: column; gap: 8px; margin: 10px 0;">
+                <select class="milk-select" style="width: 100%; padding: 8px; background: #111; color: #fff; border: 1px solid #444; border-radius: 4px; outline: none; font-size: 13px;">
+                    <option value="Обычное">Молоко: Обычное (0₽)</option>
+                    <option value="Миндальное">Молоко: Миндальное (+50₽)</option>
+                    <option value="Овсяное">Молоко: Овсяное (+50₽)</option>
+                    <option value="Без молока">Без молока (0₽)</option>
+                </select>
+                <select class="syrup-select" style="width: 100%; padding: 8px; background: #111; color: #fff; border: 1px solid #444; border-radius: 4px; outline: none; font-size: 13px;">
+                    <option value="Без сиропа">Сироп: Без сиропа (0₽)</option>
+                    <option value="Ваниль">Сироп: Ваниль (+40₽)</option>
+                    <option value="Карамель">Сироп: Карамель (+40₽)</option>
+                </select>
+            </div>` : ''}
+
+            ${isClothing ? `
+            <div class="product-options" style="display: flex; flex-direction: column; gap: 8px; margin: 10px 0;">
+                <select class="size-select" style="width: 100%; padding: 8px; background: #111; color: #fff; border: 1px solid #444; border-radius: 4px; outline: none; font-size: 13px;">
+                    <option value="S">Размер: S</option>
+                    <option value="M">Размер: M</option>
+                    <option value="L">Размер: L</option>
+                    <option value="XL">Размер: XL</option>
+                    <option value="XXL">Размер: XXL</option>
+                </select>
+            </div>` : ''}
+
+            <div class="product-footer">
+                <p class="product-price">${Number(p.price) || 0} ₽</p>
+                <button class="btn btn-primary add-to-cart">В корзину</button>
+            </div>
+        </div>
+    </article>`;
+}
             }
 
             function sortFn(a, b) {
