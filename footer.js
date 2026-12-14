@@ -66,7 +66,7 @@
                     '<a href="index.html">Главная</a>' +
                     '<a href="catalog.html">Каталог</a>' +
                     '<a href="favorites.html">Избранное</a>' +
-                    '<a href="about.html">О нас</a>' + // <-- ДОБАВЛЕНА ССЫЛКА НА О НАС
+                    '<a href="about.html">О нас</a>' + 
                     '<a href="faq.html">FAQ</a>' +
                     '<a href="cart.html">Корзина</a>' +
                 '</div>' +
@@ -94,8 +94,8 @@
             '<div class="footer-bottom">' +
                 '<span>&copy; ' + YEAR + ' Fight Club Coffee. Учебный проект.</span>' +
                 '<span>' +
-                    '<a href="#" data-legal="privacy">Политика конфиденциальности</a> · ' +
-                    '<a href="#" data-legal="terms">Условия использования</a>' +
+                    '<a href="privacy.html">Политика конфиденциальности</a> · ' +
+                    '<a href="terms.html">Условия использования</a>' +
                 '</span>' +
             '</div>' +
         '</div>';
@@ -176,10 +176,6 @@
             if (e.target.closest('[data-report-bug]')) {
                 e.preventDefault();
                 open('site');
-            }
-            if (e.target.closest('[data-legal]')) {
-                e.preventDefault();
-                alert('Раздел в учебном проекте не заполнен.');
             }
             if (e.target.closest('[data-close-support]') || e.target.closest('[data-cancel-support]')) {
                 e.preventDefault();
