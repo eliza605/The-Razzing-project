@@ -49,8 +49,7 @@
             gap: 20px;
         }
 
-        /* Карточка товара (переопределяем padding/центрирование из style.css,
-           иначе картинка не доходит до краёв, а отступы удваиваются) */
+        /* Карточка товара */
         .product-card {
             background: var(--card-bg); border: 1px solid #333; border-radius: 6px;
             overflow: hidden; display: flex; flex-direction: column;
@@ -68,7 +67,7 @@
         .product-footer { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-top: auto; padding-top: 10px; }
         .product-price { font-weight: 700; color: var(--accent-color); font-size: 18px; margin: 0; white-space: nowrap; }
 
-        /* Мобильная версия: одна колонка, картинка 4:3 */
+        /* Мобильная версия */
         @media (max-width: 768px) {
             .products-grid { grid-template-columns: 1fr; }
             .product-img { aspect-ratio: 600 / 450; }
@@ -85,6 +84,8 @@
             <nav class="nav" id="nav">
                 <a href="index.html" class="nav-link">Главная</a>
                 <a href="catalog.html" class="nav-link active">Каталог</a>
+                <a href="favorites.html" class="nav-link">Избранное</a>
+                <a href="faq.html" class="nav-link">FAQ</a>
                 <a href="login.html" class="nav-link" id="auth-link">Вход</a>
             </nav>
             <div class="header-actions">
@@ -162,7 +163,14 @@
 
             // Данные берём один раз: из localStorage (правки админа) или из products.js
             const products = getProducts().filter(p => p.active);
+            
             function cardHtml(p) {
+                // Проверяем, является ли товар одеждой/шоппером (чтобы показать размеры)
+                const isClothing = p.category === 'merch' && 
+                    (p.title.toLowerCase().includes('футболка') || 
+                     p.title.toLowerCase().includes('худи') || 
+                     p.title.toLowerCase().includes('шоппер'));
+
                 return `
                 <article class="product-card" data-category="${p.category}" data-price="${p.price}" data-popular="${p.popularity || 0}">
                     ${productImgHtml(p)}
@@ -171,7 +179,7 @@
                         <h3 class="product-title">${escapeHtml(p.title)}</h3>
                         <p class="product-desc">${escapeHtml(p.description || '')}</p>
                         
-                        <!-- ДОБАВЛЯЕМ ОПЦИИ ДЛЯ КОФЕ -->
+                        <!-- ОПЦИИ ДЛЯ КОФЕ -->
                         ${p.category === 'coffee' ? `
                         <div class="product-options" style="display: flex; flex-direction: column; gap: 8px; margin: 10px 0;">
                             <select class="milk-select" style="width: 100%; padding: 8px; background: #111; color: #fff; border: 1px solid #444; border-radius: 4px; outline: none; font-size: 13px;">
@@ -186,6 +194,18 @@
                                 <option value="Карамель">Сироп: Карамель (+40₽)</option>
                             </select>
                         </div>` : ''}
+
+                        <!-- ОПЦИИ ДЛЯ МЕРЧА (Размеры) -->
+                        ${isClothing ? `
+                        <div class="product-options" style="display: flex; flex-direction: column; gap: 8px; margin: 10px 0;">
+                            <select class="size-select" style="width: 100%; padding: 8px; background: #111; color: #fff; border: 1px solid #444; border-radius: 4px; outline: none; font-size: 13px;">
+                                <option value="S">Размер: S</option>
+                                <option value="M">Размер: M</option>
+                                <option value="L">Размер: L</option>
+                                <option value="XL">Размер: XL</option>
+                                <option value="XXL">Размер: XXL</option>
+                            </select>
+                        </div>` : ''}
                         
                         <div class="product-footer">
                             <p class="product-price">${Number(p.price) || 0} ₽</p>
@@ -194,6 +214,7 @@
                     </div>
                 </article>`;
             }
+
             function sortFn(a, b) {
                 const sort = sortSelect.value;
                 if (sort === 'price-asc') return a.price - b.price;
@@ -219,13 +240,15 @@
                 });
 
                 emptyMsg.style.display = totalVisible ? 'none' : 'block';
+                syncFavButtons(); // Обновляем сердечки после перерисовки
             }
 
             categorySelect.addEventListener('change', updateCatalog);
             sortSelect.addEventListener('change', updateCatalog);
             searchInput.addEventListener('input', updateCatalog);
+            
+            // Первичная отрисовка
             updateCatalog();
-         syncFavButtons();
         });
     </script>
 </body>
