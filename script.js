@@ -361,3 +361,224 @@ document.addEventListener('DOMContentLoaded', function () {
     syncFavButtons();
     AdminPanel.init();
 });
+
+/* ---------- КАРТОЧКА ТОВАРА (модалка) ---------- */
+const modal = document.getElementById('product-modal');
+const pmImage = document.getElementById('pm-image');
+const pmTitle = document.getElementById('pm-title');
+const pmDesc = document.getElementById('pm-desc');
+const pmPrice = document.getElementById('pm-price');
+const pmOptions = document.getElementById('pm-options');
+const pmAdd = document.getElementById('pm-add');
+const pmFav = document.getElementById('pm-fav');
+const pmClose = document.getElementById('pm-close');
+const reviewsList = document.getElementById('pm-reviews-list');
+const reviewsCount = document.getElementById('pm-reviews-count');
+const reviewForm = document.getElementById('pm-review-form');
+
+let currentProduct = null;
+
+function getReviews(productId) {
+    const all = JSON.parse(localStorage.getItem('product_reviews') || '{}');
+    return all[productId] || [];
+}
+
+function saveReviews(productId, list) {
+    const all = JSON.parse(localStorage.getItem('product_reviews') || '{}');
+    all[productId] = list;
+    localStorage.setItem('product_reviews', JSON.stringify(all));
+}
+
+function stars(n) {
+    return '★'.repeat(n) + '☆'.repeat(5 - n);
+}
+
+function renderReviews(productId) {
+    const reviews = getReviews(productId);
+    reviewsCount.textContent = `(${reviews.length})`;
+
+    if (!reviews.length) {
+        reviewsList.innerHTML = '<p class="pm-reviews-empty">Пока никто не оставил отзыв. Будьте первым!</p>';
+        return;
+    }
+
+    reviewsList.innerHTML = reviews.map(r => `
+        <div class="pm-review">
+            <div class="pm-review-head">
+                <span class="pm-review-name">${escapeHtml(r.name)}</span>
+                <span class="pm-review-stars">${stars(r.rating)}</span>
+            </div>
+            <div class="pm-review-date">${new Date(r.createdAt).toLocaleDateString('ru-RU')}</div>
+            <p class="pm-review-text">${escapeHtml(r.text)}</p>
+        </div>
+    `).join('');
+}
+
+function openProductModal(product) {
+    currentProduct = product;
+
+    pmImage.src = product.imageUrl || '';
+    pmImage.alt = product.title;
+    pmTitle.textContent = product.title;
+    pmDesc.textContent = product.description || '';
+    pmPrice.textContent = `${Number(product.price) || 0} ₽`;
+
+    // Опции
+    const isCoffee = product.category === 'coffee';
+    const isClothing = product.category === 'merch' && (
+        product.title.toLowerCase().includes('футболка') ||
+        product.title.toLowerCase().includes('худи') ||
+        product.title.toLowerCase().includes('шоппер')
+    );
+
+    let optionsHtml = '';
+    if (isCoffee) {
+        optionsHtml += `
+            <select class="milk-select" id="pm-milk">
+                <option value="Обычное">Молоко: Обычное (0₽)</option>
+                <option value="Миндальное">Молоко: Миндальное (+50₽)</option>
+                <option value="Овсяное">Молоко: Овсяное (+50₽)</option>
+                <option value="Без молока">Без молока (0₽)</option>
+            </select>
+            <select class="syrup-select" id="pm-syrup">
+                <option value="Без сиропа">Сироп: Без сиропа (0₽)</option>
+                <option value="Ваниль">Сироп: Ваниль (+40₽)</option>
+                <option value="Карамель">Сироп: Карамель (+40₽)</option>
+            </select>`;
+    }
+    if (isClothing) {
+        optionsHtml += `
+            <select class="size-select" id="pm-size">
+                <option value="S">Размер: S</option>
+                <option value="M">Размер: M</option>
+                <option value="L">Размер: L</option>
+                <option value="XL">Размер: XL</option>
+                <option value="XXL">Размер: XXL</option>
+            </select>`;
+    }
+    pmOptions.innerHTML = optionsHtml;
+
+    // Избранное
+    const favs = getFavorites();
+    const isFav = favs.includes(Number(product.id));
+    pmFav.textContent = isFav ? '♥' : '♡';
+    pmFav.classList.toggle('active', isFav);
+    pmFav.setAttribute('aria-pressed', isFav ? 'true' : 'false');
+    pmFav.dataset.id = product.id;
+
+    // Отзывы
+    renderReviews(product.id);
+
+    // Сброс формы отзыва
+    reviewForm.reset();
+
+    modal.classList.add('open');
+    document.body.style.overflow = 'hidden';
+}
+
+function closeProductModal() {
+    modal.classList.remove('open');
+    document.body.style.overflow = '';
+    currentProduct = null;
+}
+
+// Клик по карточке — открыть модалку (кроме кликов по кнопкам и селектам)
+document.addEventListener('click', function (e) {
+    const card = e.target.closest('.product-card');
+    if (!card) return;
+
+    // Игнорируем клики по интерактивным элементам
+    if (e.target.closest('.add-to-cart, .fav-btn, select, button, a, input')) return;
+
+    const id = card.querySelector('.fav-btn')?.dataset.id;
+    if (!id) return;
+
+    const product = getProducts().find(p => String(p.id) === String(id));
+    if (product) openProductModal(product);
+});
+
+// Закрытие
+pmClose.addEventListener('click', closeProductModal);
+modal.addEventListener('click', e => { if (e.target === modal) closeProductModal(); });
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && modal.classList.contains('open')) closeProductModal(); });
+
+// Добавление в корзину из модалки
+pmAdd.addEventListener('click', function () {
+    if (!currentProduct) return;
+
+    const milkSel = document.getElementById('pm-milk');
+    const syrupSel = document.getElementById('pm-syrup');
+    const sizeSel = document.getElementById('pm-size');
+
+    let finalTitle = currentProduct.title;
+    let finalPrice = Number(currentProduct.price) || 0;
+    const options = {};
+
+    if (milkSel) {
+        options.milk = milkSel.value;
+        if (milkSel.value === 'Миндальное' || milkSel.value === 'Овсяное') finalPrice += 50;
+        if (milkSel.value !== 'Обычное' && milkSel.value !== 'Без молока') finalTitle += ` (${milkSel.value})`;
+    }
+    if (syrupSel) {
+        options.syrup = syrupSel.value;
+        if (syrupSel.value === 'Ваниль' || syrupSel.value === 'Карамель') finalPrice += 40;
+        if (syrupSel.value !== 'Без сиропа') finalTitle += ` (${syrupSel.value})`;
+    }
+    if (sizeSel) {
+        options.size = sizeSel.value;
+        finalTitle += ` [${sizeSel.value}]`;
+    }
+
+    const cart = JSON.parse(localStorage.getItem('cart')) || [];
+    const existing = cart.find(item => item.title === finalTitle);
+    if (existing) existing.qty += 1;
+    else cart.push({ title: finalTitle, price: finalPrice, img: currentProduct.imageUrl || '', qty: 1, options });
+
+    localStorage.setItem('cart', JSON.stringify(cart));
+    if (typeof updateCartCount === 'function') updateCartCount();
+
+    pmAdd.textContent = 'Добавлено!';
+    pmAdd.style.backgroundColor = '#4CAF50';
+    setTimeout(() => {
+        pmAdd.textContent = 'В корзину';
+        pmAdd.style.backgroundColor = '';
+    }, 1000);
+});
+
+// Избранное из модалки
+pmFav.addEventListener('click', function () {
+    if (!currentProduct) return;
+    const id = Number(currentProduct.id);
+    const favs = getFavorites();
+    const idx = favs.indexOf(id);
+    if (idx >= 0) favs.splice(idx, 1);
+    else favs.push(id);
+    saveFavorites(favs);
+
+    const isFav = favs.includes(id);
+    this.textContent = isFav ? '♥' : '♡';
+    this.classList.toggle('active', isFav);
+    this.setAttribute('aria-pressed', isFav ? 'true' : 'false');
+    if (typeof syncFavButtons === 'function') syncFavButtons();
+});
+
+// Отправка отзыва
+reviewForm.addEventListener('submit', function (e) {
+    e.preventDefault();
+    if (!currentProduct) return;
+
+    const name = document.getElementById('pm-review-name').value.trim();
+    const rating = parseInt(document.getElementById('pm-review-rating').value, 10);
+    const text = document.getElementById('pm-review-text').value.trim();
+    if (!name || !text) return;
+
+    const reviews = getReviews(currentProduct.id);
+    reviews.unshift({
+        name, rating, text,
+        createdAt: new Date().toISOString()
+    });
+    saveReviews(currentProduct.id, reviews);
+
+    reviewForm.reset();
+    renderReviews(currentProduct.id);
+});
