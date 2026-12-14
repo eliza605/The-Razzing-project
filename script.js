@@ -18,7 +18,7 @@ function escapeHtml(s) {
     return String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 }
 
-// --- 3. КОРЗИНА (Счетчик и добавление) ---
+// --- 3. КОРЗИНА ---
 function updateCartCount() {
     const cart = readJSON('cart', []);
     const totalQty = Array.isArray(cart) ? cart.reduce((sum, item) => sum + (Number(item.qty) || 0), 0) : 0;
@@ -26,7 +26,7 @@ function updateCartCount() {
     if (cartCountDisplay) cartCountDisplay.textContent = totalQty;
 }
 
-// Глобальный обработчик клика по кнопке "В корзину"
+// Обработчик добавления в корзину
 document.addEventListener('click', function (e) {
     const button = e.target.closest('.add-to-cart');
     if (!button) return;
@@ -36,9 +36,10 @@ document.addEventListener('click', function (e) {
 
     const title = card.querySelector('.product-title').textContent.trim();
     
-    // СЧИТАЕМ ДОПОЛНИТЕЛЬНУЮ СТОИМОСТЬ (Молоко, Сироп, Размер)
+    // Парсим базовую цену из HTML
     let basePrice = parseInt(card.querySelector('.product-price').textContent.replace(/\D/g, ''), 10) || 0;
     
+    // Ищем выпадающие списки
     let milkSelect = card.querySelector('.milk-select');
     let syrupSelect = card.querySelector('.syrup-select');
     let sizeSelect = card.querySelector('.size-select');
@@ -47,16 +48,17 @@ document.addEventListener('click', function (e) {
     let syrup = '';
     let size = '';
     
+    // Считаем наценки
     if (milkSelect) {
         milk = milkSelect.value;
-        if (milk === 'Миндальное' || milk === 'Овсяное') basePrice += 50; // Наценка за молоко
+        if (milk === 'Миндальное' || milk === 'Овсяное') basePrice += 50;
     }
     if (syrupSelect) {
         syrup = syrupSelect.value;
-        if (syrup === 'Ваниль' || syrup === 'Карамель') basePrice += 40; // Наценка за сироп
+        if (syrup === 'Ваниль' || syrup === 'Карамель') basePrice += 40;
     }
     if (sizeSelect) {
-        size = sizeSelect.value; // Размер сохраняем, но цену не меняем (если нужно, добавьте здесь basePrice += ...)
+        size = sizeSelect.value;
     }
 
     const imgEl = card.querySelector('.product-img');
@@ -65,7 +67,7 @@ document.addEventListener('click', function (e) {
     const cart = readJSON('cart', []);
     const safeCart = Array.isArray(cart) ? cart : [];
     
-    // Ищем совпадение по названию и ВСЕМ ВЫБРАННЫМ ОПЦИЯМ
+    // Ищем товар с такими же опциями
     const existingItem = safeCart.find(item => 
         item.title === title && 
         Number(item.price) === basePrice && 
@@ -104,13 +106,11 @@ document.addEventListener('click', function (e) {
     }, 1000);
 });
 
-// --- 4. МОБИЛЬНОЕ МЕНЮ И АВТОРИЗАЦИЯ ---
+// --- 4. МЕНЮ И АВТОРИЗАЦИЯ ---
 function initBurger() {
     const burger = document.getElementById('burger');
     const nav = document.getElementById('nav');
-
     if (burger && nav) {
-        burger.setAttribute('aria-expanded', 'false');
         burger.addEventListener('click', function () {
             const isOpen = nav.classList.toggle('active');
             burger.setAttribute('aria-expanded', String(isOpen));
@@ -127,7 +127,6 @@ function initBurger() {
 function initAuthLink() {
     const currentUser = localStorage.getItem('currentUser');
     const authLink = document.getElementById('auth-link');
-
     if (authLink) {
         if (currentUser) {
             authLink.textContent = 'Личный кабинет';
@@ -188,7 +187,6 @@ function syncFavButtons() {
     });
 }
 
-// Обработчик клика по сердечку
 document.addEventListener('click', function (e) {
     const btn = e.target.closest('.fav-btn');
     if (!btn) return;
@@ -200,11 +198,7 @@ document.addEventListener('click', function (e) {
 // --- 6. АДМИН-ПАНЕЛЬ ---
 const AdminPanel = {
     products: [],
-
-    isLoggedIn() {
-        return sessionStorage.getItem(STORAGE.adminSession) === '1';
-    },
-
+    isLoggedIn() { return sessionStorage.getItem(STORAGE.adminSession) === '1'; },
     login(user, pass) {
         if (user === ADMIN_USER && pass === ADMIN_PASS) {
             sessionStorage.setItem(STORAGE.adminSession, '1');
@@ -212,15 +206,11 @@ const AdminPanel = {
         }
         return false;
     },
-
-    logout() {
-        sessionStorage.removeItem(STORAGE.adminSession);
-    },
-
+    logout() { sessionStorage.removeItem(STORAGE.adminSession); },
     init() {
         const loginView = document.getElementById('login-view');
         const adminView = document.getElementById('admin-view');
-        if (!loginView || !adminView) return; // не страница админки
+        if (!loginView || !adminView) return;
 
         if (this.isLoggedIn()) this.showAdmin();
         else this.showLogin();
@@ -230,11 +220,8 @@ const AdminPanel = {
             loginBtn.addEventListener('click', () => {
                 const u = document.getElementById('login-user').value.trim();
                 const p = document.getElementById('login-pass').value.trim();
-                if (this.login(u, p)) {
-                    this.showAdmin();
-                } else {
-                    document.getElementById('login-error').classList.remove('hidden');
-                }
+                if (this.login(u, p)) this.showAdmin();
+                else document.getElementById('login-error').classList.remove('hidden');
             });
         }
 
@@ -248,53 +235,32 @@ const AdminPanel = {
 
         const resetBtn = document.getElementById('reset-btn');
         if (resetBtn) resetBtn.addEventListener('click', () => this.resetForm());
-
         const exportBtn = document.getElementById('export-btn');
         if (exportBtn) exportBtn.addEventListener('click', () => this.exportJson());
-
         const copyBtn = document.getElementById('copy-btn');
         if (copyBtn) copyBtn.addEventListener('click', () => this.copyExport());
     },
-
     showLogin() {
         document.getElementById('login-view').classList.remove('hidden');
         document.getElementById('admin-view').classList.add('hidden');
     },
-
     showAdmin() {
         document.getElementById('login-view').classList.add('hidden');
         document.getElementById('admin-view').classList.remove('hidden');
         this.load();
         this.renderTable();
-
         const logoutBtn = document.getElementById('logout-btn');
-        if (logoutBtn) {
-            logoutBtn.onclick = () => {
-                this.logout();
-                location.reload();
-            };
-        }
+        if (logoutBtn) logoutBtn.onclick = () => { this.logout(); location.reload(); };
     },
-
-    load() {
-        this.products = getProducts();
-    },
-
-    persist() {
-        if (typeof saveProducts === 'function') {
-            saveProducts(this.products);
-        }
-    },
-
+    load() { this.products = getProducts(); },
+    persist() { if (typeof saveProducts === 'function') saveProducts(this.products); },
     renderTable() {
         const tbody = document.getElementById('products-tbody');
         if (!tbody) return;
-
         if (!this.products.length) {
             tbody.innerHTML = '<tr><td colspan="6" style="text-align:center;color:#888;">Товаров нет</td></tr>';
             return;
         }
-
         tbody.innerHTML = this.products.map(p => `
             <tr>
                 <td>${p.id}</td>
@@ -307,8 +273,7 @@ const AdminPanel = {
                     <button data-action="toggle" data-id="${p.id}">${p.active ? '👁️' : '🙈'}</button>
                     <button data-action="delete" data-id="${p.id}">🗑️</button>
                 </td>
-            </tr>
-        `).join('');
+            </tr>`).join('');
 
         tbody.querySelectorAll('button[data-action]').forEach(btn => {
             const id = parseInt(btn.dataset.id, 10);
@@ -318,11 +283,9 @@ const AdminPanel = {
             if (action === 'delete') btn.onclick = () => this.remove(id);
         });
     },
-
     saveFromForm() {
         const idRaw = document.getElementById('p-id').value;
         const id = idRaw ? parseInt(idRaw, 10) : null;
-
         const product = {
             id: id ?? (this.products.length ? Math.max(...this.products.map(p => p.id)) + 1 : 1),
             title: document.getElementById('p-title').value.trim(),
@@ -333,26 +296,19 @@ const AdminPanel = {
             imageUrl: document.getElementById('p-imageUrl').value.trim(),
             active: true
         };
-
         if (id) {
             const idx = this.products.findIndex(p => p.id === id);
-            if (idx >= 0) {
-                product.active = this.products[idx].active;
-                this.products[idx] = product;
-            }
+            if (idx >= 0) { product.active = this.products[idx].active; this.products[idx] = product; }
         } else {
             this.products.push(product);
         }
-
         this.persist();
         this.renderTable();
         this.resetForm();
     },
-
     edit(id) {
         const p = this.products.find(x => x.id === id);
         if (!p) return;
-
         document.getElementById('p-id').value = p.id;
         document.getElementById('p-title').value = p.title;
         document.getElementById('p-price').value = p.price;
@@ -363,7 +319,6 @@ const AdminPanel = {
         document.getElementById('form-title').textContent = 'Редактировать: ' + p.title;
         window.scrollTo({ top: 0, behavior: 'smooth' });
     },
-
     toggle(id) {
         const p = this.products.find(x => x.id === id);
         if (!p) return;
@@ -371,14 +326,12 @@ const AdminPanel = {
         this.persist();
         this.renderTable();
     },
-
     remove(id) {
         if (!confirm('Удалить товар?')) return;
         this.products = this.products.filter(p => p.id !== id);
         this.persist();
         this.renderTable();
     },
-
     resetForm() {
         const form = document.getElementById('product-form');
         if (form) form.reset();
@@ -387,12 +340,10 @@ const AdminPanel = {
         const title = document.getElementById('form-title');
         if (title) title.textContent = 'Добавить товар';
     },
-
     exportJson() {
         const area = document.getElementById('export-area');
         if (area) area.value = JSON.stringify(this.products, null, 2);
     },
-
     copyExport() {
         const area = document.getElementById('export-area');
         if (!area) return;
@@ -402,7 +353,7 @@ const AdminPanel = {
     }
 };
 
-// --- 7. ЗАПУСК ВСЕХ СИСТЕМ ПРИ ЗАГРУЗКЕ ---
+// --- 7. ЗАПУСК ---
 document.addEventListener('DOMContentLoaded', function () {
     initBurger();
     updateCartCount();
