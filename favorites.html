@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Избранное | Бойцовский клуб</title>
+    <link href="https://fonts.googleapis.com/css2?family=Oswald:wght@400;700&family=Roboto:wght@400;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <header class="header">
+        <div class="container header-inner">
+            <a href="index.html" class="logo">FIGHT CLUB COFFEE</a>
+            <nav class="nav" id="nav">
+                <a href="index.html" class="nav-link">Главная</a>
+                <a href="catalog.html" class="nav-link">Каталог</a>
+                <a href="favorites.html" class="nav-link active">Избранное</a>
+                <a href="faq.html" class="nav-link">FAQ</a>
+                <a href="login.html" class="nav-link" id="auth-link">Вход</a>
+            </nav>
+            <div class="header-actions">
+                <a href="cart.html" class="cart-btn">Корзина (<span id="cart-count">0</span>)</a>
+                <button class="burger" id="burger"><span></span><span></span><span></span></button>
+            </div>
+        </div>
+    </header>
+
+    <main class="container" style="padding: 60px 0;">
+        <h1 class="hero-title page-title">ВАШЕ ИЗБРАННОЕ</h1>
+        <div class="products-grid" id="favorites-grid"></div>
+        <p class="empty-note" id="favorites-empty" style="display:none; color: #aaa; text-align: center; margin-top: 40px;">
+            Вы пока не добавили ни одного товара в избранное. <br><br>
+            <a href="catalog.html" class="btn btn-primary">Перейти в каталог</a>
+        </p>
+    </main>
+
+    <script src="products.js"></script>
+    <script src="script.js"></script>
+    <script src="footer.js"></script>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const grid = document.getElementById('favorites-grid');
+            const emptyNote = document.getElementById('favorites-empty');
+            
+            function renderFavs() {
+                const favs = getFavorites();
+                if (favs.length === 0) {
+                    grid.innerHTML = '';
+                    emptyNote.style.display = 'block';
+                    return;
+                }
+                
+                emptyNote.style.display = 'none';
+                const allProds = getProducts().filter(p => favs.includes(Number(p.id)));
+                
+                grid.innerHTML = allProds.map(function(p) {
+                    return `
+                    <article class="product-card">
+                        ${productImgHtml(p)}
+                        <button class="fav-btn active" type="button" data-id="${p.id}" aria-pressed="true" aria-label="В избранное">♥</button>
+                        <div class="product-body">
+                            <h3 class="product-title">${escapeHtml(p.title)}</h3>
+                            <p class="product-desc">${escapeHtml(p.description || '')}</p>
+                            <div class="product-footer">
+                                <p class="product-price">${p.price} ₽</p>
+                                <button class="btn btn-primary add-to-cart">В корзину</button>
+                            </div>
+                        </div>
+                    </article>`;
+                }).join('');
+                syncFavButtons();
+            }
+
+            renderFavs();
+
+            // Перерисовываем при клике на сердечко
+            document.addEventListener('click', function(e) {
+                if (e.target.closest('.fav-btn')) {
+                    setTimeout(renderFavs, 100);
+                }
+            });
+        });
+    </script>
+</body>
+</html>
