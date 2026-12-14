@@ -215,43 +215,6 @@
         </div>
     </article>`;
 }
-            }
-
-            function sortFn(a, b) {
-                const sort = sortSelect.value;
-                if (sort === 'price-asc') return a.price - b.price;
-                if (sort === 'price-desc') return b.price - a.price;
-                return (b.popularity || 0) - (a.popularity || 0);
-            }
-
-            function updateCatalog() {
-                const category = categorySelect.value;
-                const searchText = searchInput.value.toLowerCase().trim();
-                let totalVisible = 0;
-
-                ['coffee', 'merch'].forEach(cat => {
-                    const items = products
-                        .filter(p => p.category === cat)
-                        .filter(() => category === 'all' || category === cat)
-                        .filter(p => p.title.toLowerCase().includes(searchText))
-                        .sort(sortFn);
-
-                    grids[cat].innerHTML = items.map(cardHtml).join('');
-                    sections[cat].style.display = items.length ? '' : 'none';
-                    totalVisible += items.length;
-                });
-
-                emptyMsg.style.display = totalVisible ? 'none' : 'block';
-                syncFavButtons(); // Обновляем сердечки после перерисовки
-            }
-
-            categorySelect.addEventListener('change', updateCatalog);
-            sortSelect.addEventListener('change', updateCatalog);
-            searchInput.addEventListener('input', updateCatalog);
-            
-            // Первичная отрисовка
-            updateCatalog();
-        });
     </script>
 </body>
 </html>
