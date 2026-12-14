@@ -2,7 +2,7 @@
 const STORAGE = { adminSession: 'fightclub_admin_session' };
 const FAV_KEY = 'fightclub_favorites';
 const ADMIN_USER = 'admin';
-const ADMIN_PASS = 'fightclub2024';
+const ADMIN_PASS = 'fightclub2026';
 
 // --- 2. ВСПОМОГАТЕЛЬНЫЕ ФУНКЦИИ ---
 function readJSON(key, fallback) {
