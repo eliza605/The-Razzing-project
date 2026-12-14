@@ -36,21 +36,27 @@ document.addEventListener('click', function (e) {
 
     const title = card.querySelector('.product-title').textContent.trim();
     
-    // СЧИТАЕМ ДОПОЛНИТЕЛЬНУЮ СТОИМОСТЬ
+    // СЧИТАЕМ ДОПОЛНИТЕЛЬНУЮ СТОИМОСТЬ (Молоко, Сироп, Размер)
     let basePrice = parseInt(card.querySelector('.product-price').textContent.replace(/\D/g, ''), 10) || 0;
+    
     let milkSelect = card.querySelector('.milk-select');
     let syrupSelect = card.querySelector('.syrup-select');
+    let sizeSelect = card.querySelector('.size-select');
     
     let milk = '';
     let syrup = '';
+    let size = '';
     
     if (milkSelect) {
         milk = milkSelect.value;
-        if (milk === 'Миндальное' || milk === 'Овсяное') basePrice += 50; // +50 за молоко
+        if (milk === 'Миндальное' || milk === 'Овсяное') basePrice += 50; // Наценка за молоко
     }
     if (syrupSelect) {
         syrup = syrupSelect.value;
-        if (syrup === 'Ваниль' || syrup === 'Карамель') basePrice += 40; // +40 за сироп
+        if (syrup === 'Ваниль' || syrup === 'Карамель') basePrice += 40; // Наценка за сироп
+    }
+    if (sizeSelect) {
+        size = sizeSelect.value; // Размер сохраняем, но цену не меняем (если нужно, добавьте здесь basePrice += ...)
     }
 
     const imgEl = card.querySelector('.product-img');
@@ -59,12 +65,13 @@ document.addEventListener('click', function (e) {
     const cart = readJSON('cart', []);
     const safeCart = Array.isArray(cart) ? cart : [];
     
-    // Ищем совпадение по названию и ОПЦИЯМ
+    // Ищем совпадение по названию и ВСЕМ ВЫБРАННЫМ ОПЦИЯМ
     const existingItem = safeCart.find(item => 
         item.title === title && 
         Number(item.price) === basePrice && 
         item.milk === milk && 
-        item.syrup === syrup
+        item.syrup === syrup &&
+        item.size === size
     );
 
     if (existingItem) {
@@ -76,7 +83,8 @@ document.addEventListener('click', function (e) {
             img: img, 
             qty: 1, 
             milk: milk, 
-            syrup: syrup 
+            syrup: syrup,
+            size: size
         });
     }
 
