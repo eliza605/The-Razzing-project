@@ -8,13 +8,12 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Oswald:wght@400;700&family=Roboto:wght@400;700&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="style.css?v=7">
+    <link rel="stylesheet" href="style.css?v=8">
 <style>
     #popular-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
     @media (max-width: 900px) { #popular-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
     @media (max-width: 620px) { #popular-grid { grid-template-columns: 1fr; } }
 
-    /* Стили для блока О компании */
     .about-section { padding: 80px 0; background: #111; border-top: 1px solid #222; border-bottom: 1px solid #222; margin-top: 40px; }
     .about-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 40px; align-items: center; }
     .about-text h2 { color: var(--accent-color); margin-bottom: 20px; font-size: 36px; }
@@ -32,8 +31,9 @@
             <nav class="nav" id="nav">
                 <a href="index.html" class="nav-link active">Главная</a>
                 <a href="catalog.html" class="nav-link">Каталог</a>
-                <a href="favorites.html" class="nav-link">Избранное</a> <!-- НОВАЯ ССЫЛКА -->
-                <a href="faq.html" class="nav-link">FAQ</a> <!-- НОВАЯ ССЫЛКА -->
+                <a href="favorites.html" class="nav-link">Избранное</a>
+                <a href="faq.html" class="nav-link">FAQ</a>
+                <a href="about.html" class="nav-link">О нас</a>
                 <a href="login.html" class="nav-link" id="auth-link">Вход</a>
             </nav>
 
@@ -47,7 +47,6 @@
     </header>
 
     <main>
-        <!-- Баннер -->
         <section class="hero">
             <div class="container">
                 <h1 class="hero-title">ПЕРВОЕ ПРАВИЛО КЛУБА:<br>НЕ ПРОЛИВАЙ КОФЕ</h1>
@@ -56,19 +55,16 @@
             </div>
         </section>
 
-        <!-- Популярные товары -->
         <section class="catalog container" id="catalog">
             <h2 class="section-title">Популярные сорта</h2>
             <div class="products-grid" id="popular-grid"></div>
         </section>
 
-        <!-- ИЗБРАННОЕ (Появляется только если есть избранные товары) -->
         <section class="catalog container" id="favorites-section" style="display: none; padding-top: 0;">
             <h2 class="section-title">Ваше Избранное</h2>
             <div class="products-grid" id="home-favorites-grid"></div>
         </section>
 
-        <!-- О КОМПАНИИ -->
         <section class="about-section">
             <div class="container about-grid">
                 <div class="about-text">
@@ -96,6 +92,33 @@
 
     <script>
         document.addEventListener('DOMContentLoaded', function () {
+            function renderHomeFavs() {
+                const grid = document.getElementById('home-favorites-grid');
+                const section = document.getElementById('favorites-section');
+                const favs = getFavorites();
+                
+                if (favs.length > 0) {
+                    section.style.display = 'block';
+                    const allProds = getProducts().filter(p => favs.includes(Number(p.id)));
+                    grid.innerHTML = allProds.map(function(p) {
+                        return `
+                        <article class="product-card">
+                            ${productImgHtml(p)}
+                            <button class="fav-btn active" type="button" data-id="${p.id}" aria-pressed="true" aria-label="В избранное">♥</button>
+                            <div class="product-body">
+                                <h3 class="product-title">${escapeHtml(p.title)}</h3>
+                                <div class="product-footer">
+                                    <p class="product-price">${p.price} ₽</p>
+                                    <button class="btn btn-primary add-to-cart">В корзину</button>
+                                </div>
+                            </div>
+                        </article>`;
+                    }).join('');
+                } else {
+                    section.style.display = 'none';
+                }
+            }
+
             // 1. Вывод популярных товаров
             const grid = document.getElementById('popular-grid');
             if (grid) {
@@ -119,33 +142,19 @@
                         </div>
                     </article>`;
                 }).join('');
-                syncFavButtons();
             }
 
-            // 2. Вывод Избранного на главной
-            const favGrid = document.getElementById('home-favorites-grid');
-            if (favGrid) {
-                const favs = getFavorites();
-                if (favs.length > 0) {
-                    document.getElementById('favorites-section').style.display = 'block';
-                    const allProds = getProducts().filter(p => favs.includes(Number(p.id)));
-                    favGrid.innerHTML = allProds.map(function(p) {
-                        return `
-                        <article class="product-card">
-                            ${productImgHtml(p)}
-                            <button class="fav-btn active" type="button" data-id="${p.id}" aria-pressed="true" aria-label="В избранное">♥</button>
-                            <div class="product-body">
-                                <h3 class="product-title">${escapeHtml(p.title)}</h3>
-                                <div class="product-footer">
-                                    <p class="product-price">${p.price} ₽</p>
-                                    <button class="btn btn-primary add-to-cart">В корзину</button>
-                                </div>
-                            </div>
-                        </article>`;
-                    }).join('');
-                    syncFavButtons();
+            // 2. Отрисовка избранного на главной
+            renderHomeFavs();
+            syncFavButtons();
+
+            // 3. Слушаем клики по сердечкам, чтобы обновлять блок на главной
+            document.addEventListener('click', function(e) {
+                if (e.target.closest('.fav-btn')) {
+                    setTimeout(renderHomeFavs, 50); // Обновляем блок через мгновение после клика
+                    setTimeout(syncFavButtons, 100);
                 }
-            }
+            });
         });
     </script>
 </body>
