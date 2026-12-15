@@ -658,34 +658,33 @@ body {
 main { flex: 1; }
 .footer { margin-top: auto; }
 
-
-/* ===== ФИКС ОТСТУПОВ ПЕРЕД ПОДВАЛОМ ===== */
-main {
-    flex: 0 0 auto; /* убираем растягивание main */
+/* ==== УБИРАЕМ БОЛЬШОЙ ОТСТУП ПЕРЕД ПОДВАЛОМ ==== */
+html, body {
+    height: auto !important;
+    min-height: 0 !important;
 }
 
-/* Убираем двойной margin-top у подвала */
+body {
+    display: block !important; /* убираем flex, который растягивал main */
+}
+
+main {
+    flex: none !important;
+    padding-bottom: 0 !important;
+    margin-bottom: 0 !important;
+}
+
+footer.footer,
 .footer {
     margin-top: 20px !important;
+    padding-top: 24px !important;
 }
 
-/* Уменьшаем нижние отступы у секций */
-.hero {
-    padding: 60px 0 40px;
+/* Если между контентом и футером остаётся пустота — значит, там пустой блок */
+main > *:last-child {
+    margin-bottom: 0 !important;
 }
-.catalog {
-    padding-block: 30px;
-}
-section, main > div {
-    margin-bottom: 0;
-}
-
-/* Если на страницах есть пустые блоки — скрываем */
-main:empty {
-    display: none;
-}
-
-/* Для страниц с формой/профилем — компактнее */
-.container {
-    padding-bottom: 0;
+section + section {
+    margin-top: 0 !important;
+    padding-top: 20px !important;
 }
