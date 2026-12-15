@@ -15,18 +15,22 @@ function readJSON(key, fallback) {
 }
 
 function escapeHtml(s) {
-    return String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+    return String(s == null ? '' : s).replace(/[&<>"']/g, c => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+    }[c]));
 }
 
 // --- 3. КОРЗИНА ---
 function updateCartCount() {
     const cart = readJSON('cart', []);
-    const totalQty = Array.isArray(cart) ? cart.reduce((sum, item) => sum + (Number(item.qty) || 0), 0) : 0;
-    const cartCountDisplay = document.getElementById('cart-count');
-    if (cartCountDisplay) cartCountDisplay.textContent = totalQty;
+    const totalQty = Array.isArray(cart)
+        ? cart.reduce((sum, item) => sum + (Number(item.qty) || 0), 0)
+        : 0;
+    const el = document.getElementById('cart-count');
+    if (el) el.textContent = totalQty;
 }
 
-// Обработчик добавления в корзину
+// Добавление в корзину (с учётом молока, сиропа, размера)
 document.addEventListener('click', function (e) {
     const button = e.target.closest('.add-to-cart');
     if (!button) return;
@@ -35,20 +39,20 @@ document.addEventListener('click', function (e) {
     if (!card) return;
 
     const title = card.querySelector('.product-title').textContent.trim();
-    
-    // Парсим базовую цену из HTML
-    let basePrice = parseInt(card.querySelector('.product-price').textContent.replace(/\D/g, ''), 10) || 0;
-    
-    // Ищем выпадающие списки
-    let milkSelect = card.querySelector('.milk-select');
-    let syrupSelect = card.querySelector('.syrup-select');
-    let sizeSelect = card.querySelector('.size-select');
-    
+
+    let basePrice = parseInt(
+        card.querySelector('.product-price').textContent.replace(/\D/g, ''),
+        10
+    ) || 0;
+
+    const milkSelect = card.querySelector('.milk-select');
+    const syrupSelect = card.querySelector('.syrup-select');
+    const sizeSelect = card.querySelector('.size-select');
+
     let milk = '';
     let syrup = '';
     let size = '';
-    
-    // Считаем наценки
+
     if (milkSelect) {
         milk = milkSelect.value;
         if (milk === 'Миндальное' || milk === 'Овсяное') basePrice += 50;
@@ -66,12 +70,11 @@ document.addEventListener('click', function (e) {
 
     const cart = readJSON('cart', []);
     const safeCart = Array.isArray(cart) ? cart : [];
-    
-    // Ищем товар с такими же опциями
-    const existingItem = safeCart.find(item => 
-        item.title === title && 
-        Number(item.price) === basePrice && 
-        item.milk === milk && 
+
+    const existingItem = safeCart.find(item =>
+        item.title === title &&
+        Number(item.price) === basePrice &&
+        item.milk === milk &&
         item.syrup === syrup &&
         item.size === size
     );
@@ -79,21 +82,14 @@ document.addEventListener('click', function (e) {
     if (existingItem) {
         existingItem.qty = (Number(existingItem.qty) || 0) + 1;
     } else {
-        safeCart.push({ 
-            title: title, 
-            price: basePrice, 
-            img: img, 
-            qty: 1, 
-            milk: milk, 
-            syrup: syrup,
-            size: size
+        safeCart.push({
+            title, price: basePrice, img, qty: 1, milk, syrup, size
         });
     }
 
     localStorage.setItem('cart', JSON.stringify(safeCart));
     updateCartCount();
 
-    // Визуальный эффект
     if (button.dataset.busy) return;
     button.dataset.busy = '1';
     const originalText = button.textContent;
@@ -111,6 +107,7 @@ function initBurger() {
     const burger = document.getElementById('burger');
     const nav = document.getElementById('nav');
     if (burger && nav) {
+        burger.setAttribute('aria-expanded', 'false');
         burger.addEventListener('click', function () {
             const isOpen = nav.classList.toggle('active');
             burger.setAttribute('aria-expanded', String(isOpen));
@@ -235,8 +232,10 @@ const AdminPanel = {
 
         const resetBtn = document.getElementById('reset-btn');
         if (resetBtn) resetBtn.addEventListener('click', () => this.resetForm());
+
         const exportBtn = document.getElementById('export-btn');
         if (exportBtn) exportBtn.addEventListener('click', () => this.exportJson());
+
         const copyBtn = document.getElementById('copy-btn');
         if (copyBtn) copyBtn.addEventListener('click', () => this.copyExport());
     },
@@ -298,7 +297,10 @@ const AdminPanel = {
         };
         if (id) {
             const idx = this.products.findIndex(p => p.id === id);
-            if (idx >= 0) { product.active = this.products[idx].active; this.products[idx] = product; }
+            if (idx >= 0) {
+                product.active = this.products[idx].active;
+                this.products[idx] = product;
+            }
         } else {
             this.products.push(product);
         }
@@ -362,229 +364,29 @@ document.addEventListener('DOMContentLoaded', function () {
     AdminPanel.init();
 });
 
-/* ---------- КАРТОЧКА ТОВАРА (модалка) ---------- */
-const modal = document.getElementById('product-modal');
-const pmImage = document.getElementById('pm-image');
-const pmTitle = document.getElementById('pm-title');
-const pmDesc = document.getElementById('pm-desc');
-const pmPrice = document.getElementById('pm-price');
-const pmOptions = document.getElementById('pm-options');
-const pmAdd = document.getElementById('pm-add');
-const pmFav = document.getElementById('pm-fav');
-const pmClose = document.getElementById('pm-close');
-const reviewsList = document.getElementById('pm-reviews-list');
-const reviewsCount = document.getElementById('pm-reviews-count');
-const reviewForm = document.getElementById('pm-review-form');
-
-let currentProduct = null;
-
-function getReviews(productId) {
-    const all = JSON.parse(localStorage.getItem('product_reviews') || '{}');
-    return all[productId] || [];
-}
-
-function saveReviews(productId, list) {
-    const all = JSON.parse(localStorage.getItem('product_reviews') || '{}');
-    all[productId] = list;
-    localStorage.setItem('product_reviews', JSON.stringify(all));
-}
-
-function stars(n) {
-    return '★'.repeat(n) + '☆'.repeat(5 - n);
-}
-
-function renderReviews(productId) {
-    const reviews = getReviews(productId);
-    reviewsCount.textContent = `(${reviews.length})`;
-
-    if (!reviews.length) {
-        reviewsList.innerHTML = '<p class="pm-reviews-empty">Пока никто не оставил отзыв. Будьте первым!</p>';
-        return;
+// --- 8. СНЕГ ---
+(function () {
+    if (document.querySelector('.snow-container')) return;
+    const container = document.createElement('div');
+    container.className = 'snow-container';
+    document.body.appendChild(container);
+    for (let i = 0; i < 35; i++) {
+        const flake = document.createElement('div');
+        flake.className = 'snowflake';
+        const size = Math.random() * 11 + 3;
+        flake.style.width = size + 'px';
+        flake.style.height = size + 'px';
+        flake.style.left = Math.random() * 100 + '%';
+        const duration = Math.random() * 10 + 5;
+        flake.style.animationDuration = duration + 's';
+        flake.style.animationDelay = '-' + (Math.random() * duration) + 's';
+        flake.style.opacity = Math.random() * 0.6 + 0.2;
+        container.appendChild(flake);
     }
+})();
 
-    reviewsList.innerHTML = reviews.map(r => `
-        <div class="pm-review">
-            <div class="pm-review-head">
-                <span class="pm-review-name">${escapeHtml(r.name)}</span>
-                <span class="pm-review-stars">${stars(r.rating)}</span>
-            </div>
-            <div class="pm-review-date">${new Date(r.createdAt).toLocaleDateString('ru-RU')}</div>
-            <p class="pm-review-text">${escapeHtml(r.text)}</p>
-        </div>
-    `).join('');
-}
-
-function openProductModal(product) {
-    currentProduct = product;
-
-    pmImage.src = product.imageUrl || '';
-    pmImage.alt = product.title;
-    pmTitle.textContent = product.title;
-    pmDesc.textContent = product.description || '';
-    pmPrice.textContent = `${Number(product.price) || 0} ₽`;
-
-    // Опции
-    const isCoffee = product.category === 'coffee';
-    const isClothing = product.category === 'merch' && (
-        product.title.toLowerCase().includes('футболка') ||
-        product.title.toLowerCase().includes('худи') ||
-        product.title.toLowerCase().includes('шоппер')
-    );
-
-    let optionsHtml = '';
-    if (isCoffee) {
-        optionsHtml += `
-            <select class="milk-select" id="pm-milk">
-                <option value="Обычное">Молоко: Обычное (0₽)</option>
-                <option value="Миндальное">Молоко: Миндальное (+50₽)</option>
-                <option value="Овсяное">Молоко: Овсяное (+50₽)</option>
-                <option value="Без молока">Без молока (0₽)</option>
-            </select>
-            <select class="syrup-select" id="pm-syrup">
-                <option value="Без сиропа">Сироп: Без сиропа (0₽)</option>
-                <option value="Ваниль">Сироп: Ваниль (+40₽)</option>
-                <option value="Карамель">Сироп: Карамель (+40₽)</option>
-            </select>`;
-    }
-    if (isClothing) {
-        optionsHtml += `
-            <select class="size-select" id="pm-size">
-                <option value="S">Размер: S</option>
-                <option value="M">Размер: M</option>
-                <option value="L">Размер: L</option>
-                <option value="XL">Размер: XL</option>
-                <option value="XXL">Размер: XXL</option>
-            </select>`;
-    }
-    pmOptions.innerHTML = optionsHtml;
-
-    // Избранное
-    const favs = getFavorites();
-    const isFav = favs.includes(Number(product.id));
-    pmFav.textContent = isFav ? '♥' : '♡';
-    pmFav.classList.toggle('active', isFav);
-    pmFav.setAttribute('aria-pressed', isFav ? 'true' : 'false');
-    pmFav.dataset.id = product.id;
-
-    // Отзывы
-    renderReviews(product.id);
-
-    // Сброс формы отзыва
-    reviewForm.reset();
-
-    modal.classList.add('open');
-    document.body.style.overflow = 'hidden';
-}
-
-function closeProductModal() {
-    modal.classList.remove('open');
-    document.body.style.overflow = '';
-    currentProduct = null;
-}
-
-// Клик по карточке — открыть модалку (кроме кликов по кнопкам и селектам)
-document.addEventListener('click', function (e) {
-    const card = e.target.closest('.product-card');
-    if (!card) return;
-
-    // Игнорируем клики по интерактивным элементам
-    if (e.target.closest('.add-to-cart, .fav-btn, select, button, a, input')) return;
-
-    const id = card.querySelector('.fav-btn')?.dataset.id;
-    if (!id) return;
-
-    const product = getProducts().find(p => String(p.id) === String(id));
-    if (product) openProductModal(product);
-});
-
-// Закрытие
-pmClose.addEventListener('click', closeProductModal);
-modal.addEventListener('click', e => { if (e.target === modal) closeProductModal(); });
-document.addEventListener('keydown', e => { if (e.key === 'Escape' && modal.classList.contains('open')) closeProductModal(); });
-
-// Добавление в корзину из модалки
-pmAdd.addEventListener('click', function () {
-    if (!currentProduct) return;
-
-    const milkSel = document.getElementById('pm-milk');
-    const syrupSel = document.getElementById('pm-syrup');
-    const sizeSel = document.getElementById('pm-size');
-
-    let finalTitle = currentProduct.title;
-    let finalPrice = Number(currentProduct.price) || 0;
-    const options = {};
-
-    if (milkSel) {
-        options.milk = milkSel.value;
-        if (milkSel.value === 'Миндальное' || milkSel.value === 'Овсяное') finalPrice += 50;
-        if (milkSel.value !== 'Обычное' && milkSel.value !== 'Без молока') finalTitle += ` (${milkSel.value})`;
-    }
-    if (syrupSel) {
-        options.syrup = syrupSel.value;
-        if (syrupSel.value === 'Ваниль' || syrupSel.value === 'Карамель') finalPrice += 40;
-        if (syrupSel.value !== 'Без сиропа') finalTitle += ` (${syrupSel.value})`;
-    }
-    if (sizeSel) {
-        options.size = sizeSel.value;
-        finalTitle += ` [${sizeSel.value}]`;
-    }
-
-    const cart = JSON.parse(localStorage.getItem('cart')) || [];
-    const existing = cart.find(item => item.title === finalTitle);
-    if (existing) existing.qty += 1;
-    else cart.push({ title: finalTitle, price: finalPrice, img: currentProduct.imageUrl || '', qty: 1, options });
-
-    localStorage.setItem('cart', JSON.stringify(cart));
-    if (typeof updateCartCount === 'function') updateCartCount();
-
-    pmAdd.textContent = 'Добавлено!';
-    pmAdd.style.backgroundColor = '#4CAF50';
-    setTimeout(() => {
-        pmAdd.textContent = 'В корзину';
-        pmAdd.style.backgroundColor = '';
-    }, 1000);
-});
-
-// Избранное из модалки
-pmFav.addEventListener('click', function () {
-    if (!currentProduct) return;
-    const id = Number(currentProduct.id);
-    const favs = getFavorites();
-    const idx = favs.indexOf(id);
-    if (idx >= 0) favs.splice(idx, 1);
-    else favs.push(id);
-    saveFavorites(favs);
-
-    const isFav = favs.includes(id);
-    this.textContent = isFav ? '♥' : '♡';
-    this.classList.toggle('active', isFav);
-    this.setAttribute('aria-pressed', isFav ? 'true' : 'false');
-    if (typeof syncFavButtons === 'function') syncFavButtons();
-});
-
-// Отправка отзыва
-reviewForm.addEventListener('submit', function (e) {
-    e.preventDefault();
-    if (!currentProduct) return;
-
-    const name = document.getElementById('pm-review-name').value.trim();
-    const rating = parseInt(document.getElementById('pm-review-rating').value, 10);
-    const text = document.getElementById('pm-review-text').value.trim();
-    if (!name || !text) return;
-
-    const reviews = getReviews(currentProduct.id);
-    reviews.unshift({
-        name, rating, text,
-        createdAt: new Date().toISOString()
-    });
-    saveReviews(currentProduct.id, reviews);
-
-    reviewForm.reset();
-    renderReviews(currentProduct.id);
-});
-/* ===== МОДАЛЬНОЕ ОКНО КАРТОЧКИ ТОВАРА ===== */
-(function() {
-    // Создаем контейнер модалки, если его нет
+// --- 9. МОДАЛЬНОЕ ОКНО КАРТОЧКИ ТОВАРА (ОДНО) ---
+(function () {
     if (document.getElementById('product-modal-overlay')) return;
 
     const overlay = document.createElement('div');
@@ -602,16 +404,15 @@ reviewForm.addEventListener('submit', function (e) {
         overlay.classList.remove('open');
     }
 
-    overlay.addEventListener('click', function(e) {
+    overlay.addEventListener('click', function (e) {
         if (e.target === overlay) closeModal();
     });
     document.getElementById('product-modal-close').addEventListener('click', closeModal);
-    document.addEventListener('keydown', function(e) {
+    document.addEventListener('keydown', function (e) {
         if (e.key === 'Escape' && overlay.classList.contains('open')) closeModal();
     });
 
-    // Открытие при клике на картинку товара
-    document.addEventListener('click', function(e) {
+    document.addEventListener('click', function (e) {
         const img = e.target.closest('.product-img');
         if (!img) return;
         const card = img.closest('.product-card');
@@ -621,7 +422,6 @@ reviewForm.addEventListener('submit', function (e) {
         const price = card.querySelector('.product-price')?.textContent || '';
         const desc = card.querySelector('.product-desc')?.textContent || '';
 
-        // Пара отзывов (можно потом сделать динамическими из products.js)
         const reviews = [
             { author: 'Тайлер Дёрден', text: 'Первый глоток — и ты уже в клубе.' },
             { author: 'Марла Сингер', text: 'Брала с овсяным молоком, вкус нежный.' }
