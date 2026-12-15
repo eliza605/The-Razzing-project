@@ -580,3 +580,48 @@ h1, h2, h3, .logo {
     * { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
     html { scroll-behavior: auto; }
 }
+
+/* ==== БЛОК КАРТЫ ==== */
+.map-wrap {
+    position: relative;
+    border: 2px solid var(--accent-color);
+    border-radius: 12px;
+    overflow: hidden;
+    box-shadow: 0 10px 40px rgba(255, 42, 109, 0.15);
+    z-index: 2; /* чтобы снег не был поверх карты */
+}
+
+.map-wrap iframe {
+    display: block;
+    width: 100%;
+    height: 420px;
+    filter: grayscale(0.2) contrast(1.05); /* карта чуть темнее под стиль сайта */
+}
+
+.info-card {
+    background: var(--card-bg);
+    border: 1px solid #333;
+    border-radius: 8px;
+    padding: 18px;
+}
+.info-card h3 {
+    color: var(--accent-color);
+    font-family: var(--font-heading);
+    font-size: 18px;
+    margin-bottom: 8px;
+}
+.info-card p {
+    color: #bbb;
+    font-size: 14px;
+    line-height: 1.6;
+    margin: 4px 0;
+}
+.info-card a {
+    color: #fff;
+    text-decoration: none;
+}
+.info-card a:hover { color: var(--accent-color); }
+
+@media (max-width: 620px) {
+    .map-wrap iframe { height: 300px; }
+}
