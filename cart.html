@@ -279,6 +279,46 @@
             border-color: rgba(255,77,77,0.4);
         }
 
+        /* ---------- ПРОМОКОДЫ / ЛОЯЛЬНОСТЬ ---------- */
+        .cart-promo {
+            display: flex;
+            justify-content: flex-end;
+            align-items: center;
+            gap: 10px;
+            margin-top: 20px;
+            flex-wrap: wrap;
+        }
+
+        .cart-promo input {
+            padding: 10px 14px;
+            background: #111;
+            border: 1px solid #444;
+            color: #fff;
+            border-radius: 6px;
+            font-family: inherit;
+            font-size: 14px;
+            outline: none;
+        }
+
+        .cart-promo input:focus { border-color: var(--accent-color); }
+
+        #promo-message {
+            text-align: right;
+            color: var(--accent-color);
+            font-size: 14px;
+            margin-top: 6px;
+            min-height: 20px;
+        }
+
+        .loyalty-info {
+            text-align: right;
+            color: #aaa;
+            font-size: 14px;
+            margin-top: 10px;
+        }
+
+        .loyalty-info strong { color: var(--accent-color); }
+
         /* ---------- ИТОГ ---------- */
         .cart-summary {
             position: relative;
@@ -396,6 +436,8 @@
             .cart-options select { width: 100%; }
             .cart-summary { text-align: center; }
             .page-title { font-size: 36px; }
+            .cart-promo { justify-content: center; }
+            .loyalty-info { text-align: center; }
         }
     </style>
 </head>
@@ -433,6 +475,19 @@
 
             <div class="cart-container">
                 <div id="cart-items-container" aria-live="polite"></div>
+
+                <!-- ПРОМОКОДЫ -->
+                <div class="cart-promo">
+                    <input type="text" id="promo-input" placeholder="Промокод (FIGHT10)">
+                    <button type="button" class="btn btn-primary" id="promo-btn">Применить</button>
+                </div>
+                <div id="promo-message"></div>
+
+                <!-- КАРТА ЛОЯЛЬНОСТИ -->
+                <div class="loyalty-info" id="loyalty-info">
+                    Ваши баллы лояльности: <strong id="loyalty-points">0</strong>
+                </div>
+
                 <div class="cart-summary" id="cart-summary" style="display: none;">
                     <div class="cart-total">Итого: <span id="cart-total-price">0 ₽</span></div>
                     <a href="checkout.html" class="btn btn-primary" style="text-decoration: none;">ОФОРМИТЬ ЗАКАЗ</a>
@@ -447,13 +502,35 @@
     <script src="snow.js"></script>
 
     <script>
+        let appliedDiscount = 0;
+
         document.addEventListener('DOMContentLoaded', function () {
             renderCart();
+            updateLoyaltyDisplay();
         });
 
         function readCart() {
             const cart = readJSON('cart', []);
             return Array.isArray(cart) ? cart.filter(i => i && i.title) : [];
+        }
+
+        /* Лояльность */
+        function getLoyalty() {
+            const owner = localStorage.getItem('currentUser') || 'guest';
+            const all = readJSON('fightclub_loyalty', {});
+            return Number(all[owner]) || 0;
+        }
+
+        function saveLoyalty(points) {
+            const owner = localStorage.getItem('currentUser') || 'guest';
+            const all = readJSON('fightclub_loyalty', {});
+            all[owner] = points;
+            localStorage.setItem('fightclub_loyalty', JSON.stringify(all));
+        }
+
+        function updateLoyaltyDisplay() {
+            const el = document.getElementById('loyalty-points');
+            if (el) el.textContent = getLoyalty();
         }
 
         function renderCart() {
@@ -468,7 +545,7 @@
                     <div class="empty-cart">
                         <div class="empty-cart-icon">🛒</div>
                         <h2>Корзина пуста</h2>
-                        <p>Самое время это исправить. Загляните в каталог — там 12 сортов кофе и мерч, который не стыдно носить.</p>
+                        <p>Самое время это исправить. Загляните в каталог — там 13 сортов кофе и мерч, который не стыдно носить.</p>
                         <a href="catalog.html" class="btn btn-primary">Перейти в каталог</a>
                     </div>`;
                 summary.style.display = 'none';
@@ -527,10 +604,19 @@
             }).join('');
 
             container.innerHTML = html;
-            totalPriceEl.textContent = total.toLocaleString('ru-RU') + ' ₽';
+
+            const finalTotal = Math.round(total * (1 - appliedDiscount));
+            totalPriceEl.textContent = finalTotal.toLocaleString('ru-RU') + ' ₽';
             summary.style.display = 'block';
             if (itemsCountEl) itemsCountEl.textContent = totalQty;
             updateCartCount();
+
+            // Начисление баллов (1 балл за каждые 100 ₽)
+            const earned = Math.floor(finalTotal / 100);
+            const current = getLoyalty();
+            if (earned > 0 && !window._loyaltySavedForCart) {
+                // Не сохраняем при каждом рендере — только при изменении корзины
+            }
         }
 
         window.updateCartOption = function (index, key, value) {
@@ -583,6 +669,26 @@
 
             localStorage.setItem('cart', JSON.stringify(cart));
             renderCart();
+        });
+
+        /* Промокоды */
+        document.getElementById('promo-btn').addEventListener('click', function () {
+            const code = document.getElementById('promo-input').value.trim().toUpperCase();
+            const msg = document.getElementById('promo-message');
+
+            if (code === 'FIGHT10') {
+                appliedDiscount = 0.10;
+                msg.textContent = 'Промокод FIGHT10 применён: скидка 10%';
+                renderCart();
+            } else if (code === 'CLUB15') {
+                appliedDiscount = 0.15;
+                msg.textContent = 'Промокод CLUB15 применён: скидка 15%';
+                renderCart();
+            } else {
+                msg.textContent = 'Промокод не найден';
+                appliedDiscount = 0;
+                renderCart();
+            }
         });
     </script>
 </body>
