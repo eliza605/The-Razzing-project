@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 420" width="800" height="420" role="img" aria-label="Какао с маршмеллоу">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#181116"/>
+      <stop offset="1" stop-color="#0a080a"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="50%" cy="52%" r="58%">
+      <stop offset="0" stop-color="#ff2a6d" stop-opacity=".5"/>
+      <stop offset="55%" stop-color="#a5113f" stop-opacity=".2"/>
+      <stop offset="100%" stop-color="#0a080a" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="cocoa" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#5a2d12"/>
+      <stop offset="1" stop-color="#2a1308"/>
+    </linearGradient>
+  </defs>
+  <rect width="800" height="420" fill="url(#bg)"/>
+  <rect width="800" height="420" fill="url(#glow)"/>
+  <ellipse cx="400" cy="326" rx="152" ry="26" fill="#000" opacity=".55"/>
+  <!-- Пар -->
+  <g stroke="#ffd9e4" stroke-linecap="round" fill="none" opacity=".4">
+    <path d="M372 170 c -14 -22 14 -34 0 -56" stroke-width="6"/>
+    <path d="M400 162 c -16 -26 16 -38 0 -64" stroke-width="7"/>
+    <path d="M428 170 c -14 -22 14 -34 0 -56" stroke-width="6"/>
+  </g>
+  <!-- Чашка (белая/серая с розовым ободком) -->
+  <ellipse cx="400" cy="308" rx="136" ry="27" fill="#a5113f"/>
+  <ellipse cx="400" cy="302" rx="136" ry="27" fill="#ffffff"/>
+  <!-- Ручка -->
+  <path d="M478 212 a32 32 0 0 1 0 52" fill="none" stroke="#e6e6e6" stroke-width="14" stroke-linecap="round"/>
+  <!-- Корпус -->
+  <path d="M318 204 h164 l-13 76 a69 13 0 0 1 -138 0 Z" fill="#f0f0f0"/>
+  <!-- Какао -->
+  <ellipse cx="400" cy="204" rx="82" ry="17" fill="#ff5a8c"/>
+  <ellipse cx="400" cy="204" rx="70" ry="12" fill="url(#cocoa)"/>
+  <!-- Маршмеллоу (белые шарики) -->
+  <circle cx="380" cy="200" r="8" fill="#ffffff" opacity=".9"/>
+  <circle cx="410" cy="202" r="9" fill="#fff5f8" opacity=".9"/>
+  <circle cx="395" cy="195" r="6" fill="#ffffff" opacity=".85"/>
+  <circle cx="425" cy="198" r="7" fill="#fff0f5" opacity=".8"/>
+</svg>
