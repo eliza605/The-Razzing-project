@@ -46,21 +46,6 @@
             flex-wrap: wrap;
         }
 
-        .cart-hero::after {
-            content: "";
-            position: absolute;
-            inset: 0;
-            background-image:
-                linear-gradient(rgba(255,255,255,0.03) 1px, transparent 1px),
-                linear-gradient(90deg, rgba(255,255,255,0.03) 1px, transparent 1px);
-            background-size: 60px 60px;
-            mask-image: radial-gradient(circle at 30% 50%, black 20%, transparent 75%);
-            -webkit-mask-image: radial-gradient(circle at 30% 50%, black 20%, transparent 75%);
-            pointer-events: none;
-        }
-
-        .cart-hero > * { position: relative; z-index: 1; }
-
         .page-title {
             font-family: "Oswald", sans-serif;
             font-size: clamp(36px, 6vw, 56px);
@@ -101,10 +86,7 @@
             font-size: 18px;
         }
 
-        .cart-counter::before {
-            content: "🛒";
-            font-size: 14px;
-        }
+        .cart-counter::before { content: "🛒"; font-size: 14px; }
 
         /* ---------- КОНТЕЙНЕР ---------- */
         .cart-container {
@@ -167,10 +149,7 @@
 
         .cart-item:hover .cart-img { transform: scale(1.05); }
 
-        .cart-info {
-            flex-grow: 1;
-            min-width: 0;
-        }
+        .cart-info { flex-grow: 1; min-width: 0; }
 
         .cart-info h3 {
             font-family: "Oswald", sans-serif;
@@ -221,12 +200,7 @@
         }
 
         /* ---------- КОЛИЧЕСТВО ---------- */
-        .cart-qty {
-            display: flex;
-            align-items: center;
-            gap: 12px;
-            flex-shrink: 0;
-        }
+        .cart-qty { display: flex; align-items: center; gap: 12px; flex-shrink: 0; }
 
         .cart-qty button {
             background: #0d0d0d;
@@ -342,9 +316,7 @@
             pointer-events: none;
         }
 
-        @keyframes rotate {
-            to { transform: rotate(360deg); }
-        }
+        @keyframes rotate { to { transform: rotate(360deg); } }
 
         .cart-summary > * { position: relative; z-index: 1; }
 
@@ -409,28 +381,13 @@
             margin-bottom: 24px;
         }
 
-        .empty-cart .btn {
-            padding: 12px 28px;
-            font-size: 15px;
-        }
+        .empty-cart .btn { padding: 12px 28px; font-size: 15px; }
 
         /* ---------- МОБИЛЬНАЯ ---------- */
         @media (max-width: 620px) {
-            .cart-hero {
-                flex-direction: column;
-                align-items: flex-start;
-                padding: 40px 0 20px;
-            }
-            .cart-item {
-                flex-direction: column;
-                text-align: center;
-                padding: 18px;
-            }
-            .cart-img {
-                width: 100%;
-                max-width: 260px;
-                height: 140px;
-            }
+            .cart-hero { flex-direction: column; align-items: flex-start; padding: 40px 0 20px; }
+            .cart-item { flex-direction: column; text-align: center; padding: 18px; }
+            .cart-img { width: 100%; max-width: 260px; height: 140px; }
             .cart-qty { justify-content: center; }
             .cart-options { align-items: center; }
             .cart-options select { width: 100%; }
@@ -514,7 +471,6 @@
             return Array.isArray(cart) ? cart.filter(i => i && i.title) : [];
         }
 
-        /* Лояльность */
         function getLoyalty() {
             const owner = localStorage.getItem('currentUser') || 'guest';
             const all = readJSON('fightclub_loyalty', {});
@@ -563,8 +519,17 @@
                 total += price * qty;
                 totalQty += qty;
 
+                // Определяем тип опций: если есть size — это одежда, иначе кофе
                 let optionsHtml = '';
-                if (item.milk !== undefined || item.syrup !== undefined) {
+                if (item.size !== undefined && item.size !== '') {
+                    optionsHtml += `<select onchange="updateCartOption(${index}, 'size', this.value)">
+                        <option value="S" ${item.size === 'S' ? 'selected' : ''}>Размер: S</option>
+                        <option value="M" ${item.size === 'M' ? 'selected' : ''}>Размер: M</option>
+                        <option value="L" ${item.size === 'L' ? 'selected' : ''}>Размер: L</option>
+                        <option value="XL" ${item.size === 'XL' ? 'selected' : ''}>Размер: XL</option>
+                        <option value="XXL" ${item.size === 'XXL' ? 'selected' : ''}>Размер: XXL</option>
+                    </select>`;
+                } else if (item.milk !== undefined || item.syrup !== undefined) {
                     optionsHtml += `<select onchange="updateCartOption(${index}, 'milk', this.value)">
                         <option value="Обычное" ${item.milk === 'Обычное' ? 'selected' : ''}>Молоко: Обычное</option>
                         <option value="Миндальное" ${item.milk === 'Миндальное' ? 'selected' : ''}>Молоко: Миндальное (+50₽)</option>
@@ -575,14 +540,6 @@
                         <option value="Без сиропа" ${item.syrup === 'Без сиропа' ? 'selected' : ''}>Сироп: Без сиропа</option>
                         <option value="Ваниль" ${item.syrup === 'Ваниль' ? 'selected' : ''}>Сироп: Ваниль (+40₽)</option>
                         <option value="Карамель" ${item.syrup === 'Карамель' ? 'selected' : ''}>Сироп: Карамель (+40₽)</option>
-                    </select>`;
-                } else if (item.size !== undefined) {
-                    optionsHtml += `<select onchange="updateCartOption(${index}, 'size', this.value)">
-                        <option value="S" ${item.size === 'S' ? 'selected' : ''}>Размер: S</option>
-                        <option value="M" ${item.size === 'M' ? 'selected' : ''}>Размер: M</option>
-                        <option value="L" ${item.size === 'L' ? 'selected' : ''}>Размер: L</option>
-                        <option value="XL" ${item.size === 'XL' ? 'selected' : ''}>Размер: XL</option>
-                        <option value="XXL" ${item.size === 'XXL' ? 'selected' : ''}>Размер: XXL</option>
                     </select>`;
                 }
 
@@ -605,34 +562,26 @@
 
             container.innerHTML = html;
 
-            const finalTotal = Math.round(total * (1 - appliedDiscount));
+            const finalTotal = Math.max(0, Math.round(total * (1 - appliedDiscount)));
             totalPriceEl.textContent = finalTotal.toLocaleString('ru-RU') + ' ₽';
             summary.style.display = 'block';
             if (itemsCountEl) itemsCountEl.textContent = totalQty;
             updateCartCount();
-
-            // Начисление баллов (1 балл за каждые 100 ₽)
-            const earned = Math.floor(finalTotal / 100);
-            const current = getLoyalty();
-            if (earned > 0 && !window._loyaltySavedForCart) {
-                // Не сохраняем при каждом рендере — только при изменении корзины
-            }
         }
 
         window.updateCartOption = function (index, key, value) {
             const cart = readCart();
             if (!cart[index]) return;
 
-            let basePrice = 0;
             const allProds = getProducts();
             const foundProd = allProds.find(p => p.title === cart[index].title);
-            if (foundProd) {
-                basePrice = Number(foundProd.price) || 0;
-            } else {
-                basePrice = cart[index].price;
-                if (cart[index].milk === 'Миндальное' || cart[index].milk === 'Овсяное') basePrice -= 50;
-                if (cart[index].syrup === 'Ваниль' || cart[index].syrup === 'Карамель') basePrice -= 40;
-            }
+
+            // Базовая цена
+            let basePrice = foundProd ? Number(foundProd.price) || 0 : Number(cart[index].price) || 0;
+
+            // Убираем старую наценку, если она была (только для кофе)
+            if (cart[index].milk === 'Миндальное' || cart[index].milk === 'Овсяное') basePrice -= 50;
+            if (cart[index].syrup === 'Ваниль' || cart[index].syrup === 'Карамель') basePrice -= 40;
 
             if (key === 'milk') {
                 cart[index].milk = value;
@@ -644,7 +593,7 @@
                 cart[index].size = value;
             }
 
-            cart[index].price = basePrice;
+            cart[index].price = Math.max(0, basePrice);
             localStorage.setItem('cart', JSON.stringify(cart));
             renderCart();
         };
