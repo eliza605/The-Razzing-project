@@ -582,3 +582,65 @@ reviewForm.addEventListener('submit', function (e) {
     reviewForm.reset();
     renderReviews(currentProduct.id);
 });
+/* ===== МОДАЛЬНОЕ ОКНО КАРТОЧКИ ТОВАРА ===== */
+(function() {
+    // Создаем контейнер модалки, если его нет
+    if (document.getElementById('product-modal-overlay')) return;
+
+    const overlay = document.createElement('div');
+    overlay.id = 'product-modal-overlay';
+    overlay.className = 'product-modal-overlay';
+    overlay.innerHTML = `
+        <div class="product-modal" role="dialog" aria-modal="true">
+            <button class="product-modal__close" id="product-modal-close" aria-label="Закрыть">×</button>
+            <div id="product-modal-content"></div>
+        </div>
+    `;
+    document.body.appendChild(overlay);
+
+    function closeModal() {
+        overlay.classList.remove('open');
+    }
+
+    overlay.addEventListener('click', function(e) {
+        if (e.target === overlay) closeModal();
+    });
+    document.getElementById('product-modal-close').addEventListener('click', closeModal);
+    document.addEventListener('keydown', function(e) {
+        if (e.key === 'Escape' && overlay.classList.contains('open')) closeModal();
+    });
+
+    // Открытие при клике на картинку товара
+    document.addEventListener('click', function(e) {
+        const img = e.target.closest('.product-img');
+        if (!img) return;
+        const card = img.closest('.product-card');
+        if (!card) return;
+
+        const title = card.querySelector('.product-title')?.textContent || '';
+        const price = card.querySelector('.product-price')?.textContent || '';
+        const desc = card.querySelector('.product-desc')?.textContent || '';
+
+        // Пара отзывов (можно потом сделать динамическими из products.js)
+        const reviews = [
+            { author: 'Тайлер Дёрден', text: 'Первый глоток — и ты уже в клубе.' },
+            { author: 'Марла Сингер', text: 'Брала с овсяным молоком, вкус нежный.' }
+        ];
+
+        const content = document.getElementById('product-modal-content');
+        content.innerHTML = `
+            <img class="product-modal__img" src="${img.getAttribute('src')}" alt="${escapeHtml(title)}">
+            <h2 class="product-modal__title">${escapeHtml(title)}</h2>
+            <p class="product-modal__desc">${escapeHtml(desc)}</p>
+            <p class="product-modal__price">${escapeHtml(price)}</p>
+            <h3 class="product-modal__reviews-title">Отзывы</h3>
+            ${reviews.map(r => `
+                <div class="review-item">
+                    <strong>${escapeHtml(r.author)}:</strong>
+                    <p>${escapeHtml(r.text)}</p>
+                </div>
+            `).join('')}
+        `;
+        overlay.classList.add('open');
+    });
+})();
