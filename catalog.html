@@ -11,68 +11,607 @@
     <link rel="stylesheet" href="style.css">
 
     <style>
-        .filters { display: flex; gap: 20px; margin-bottom: 40px; flex-wrap: wrap; }
-        .filter-select, .filter-input {
-            padding: 10px 15px; background-color: var(--card-bg); color: white;
-            border: 1px solid var(--accent-color); border-radius: 4px;
-            font-family: var(--font-body); outline: none; cursor: pointer;
-        }
-        .filter-input { flex-grow: 1; max-width: 400px; cursor: text; }
-        .product-card.hidden { display: none; }
-        .catalog-empty { color: var(--text-muted); text-align: center; padding: 40px 0; display: none; }
+        /* ================= КАТАЛОГ — КОМПАКТНО ================= */
+        body { background: #0d0d0d; }
 
-        /* Навигация по разделам каталога */
-        .catalog-nav { display: flex; flex-wrap: wrap; gap: 12px; margin-bottom: 30px; }
+        body::before {
+            content: "";
+            position: fixed;
+            top: 0; left: 0; right: 0;
+            height: 3px;
+            background: linear-gradient(90deg, transparent, var(--accent-color), transparent);
+            z-index: 999;
+        }
+
+        /* ---------- HERO ---------- */
+        .catalog-hero {
+            position: relative;
+            padding: 50px 0 20px;
+            overflow: hidden;
+        }
+        .catalog-hero::after {
+            content: "";
+            position: absolute;
+            inset: 0;
+            background-image:
+                linear-gradient(rgba(255,255,255,0.03) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(255,255,255,0.03) 1px, transparent 1px);
+            background-size: 60px 60px;
+            mask-image: radial-gradient(circle at center, black 20%, transparent 75%);
+            -webkit-mask-image: radial-gradient(circle at center, black 20%, transparent 75%);
+            pointer-events: none;
+        }
+        .catalog-hero > * { position: relative; z-index: 1; }
+
+        .page-title {
+            font-family: "Oswald", sans-serif;
+            font-size: clamp(32px, 5vw, 48px);
+            line-height: 1.05;
+            letter-spacing: -1px;
+            margin: 0;
+            background: linear-gradient(90deg, #fff 0%, var(--accent-color) 50%, #fff 100%);
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-size: 200% auto;
+            animation: shine 6s ease-in-out infinite;
+            text-transform: uppercase;
+        }
+        @keyframes shine {
+            0%, 100% { background-position: 0% center; }
+            50%      { background-position: 100% center; }
+        }
+
+        /* ---------- НАВИГАЦИЯ ПО РАЗДЕЛАМ ---------- */
+        .catalog-nav {
+            display: flex; flex-wrap: wrap; gap: 10px;
+            margin: 18px 0 22px;
+        }
         .catalog-nav a {
-            text-decoration: none; color: white; background: var(--card-bg);
-            border: 1px solid var(--accent-color); padding: 8px 18px; border-radius: 4px;
-            font-family: var(--font-body); transition: 0.2s;
+            text-decoration: none; color: #fff;
+            background: var(--card-bg, #1a1a1a);
+            border: 1px solid var(--accent-color);
+            padding: 8px 18px; border-radius: 999px;
+            font-size: 13px;
+            transition: 0.2s;
         }
-        .catalog-nav a:hover { background: var(--accent-color); color: #000; }
+        .catalog-nav a:hover {
+            background: var(--accent-color);
+            color: #000;
+            transform: translateY(-2px);
+        }
 
-        /* Заголовки разделов */
-        .catalog-section { margin-bottom: 60px; scroll-margin-top: 90px; }
+        /* ---------- ФИЛЬТРЫ ---------- */
+        .filters {
+            display: flex; gap: 10px; margin-bottom: 24px; flex-wrap: wrap;
+            background: linear-gradient(145deg, #1a1a1a, #111);
+            border: 1px solid #2a2a2a;
+            border-radius: 10px;
+            padding: 12px;
+        }
+        .filter-select, .filter-input {
+            padding: 9px 12px;
+            background-color: #0d0d0d;
+            color: #fff;
+            border: 1px solid #333;
+            border-radius: 6px;
+            font-family: inherit;
+            font-size: 13px;
+            outline: none;
+... (осталось: 717 строк)
+
+message.txt
+35 кб
+﻿
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Каталог | Бойцовский клуб</title>
+    <meta name="description" content="Каталог брутального кофе и мерча.">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Oswald:wght@400;700&family=Roboto:wght@400;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+
+    <style>
+        /* ================= КАТАЛОГ — КОМПАКТНО ================= */
+        body { background: #0d0d0d; }
+
+        body::before {
+            content: "";
+            position: fixed;
+            top: 0; left: 0; right: 0;
+            height: 3px;
+            background: linear-gradient(90deg, transparent, var(--accent-color), transparent);
+            z-index: 999;
+        }
+
+        /* ---------- HERO ---------- */
+        .catalog-hero {
+            position: relative;
+            padding: 50px 0 20px;
+            overflow: hidden;
+        }
+        .catalog-hero::after {
+            content: "";
+            position: absolute;
+            inset: 0;
+            background-image:
+                linear-gradient(rgba(255,255,255,0.03) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(255,255,255,0.03) 1px, transparent 1px);
+            background-size: 60px 60px;
+            mask-image: radial-gradient(circle at center, black 20%, transparent 75%);
+            -webkit-mask-image: radial-gradient(circle at center, black 20%, transparent 75%);
+            pointer-events: none;
+        }
+        .catalog-hero > * { position: relative; z-index: 1; }
+
+        .page-title {
+            font-family: "Oswald", sans-serif;
+            font-size: clamp(32px, 5vw, 48px);
+            line-height: 1.05;
+            letter-spacing: -1px;
+            margin: 0;
+            background: linear-gradient(90deg, #fff 0%, var(--accent-color) 50%, #fff 100%);
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-size: 200% auto;
+            animation: shine 6s ease-in-out infinite;
+            text-transform: uppercase;
+        }
+        @keyframes shine {
+            0%, 100% { background-position: 0% center; }
+            50%      { background-position: 100% center; }
+        }
+
+        /* ---------- НАВИГАЦИЯ ПО РАЗДЕЛАМ ---------- */
+        .catalog-nav {
+            display: flex; flex-wrap: wrap; gap: 10px;
+            margin: 18px 0 22px;
+        }
+        .catalog-nav a {
+            text-decoration: none; color: #fff;
+            background: var(--card-bg, #1a1a1a);
+            border: 1px solid var(--accent-color);
+            padding: 8px 18px; border-radius: 999px;
+            font-size: 13px;
+            transition: 0.2s;
+        }
+        .catalog-nav a:hover {
+            background: var(--accent-color);
+            color: #000;
+            transform: translateY(-2px);
+        }
+
+        /* ---------- ФИЛЬТРЫ ---------- */
+        .filters {
+            display: flex; gap: 10px; margin-bottom: 24px; flex-wrap: wrap;
+            background: linear-gradient(145deg, #1a1a1a, #111);
+            border: 1px solid #2a2a2a;
+            border-radius: 10px;
+            padding: 12px;
+        }
+        .filter-select, .filter-input {
+            padding: 9px 12px;
+            background-color: #0d0d0d;
+            color: #fff;
+            border: 1px solid #333;
+            border-radius: 6px;
+            font-family: inherit;
+            font-size: 13px;
+            outline: none;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+        .filter-select:hover, .filter-input:hover { border-color: var(--accent-color); }
+        .filter-select:focus, .filter-input:focus {
+            border-color: var(--accent-color);
+            box-shadow: 0 0 0 3px rgba(255,42,109,0.15);
+        }
+        .filter-input { flex-grow: 1; max-width: 340px; cursor: text; }
+        .filter-input::placeholder { color: #666; }
+
+        /* ---------- РАЗДЕЛЫ ---------- */
+        .catalog-section {
+            margin-bottom: 40px;
+            scroll-margin-top: 90px;
+        }
         .catalog-section__header {
             display: flex; align-items: center; gap: 12px;
-            margin-bottom: 20px; padding-bottom: 10px;
+            margin-bottom: 16px; padding-bottom: 8px;
             border-bottom: 2px solid var(--accent-color);
+            position: relative;
         }
         .catalog-section__title {
-            font-family: var(--font-heading); font-size: 26px;
-            text-transform: uppercase; color: var(--accent-color);
+            font-family: "Oswald", sans-serif;
+            font-size: 22px;
+            text-transform: uppercase;
+            color: var(--accent-color);
+            letter-spacing: 1px;
+            margin: 0;
+        }
+        .catalog-section__title::before {
+            content: "◆";
+            color: var(--accent-color);
+            font-size: 12px;
+            margin-right: 8px;
+            vertical-align: middle;
         }
 
-        /* Сетка товаров */
+        /* ---------- СЕТКА — КОМПАКТНАЯ ---------- */
         .products-grid {
             display: grid;
-            grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
-            gap: 20px;
+            grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+            gap: 14px;
         }
 
-        /* Карточка товара */
+        /* ---------- КАРТОЧКА — КОМПАКТНАЯ ---------- */
         .product-card {
-            background: var(--card-bg); border: 1px solid #333; border-radius: 6px;
-            overflow: hidden; display: flex; flex-direction: column;
-            padding: 0; text-align: left; transition: 0.2s;
+            position: relative;
+            background: linear-gradient(145deg, #1a1a1a 0%, #111 100%);
+            border: 1px solid #2a2a2a;
+            border-radius: 10px;
+            overflow: hidden;
+            display: flex; flex-direction: column;
+            padding: 0; text-align: left;
+            cursor: pointer;
+            transition: transform 0.25s, border-color 0.25s, box-shadow 0.25s;
+            opacity: 0;
+            transform: translateY(15px);
         }
-        .product-card:hover { border-color: var(--accent-color); transform: translateY(-3px); }
-        .product-card picture { display: block; }
-        .product-img {
-            width: 100%; height: auto; aspect-ratio: 800 / 420;
-            object-fit: cover; display: block; margin: 0; background: #141014;
-        }
-        .product-body { padding: 16px; display: flex; flex-direction: column; gap: 10px; flex-grow: 1; }
-        .product-title { font-family: var(--font-heading); font-size: 18px; color: white; margin: 0; }
-        .product-desc { font-size: 13px; color: #aaa; line-height: 1.4; }
-        .product-footer { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-top: auto; padding-top: 10px; }
-        .product-price { font-weight: 700; color: var(--accent-color); font-size: 18px; margin: 0; white-space: nowrap; }
+        .product-card.visible { opacity: 1; transform: translateY(0); }
 
-        /* Мобильная версия */
+        .product-card:hover {
+            border-color: var(--accent-color);
+            transform: translateY(-4px);
+            box-shadow: 0 8px 22px rgba(255,42,109,0.15);
+        }
+
+        .product-card::before {
+            content: "";
+            position: absolute;
+            top: 0; left: 0; right: 0;
+            height: 2px;
+            background: linear-gradient(90deg, var(--accent-color), #ff6b9a);
+            transform: scaleX(0);
+            transform-origin: left;
+            transition: transform 0.3s;
+            z-index: 2;
+        }
+        .product-card:hover::before { transform: scaleX(1); }
+
+        .product-card picture { display: block; }
+
+        .product-img {
+            width: 100%; height: auto;
+            aspect-ratio: 400 / 280;
+            object-fit: cover; display: block; margin: 0;
+            background: #141014;
+            transition: transform 0.4s;
+        }
+        .product-card:hover .product-img { transform: scale(1.06); }
+
+        .product-body {
+            padding: 10px 12px 12px;
+            display: flex; flex-direction: column; gap: 6px;
+            flex-grow: 1;
+        }
+
+        .product-title {
+            font-family: "Oswald", sans-serif;
+            font-size: 14px; color: #fff; margin: 0;
+            line-height: 1.25;
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+            min-height: 35px;
+        }
+
+        .product-desc {
+            font-size: 11px; color: #888; line-height: 1.35;
+            margin: 0;
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+        }
+
+        .product-footer {
+            display: flex; justify-content: space-between; align-items: center;
+            gap: 8px; margin-top: auto; padding-top: 8px;
+            border-top: 1px dashed #2a2a2a;
+        }
+
+        .product-price {
+            font-weight: 700; color: var(--accent-color);
+            font-size: 15px; margin: 0; white-space: nowrap;
+            font-family: "Oswald", sans-serif;
+        }
+
+        .product-card .add-to-cart {
+            padding: 5px 10px;
+            font-size: 11px;
+            border-radius: 4px;
+        }
+
+        /* Скрываем опции в сетке — они будут в модалке */
+        .product-card .product-options { display: none; }
+
+        /* ---------- ПУСТОЕ СОСТОЯНИЕ ---------- */
+        .catalog-empty {
+            color: #888;
+            text-align: center;
+            padding: 60px 20px;
+            display: none;
+            font-size: 15px;
+        }
+        .catalog-empty::before {
+            content: "☕";
+            display: block;
+            font-size: 48px;
+            margin-bottom: 16px;
+            opacity: 0.4;
+        }
+
+        /* ================= МОДАЛКА ТОВАРА (как на WB) ================= */
+        .product-modal-overlay {
+            position: fixed; inset: 0;
+            background: rgba(0,0,0,0.88);
+            backdrop-filter: blur(6px);
+            -webkit-backdrop-filter: blur(6px);
+            display: none; align-items: flex-start; justify-content: center;
+            z-index: 2000; padding: 30px 16px; overflow-y: auto;
+            opacity: 0;
+            transition: opacity 0.25s;
+        }
+        .product-modal-overlay.open { display: flex; opacity: 1; }
+
+        .product-modal {
+            background: linear-gradient(145deg, #1a1a1a 0%, #111 100%);
+            border: 1px solid var(--accent-color);
+            border-radius: 14px;
+            max-width: 960px; width: 100%;
+            padding: 0; position: relative;
+            transform: scale(0.96);
+            transition: transform 0.25s;
+            box-shadow: 0 20px 60px rgba(255,42,109,0.25);
+            overflow: hidden;
+            margin: auto;
+        }
+        .product-modal-overlay.open .product-modal { transform: scale(1); }
+
+        .pm-close {
+            position: absolute; top: 12px; right: 12px;
+            background: rgba(0,0,0,0.6);
+            border: 1px solid #333;
+            color: #fff; font-size: 22px; cursor: pointer;
+            line-height: 1; transition: 0.2s;
+            width: 38px; height: 38px;
+            display: grid; place-items: center;
+            border-radius: 50%;
+            z-index: 5;
+        }
+        .pm-close:hover {
+            background: var(--accent-color);
+            color: #000;
+            transform: rotate(90deg);
+        }
+
+        /* Верхняя часть модалки: картинка + инфо */
+        .pm-top {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 0;
+        }
+
+        .pm-image-wrap {
+            background: #141014;
+            display: flex; align-items: center; justify-content: center;
+            min-height: 360px;
+            overflow: hidden;
+        }
+        .pm-image {
+            width: 100%; height: 100%;
+            object-fit: cover;
+            display: block;
+            aspect-ratio: 1 / 1;
+        }
+
+        .pm-info {
+            padding: 28px 24px 24px;
+            display: flex; flex-direction: column;
+            gap: 12px;
+        }
+
+        .pm-category {
+            display: inline-block;
+            padding: 3px 10px;
+            background: rgba(255,42,109,0.12);
+            border: 1px solid rgba(255,42,109,0.3);
+            color: var(--accent-color);
+            font-size: 11px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            border-radius: 999px;
+            width: fit-content;
+        }
+
+        .pm-title {
+            font-family: "Oswald", sans-serif;
+            font-size: 24px; color: #fff; margin: 0;
+            line-height: 1.2;
+        }
+
+        .pm-desc {
+            color: #aaa; font-size: 14px; line-height: 1.6;
+            margin: 0;
+        }
+
+        .pm-price {
+            font-size: 28px; font-weight: 700;
+            color: var(--accent-color);
+            margin: 6px 0;
+            font-family: "Oswald", sans-serif;
+            text-shadow: 0 0 20px rgba(255,42,109,0.3);
+        }
+
+        .pm-options {
+            display: flex; flex-direction: column; gap: 8px;
+            margin: 6px 0;
+        }
+        .pm-options select {
+            width: 100%; padding: 10px 14px;
+            background: #0d0d0d; color: #fff;
+            border: 1px solid #333; border-radius: 8px;
+            font-family: inherit; font-size: 13px;
+            outline: none; cursor: pointer;
+            transition: border-color 0.2s;
+            appearance: none;
+            background-image: url("data:image/svg+xml;charset=UTF-8,%3csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6' viewBox='0 0 10 6'%3e%3cpath fill='%23ff2a6d' d='M0 0l5 6 5-6z'/%3e%3c/svg%3e");
+            background-repeat: no-repeat;
+            background-position: right 14px center;
+            padding-right: 34px;
+        }
+        .pm-options select:focus {
+            border-color: var(--accent-color);
+            box-shadow: 0 0 0 3px rgba(255,42,109,0.15);
+        }
+
+        .pm-actions {
+            display: flex; gap: 10px; align-items: center;
+            margin-top: 6px;
+        }
+        .pm-actions .btn-primary {
+            flex: 1;
+            padding: 13px 18px;
+            font-size: 15px;
+        }
+        .pm-fav {
+            width: 48px; height: 48px;
+            display: grid; place-items: center;
+            border-radius: 50%;
+            background: #0d0d0d;
+            border: 1px solid #333;
+            color: #fff;
+            font-size: 20px;
+            cursor: pointer;
+            transition: 0.2s;
+            flex-shrink: 0;
+        }
+        .pm-fav:hover { border-color: var(--accent-color); color: var(--accent-color); }
+        .pm-fav.active { color: var(--accent-color); border-color: var(--accent-color); }
+
+        /* Нижняя часть: отзывы */
+        .pm-reviews {
+            padding: 24px;
+            border-top: 1px solid #2a2a2a;
+            background: #0d0d0d;
+        }
+
+        .pm-reviews-title {
+            font-family: "Oswald", sans-serif;
+            font-size: 18px; color: var(--accent-color);
+            margin: 0 0 16px;
+            display: flex; align-items: center; gap: 8px;
+        }
+        .pm-reviews-title::before {
+            content: "★";
+            color: var(--accent-color);
+        }
+
+        .pm-reviews-list {
+            display: flex; flex-direction: column; gap: 10px;
+            margin-bottom: 18px;
+            max-height: 260px;
+            overflow-y: auto;
+            padding-right: 6px;
+        }
+        .pm-reviews-list::-webkit-scrollbar { width: 6px; }
+        .pm-reviews-list::-webkit-scrollbar-track { background: #1a1a1a; border-radius: 3px; }
+        .pm-reviews-list::-webkit-scrollbar-thumb { background: #333; border-radius: 3px; }
+        .pm-reviews-list::-webkit-scrollbar-thumb:hover { background: var(--accent-color); }
+
+        .pm-review {
+            background: #1a1a1a;
+            border: 1px solid #2a2a2a;
+            border-radius: 8px;
+            padding: 12px 14px;
+        }
+        .pm-review-head {
+            display: flex; justify-content: space-between; align-items: center;
+            margin-bottom: 4px; gap: 10px;
+        }
+        .pm-review-name { color: #fff; font-weight: 700; font-size: 13px; }
+        .pm-review-stars {
+            color: #ffb400; font-size: 13px; letter-spacing: 1px;
+            text-shadow: 0 0 8px rgba(255,180,0,0.4);
+        }
+        .pm-review-date { color: #666; font-size: 11px; }
+        .pm-review-text { color: #bbb; font-size: 13px; line-height: 1.55; margin: 4px 0 0; }
+
+        .pm-reviews-empty {
+            color: #666; font-size: 13px; font-style: italic;
+            text-align: center; padding: 20px;
+            background: #1a1a1a; border-radius: 8px;
+            border: 1px dashed #333;
+        }
+
+        .pm-review-form {
+            display: flex; flex-direction: column; gap: 10px;
+            background: #1a1a1a;
+            border: 1px solid #2a2a2a;
+            border-radius: 8px;
+            padding: 14px;
+        }
+        .pm-review-row { display: flex; gap: 10px; }
+        .pm-review-row input,
+        .pm-review-row select,
+        .pm-review-form textarea {
+            padding: 10px 12px;
+            background: #0d0d0d;
+            color: #fff;
+            border: 1px solid #333;
+            border-radius: 6px;
+            font-family: inherit;
+            font-size: 13px;
+            outline: none;
+            transition: border-color 0.2s;
+        }
+        .pm-review-row input { flex: 1; }
+        .pm-review-row select { width: 150px; }
+        .pm-review-form textarea { resize: vertical; min-height: 60px; }
+        .pm-review-row input:focus,
+        .pm-review-row select:focus,
+        .pm-review-form textarea:focus {
+            border-color: var(--accent-color);
+            box-shadow: 0 0 0 3px rgba(255,42,109,0.15);
+        }
+        .pm-review-form button {
+            align-self: flex-start;
+            padding: 9px 18px;
+            font-size: 13px;
+        }
+
+        /* ---------- МОБИЛЬНАЯ ---------- */
         @media (max-width: 768px) {
+            .products-grid { grid-template-columns: repeat(2, 1fr); gap: 10px; }
+            .product-title { font-size: 13px; }
+            .product-price { font-size: 14px; }
+            .pm-top { grid-template-columns: 1fr; }
+            .pm-image-wrap { min-height: 220px; }
+            .pm-image { aspect-ratio: 4 / 3; }
+            .pm-info { padding: 20px 18px; }
+            .pm-title { font-size: 20px; }
+            .pm-reviews { padding: 18px; }
+            .pm-review-row { flex-direction: column; }
+            .pm-review-row select { width: 100%; }
+        }
+        @media (max-width: 400px) {
             .products-grid { grid-template-columns: 1fr; }
-            .product-img { aspect-ratio: 600 / 450; }
-            .filter-select, .filter-input { width: 100%; max-width: none; }
-            .filters { gap: 12px; }
         }
     </style>
 </head>
@@ -100,7 +639,10 @@
 
     <main>
         <section class="catalog container">
-            <h1 class="hero-title page-title">КАТАЛОГ</h1>
+            <!-- HERO -->
+            <div class="catalog-hero">
+                <h1 class="page-title">КАТАЛОГ</h1>
+            </div>
 
             <!-- Навигация по разделам -->
             <nav class="catalog-nav" aria-label="Разделы каталога">
@@ -123,7 +665,7 @@
                 <input type="search" class="filter-input" id="search-input" placeholder="Поиск по названию..." aria-label="Поиск">
             </div>
 
-            <!-- ============ РАЗДЕЛ: КОФЕ ============ -->
+            <!-- РАЗДЕЛ: КОФЕ -->
             <section class="catalog-section" id="coffee">
                 <div class="catalog-section__header">
                     <h2 class="catalog-section__title">Кофе-бар</h2>
@@ -131,7 +673,7 @@
                 <div class="products-grid" id="products-coffee"></div>
             </section>
 
-            <!-- ============ РАЗДЕЛ: МЕРЧ ============ -->
+            <!-- РАЗДЕЛ: МЕРЧ -->
             <section class="catalog-section" id="merch">
                 <div class="catalog-section__header">
                     <h2 class="catalog-section__title">Мерч клуба</h2>
@@ -139,13 +681,60 @@
                 <div class="products-grid" id="products-merch"></div>
             </section>
 
-            <p class="catalog-empty" id="catalog-empty">Ничего не найдено. Первое правило поиска: попробуйте другое слово.</p>
+            <p class="catalog-empty" id="catalog-empty">
+                Ничего не найдено. Первое правило поиска: попробуйте другое слово.
+            </p>
         </section>
     </main>
+
+    <!-- ================= МОДАЛКА ТОВАРА ================= -->
+    <div class="product-modal-overlay" id="product-modal">
+        <div class="product-modal" role="dialog" aria-modal="true" aria-labelledby="pm-title">
+            <button class="pm-close" type="button" id="pm-close" aria-label="Закрыть">×</button>
+
+            <div class="pm-top">
+                <div class="pm-image-wrap">
+                    <img id="pm-image" src="" alt="" class="pm-image">
+                </div>
+                <div class="pm-info">
+                    <span class="pm-category" id="pm-category"></span>
+                    <h2 id="pm-title" class="pm-title"></h2>
+                    <p id="pm-desc" class="pm-desc"></p>
+                    <p id="pm-price" class="pm-price"></p>
+                    <div id="pm-options" class="pm-options"></div>
+                    <div class="pm-actions">
+                        <button type="button" class="btn btn-primary" id="pm-add">В корзину</button>
+                        <button type="button" class="pm-fav" id="pm-fav" aria-pressed="false" aria-label="В избранное">♡</button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="pm-reviews">
+                <h3 class="pm-reviews-title">Отзывы <span id="pm-reviews-count">(0)</span></h3>
+                <div id="pm-reviews-list" class="pm-reviews-list"></div>
+
+                <form id="pm-review-form" class="pm-review-form">
+                    <div class="pm-review-row">
+                        <input type="text" id="pm-review-name" placeholder="Ваше имя" required maxlength="40">
+                        <select id="pm-review-rating" aria-label="Оценка">
+                            <option value="5">★★★★★ Отлично</option>
+                            <option value="4">★★★★☆ Хорошо</option>
+                            <option value="3">★★★☆☆ Нормально</option>
+                            <option value="2">★★☆☆☆ Плохо</option>
+                            <option value="1">★☆☆☆☆ Ужасно</option>
+                        </select>
+                    </div>
+                    <textarea id="pm-review-text" placeholder="Поделитесь впечатлением..." required maxlength="500"></textarea>
+                    <button type="submit" class="btn btn-primary">Оставить отзыв</button>
+                </form>
+            </div>
+        </div>
+    </div>
 
     <script src="products.js"></script>
     <script src="script.js"></script>
     <script src="footer.js"></script>
+    <script src="snow.js"></script>
 
     <script>
         document.addEventListener('DOMContentLoaded', function () {
@@ -162,59 +751,23 @@
             };
             const emptyMsg = document.getElementById('catalog-empty');
 
-            // Данные берём один раз: из localStorage (правки админа) или из products.js
             const products = getProducts().filter(p => p.active);
-            
-           function cardHtml(p) {
-    const isCoffee = p.category === 'coffee';
 
-    const isClothing = p.category === 'merch' && (
-        p.title.toLowerCase().includes('футболка') ||
-        p.title.toLowerCase().includes('худи') ||
-        p.title.toLowerCase().includes('шоппер')
-    );
-
-    return `
-    <article class="product-card" data-category="${p.category}" data-price="${p.price}" data-popular="${p.popularity || 0}">
-        ${productImgHtml(p)}
-        <button class="fav-btn" type="button" data-id="${p.id}" aria-pressed="false" aria-label="В избранное">♡</button>
-        <div class="product-body">
-            <h3 class="product-title">${escapeHtml(p.title)}</h3>
-            <p class="product-desc">${escapeHtml(p.description || '')}</p>
-
-            ${isCoffee ? `
-            <div class="product-options" style="display: flex; flex-direction: column; gap: 8px; margin: 10px 0;">
-                <select class="milk-select" style="width: 100%; padding: 8px; background: #111; color: #fff; border: 1px solid #444; border-radius: 4px; outline: none; font-size: 13px;">
-                    <option value="Обычное">Молоко: Обычное (0₽)</option>
-                    <option value="Миндальное">Молоко: Миндальное (+50₽)</option>
-                    <option value="Овсяное">Молоко: Овсяное (+50₽)</option>
-                    <option value="Без молока">Без молока (0₽)</option>
-                </select>
-                <select class="syrup-select" style="width: 100%; padding: 8px; background: #111; color: #fff; border: 1px solid #444; border-radius: 4px; outline: none; font-size: 13px;">
-                    <option value="Без сиропа">Сироп: Без сиропа (0₽)</option>
-                    <option value="Ваниль">Сироп: Ваниль (+40₽)</option>
-                    <option value="Карамель">Сироп: Карамель (+40₽)</option>
-                </select>
-            </div>` : ''}
-
-            ${isClothing ? `
-            <div class="product-options" style="display: flex; flex-direction: column; gap: 8px; margin: 10px 0;">
-                <select class="size-select" style="width: 100%; padding: 8px; background: #111; color: #fff; border: 1px solid #444; border-radius: 4px; outline: none; font-size: 13px;">
-                    <option value="S">Размер: S</option>
-                    <option value="M">Размер: M</option>
-                    <option value="L">Размер: L</option>
-                    <option value="XL">Размер: XL</option>
-                    <option value="XXL">Размер: XXL</option>
-                </select>
-            </div>` : ''}
-
-            <div class="product-footer">
-                <p class="product-price">${Number(p.price) || 0} ₽</p>
-                <button class="btn btn-primary add-to-cart">В корзину</button>
-            </div>
-        </div>
-    </article>`;
-}
+            // ---------- КАРТОЧКА В СЕТКЕ (компактная) ----------
+            function cardHtml(p) {
+                return `
+                <article class="product-card" data-id="${p.id}" data-category="${p.category}" data-price="${p.price}" data-popular="${p.popularity || 0}">
+                    ${productImgHtml(p)}
+                    <button class="fav-btn" type="button" data-id="${p.id}" aria-pressed="false" aria-label="В избранное">♡</button>
+                    <div class="product-body">
+                        <h3 class="product-title">${escapeHtml(p.title)}</h3>
+                        <p class="product-desc">${escapeHtml(p.description || '')}</p>
+                        <div class="product-footer">
+                            <p class="product-price">${Number(p.price) || 0} ₽</p>
+                            <button class="btn btn-primary add-to-cart">В корзину</button>
+                        </div>
+                    </div>
+                </article>`;
             }
 
             function sortFn(a, b) {
@@ -223,6 +776,16 @@
                 if (sort === 'price-desc') return b.price - a.price;
                 return (b.popularity || 0) - (a.popularity || 0);
             }
+
+            // Анимация появления
+            const observer = new IntersectionObserver((entries) => {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting) {
+                        entry.target.classList.add('visible');
+                        observer.unobserve(entry.target);
+                    }
+                });
+            }, { threshold: 0.1 });
 
             function updateCatalog() {
                 const category = categorySelect.value;
@@ -239,20 +802,121 @@
                     grids[cat].innerHTML = items.map(cardHtml).join('');
                     sections[cat].style.display = items.length ? '' : 'none';
                     totalVisible += items.length;
+
+                    grids[cat].querySelectorAll('.product-card').forEach((card, i) => {
+                        card.style.transitionDelay = (i * 0.03) + 's';
+                        observer.observe(card);
+                    });
                 });
 
                 emptyMsg.style.display = totalVisible ? 'none' : 'block';
-                syncFavButtons(); // Обновляем сердечки после перерисовки
+                syncFavButtons();
             }
 
             categorySelect.addEventListener('change', updateCatalog);
             sortSelect.addEventListener('change', updateCatalog);
             searchInput.addEventListener('input', updateCatalog);
-            
-            // Первичная отрисовка
             updateCatalog();
-        });
-    </script>
-</body>
-</html>
 
+            /* ================= МОДАЛКА ТОВАРА ================= */
+            const modal = document.getElementById('product-modal');
+            const pmImage = document.getElementById('pm-image');
+            const pmTitle = document.getElementById('pm-title');
+            const pmDesc = document.getElementById('pm-desc');
+            const pmPrice = document.getElementById('pm-price');
+            const pmCategory = document.getElementById('pm-category');
+            const pmOptions = document.getElementById('pm-options');
+            const pmAdd = document.getElementById('pm-add');
+            const pmFav = document.getElementById('pm-fav');
+            const pmClose = document.getElementById('pm-close');
+            const reviewsList = document.getElementById('pm-reviews-list');
+            const reviewsCount = document.getElementById('pm-reviews-count');
+            const reviewForm = document.getElementById('pm-review-form');
+
+            let currentProduct = null;
+
+            // ---------- Отзывы ----------
+            function getReviews(productId) {
+                const all = JSON.parse(localStorage.getItem('product_reviews') || '{}');
+                return all[productId] || [];
+            }
+
+            function saveReviews(productId, list) {
+                const all = JSON.parse(localStorage.getItem('product_reviews') || '{}');
+                all[productId] = list;
+                localStorage.setItem('product_reviews', JSON.stringify(all));
+            }
+
+            function stars(n) {
+                return '★'.repeat(n) + '☆'.repeat(5 - n);
+            }
+
+            function renderReviews(productId) {
+                const reviews = getReviews(productId);
+                reviewsCount.textContent = `(${reviews.length})`;
+
+                if (!reviews.length) {
+                    reviewsList.innerHTML = '<p class="pm-reviews-empty">Пока никто не оставил отзыв. Будьте первым!</p>';
+                    return;
+                }
+
+                reviewsList.innerHTML = reviews.map(r => `
+                    <div class="pm-review">
+                        <div class="pm-review-head">
+                            <span class="pm-review-name">${escapeHtml(r.name)}</span>
+                            <span class="pm-review-stars">${stars(r.rating)}</span>
+                        </div>
+                        <div class="pm-review-date">${new Date(r.createdAt).toLocaleDateString('ru-RU')}</div>
+                        <p class="pm-review-text">${escapeHtml(r.text)}</p>
+                    </div>
+                `).join('');
+            }
+
+            // ---------- Открытие модалки ----------
+            function openProductModal(product) {
+                currentProduct = product;
+
+                pmImage.src = product.imageUrl || '';
+                pmImage.alt = product.title;
+                pmTitle.textContent = product.title;
+                pmDesc.textContent = product.description || '';
+                pmPrice.textContent = `${Number(product.price) || 0} ₽`;
+                pmCategory.textContent = product.category === 'coffee' ? '☕ Кофе' : '👕 Мерч';
+
+                // Опции
+                const isCoffee = product.category === 'coffee';
+                const isClothing = product.category === 'merch' && (
+                    product.title.toLowerCase().includes('футболка') ||
+                    product.title.toLowerCase().includes('худи') ||
+                    product.title.toLowerCase().includes('шоппер')
+                );
+
+                let optionsHtml = '';
+                if (isCoffee) {
+                    optionsHtml += `
+                        <select class="milk-select" id="pm-milk">
+                            <option value="Обычное">Молоко: Обычное (0₽)</option>
+                            <option value="Миндальное">Молоко: Миндальное (+50₽)</option>
+                            <option value="Овсяное">Молоко: Овсяное (+50₽)</option>
+                            <option value="Без молока">Без молока (0₽)</option>
+                        </select>
+                        <select class="syrup-select" id="pm-syrup">
+                            <option value="Без сиропа">Сироп: Без сиропа (0₽)</option>
+                            <option value="Ваниль">Сироп: Ваниль (+40₽)</option>
+                            <option value="Карамель">Сироп: Карамель (+40₽)</option>
+                        </select>`;
+                }
+                if (isClothing) {
+                    optionsHtml += `
+                        <select class="size-select" id="pm-size">
+                            <option value="S">Размер: S</option>
+                            <option value="M">Размер: M</option>
+                            <option value="L">Размер: L</option>
+                            <option value="XL">Размер: XL</option>
+                            <option value="XXL">Размер: XXL</option>
+                        </select>`;
+                }
+                pmOptions.innerHTML = optionsHtml;
+
+                // Избранное
+                const favs = (typeof getFavorites === 'function') ? getF
