@@ -649,3 +649,11 @@ body > main > .container:last-of-type {
     margin-top: 0;
     padding-top: 24px;   /* было 48px */
 }
+
+body {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+}
+main { flex: 1; }
+.footer { margin-top: auto; }
