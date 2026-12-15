@@ -22,6 +22,16 @@ const DEFAULT_PRODUCTS = [
     { id: 10, title: 'Худи "Fight Club"', price: 3500, category: 'merch', popularity: 7, active: true, description: 'Хлопок 50%, Полиэстер 50%, чёрный', imageUrl: 'hoodie.svg', ingredients: 'Хлопок, полиэстер.', reviews: [] },
     { id: 11, title: 'Шоппер "Проект Разгром"', price: 600, category: 'merch', popularity: 6, active: true, description: 'Холщовая сумка', imageUrl: 'shopper.svg', ingredients: 'Плотный холст.', reviews: [] },
     { id: 12, title: 'Стикерпак "Мыло"', price: 200, category: 'merch', popularity: 5, active: true, description: 'Набор стикеров', imageUrl: 'stickers.svg', ingredients: 'Винил.', reviews: [] }
+{ 
+    id: 13, 
+    title: 'Какао с маршмеллоу', 
+    price: 280, 
+    category: 'coffee', 
+    popularity: 11, 
+    active: true, 
+    description: 'Сезонный напиток: горячее какао с нежным маршмеллоу', 
+    imageUrl: 'cocoa.svg' 
+}
 ];
 
 function getProducts() {
