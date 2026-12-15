@@ -4,6 +4,8 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Оформление заказа | Бойцовский клуб</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Oswald:wght@400;700&family=Roboto:wght@400;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="style.css">
     <style>
@@ -20,23 +22,25 @@
         .pay-panel { display: none; margin: 0 0 14px; padding: 16px; background: #141414; border-radius: 4px; }
         .pay-panel.active { display: block; }
         .hint { font-size: 12px; color: var(--text-muted); margin-top: 6px; }
-        .sum-row { display: flex; justify-content: space-between; padding: 6px 0; font-size: 15px; }
-        .sum-total { border-top: 2px solid var(--accent-color); margin-top: 10px; padding-top: 12px; font-family: var(--font-heading); font-size: 24px; }
+        .sum-row { display: flex; justify-content: space-between; padding: 6px 0; font-size: 14px; color: #ccc; }
+        .sum-row .options { font-size: 12px; color: #888; display: block; }
+        .sum-total { border-top: 2px solid var(--accent-color); margin-top: 10px; padding-top: 12px; font-family: var(--font-heading); font-size: 22px; color: #fff; }
         .sum-total span:last-child { color: var(--accent-color); }
         .form-error { color: #ff6b6b; font-size: 14px; margin-bottom: 12px; }
-        #sbp-box, #success-box { display: none; max-width: 480px; margin: 60px auto; text-align: center; }
-        #qr svg { width: 220px; height: 220px; background: #fff; padding: 10px; border-radius: 4px; }
+        #success-box { display: none; max-width: 480px; margin: 60px auto; text-align: center; background: var(--card-bg); padding: 40px; border: 1px solid var(--accent-color); border-radius: 8px; }
         .actions { display: flex; gap: 10px; justify-content: center; margin-top: 18px; flex-wrap: wrap; }
         @media (max-width: 860px) { .checkout { grid-template-columns: 1fr; } .row { grid-template-columns: 1fr; } }
     </style>
 </head>
 <body>
+
     <header class="header">
         <div class="container header-inner">
             <a href="index.html" class="logo">FIGHT CLUB COFFEE</a>
             <nav class="nav" id="nav">
                 <a href="index.html" class="nav-link">Главная</a>
                 <a href="catalog.html" class="nav-link">Каталог</a>
+                <a href="favorites.html" class="nav-link">Избранное</a>
                 <a href="faq.html" class="nav-link">FAQ</a>
                 <a href="about.html" class="nav-link">О нас</a>
                 <a href="login.html" class="nav-link" id="auth-link">Вход</a>
@@ -77,16 +81,13 @@
                             <div class="field"><label>Срок действия</label><input id="card-exp" inputmode="numeric" placeholder="ММ/ГГ" autocomplete="off"></div>
                             <div class="field"><label>CVC/CVV</label><input id="card-cvc" type="password" inputmode="numeric" maxlength="3" placeholder="•••" autocomplete="off"></div>
                         </div>
-                        <p class="hint">Демо-режим: реальные платежи не проводятся, данные карты нигде не сохраняются. Тестовая карта: 4242 4242 4242 4242, любой будущий срок, любой CVC.</p>
+                        <p class="hint">Демо-режим: реальные платежи не проводятся. Тестовая карта: 4242 4242 4242 4242, любой будущий срок, любой CVC.</p>
                     </div>
 
                     <label class="pay-option"><input type="radio" name="pay" value="cash"> Наличными курьеру при получении</label>
                     <div class="pay-panel" id="panel-cash">
                         <div class="field"><label>Подготовить сдачу с суммы (необязательно)</label><input id="cash-change" type="number" min="0" placeholder="Например, 2000"></div>
                     </div>
-
-                    <label class="pay-option"><input type="radio" name="pay" value="sbp"> Система быстрых платежей (СБП)</label>
-                    <div class="pay-panel" id="panel-sbp"><p class="hint" style="margin:0">После подтверждения заказа вы увидите QR-код для оплаты в приложении вашего банка.</p></div>
                 </div>
             </div>
 
@@ -100,37 +101,43 @@
             </aside>
         </form>
 
-        <div id="sbp-box" class="box">
-            <h2>Оплата по СБП</h2>
-            <p>Заказ <strong id="sbp-id"></strong> на сумму <strong id="sbp-sum"></strong></p>
-            <div id="qr" style="margin:18px 0"></div>
-            <p class="hint">Откройте приложение банка → «Оплата по QR». Это демо: QR-код не настоящий.</p>
+        <div id="success-box">
+            <h2 id="ok-title" style="color: var(--accent-color); margin-bottom: 15px;">Заказ оформлен!</h2>
+            <p id="ok-text" style="margin:10px 0; color: #fff; font-size: 18px;"></p>
+            <p style="color: #aaa; margin-bottom: 20px;">Мы свяжемся с вами в ближайшее время.</p>
             <div class="actions">
-                <button class="btn btn-primary" id="sbp-paid">Я ОПЛАТИЛ(А)</button>
-                <a class="btn" style="background:#444" href="profile.html">Оплатить позже</a>
-            </div>
-        </div>
-
-        <div id="success-box" class="box">
-            <h2 id="ok-title">Заказ оформлен!</h2>
-            <p id="ok-text" style="margin:10px 0"></p>
-            <div class="actions">
-                <a class="btn btn-primary" href="profile.html">Мои заказы</a>
+                <a class="btn btn-primary" href="index.html">На главную</a>
                 <a class="btn" style="background:#444" href="catalog.html">В каталог</a>
             </div>
         </div>
     </main>
 
-    <footer class="footer"><div class="container"><p>&copy; 2026 Fight Club Coffee. Учебный проект.</p></div></footer>
-
+    <script src="products.js"></script>
     <script src="script.js"></script>
-    <script src="account.js"></script>
+    <script src="footer.js"></script>
+
     <script>
         const $ = id => document.getElementById(id);
-        const user = requireAuth();
-        const cart = getCart();
-        if (user && !cart.length) location.replace('cart.html');
-        if (user && cart.length) init();
+        
+        // НЕ требуем авторизацию! Берем текущего пользователя, если он есть
+        let currentUser = null;
+        try {
+            const email = localStorage.getItem('currentUser');
+            if (email) {
+                const allProfiles = JSON.parse(localStorage.getItem('fightclub_profiles') || '{}');
+                currentUser = allProfiles[email] || { name: '', phone: '', email: email };
+            }
+        } catch (e) {}
+
+        // Читаем корзину
+        const cart = readJSON('cart', []);
+        
+        // Если корзина пуста — отправляем в корзину
+        if (!cart || !cart.length) {
+            location.replace('cart.html');
+        } else {
+            init();
+        }
 
         function luhn(num) {
             let sum = 0, alt = false;
@@ -141,20 +148,32 @@
         }
 
         function init() {
-            const subtotal = cart.reduce((s, i) => s + i.price * i.qty, 0);
-            const delivery = deliveryFor(subtotal), total = subtotal + delivery;
+            const subtotal = cart.reduce((s, i) => s + (Number(i.price) || 0) * (Number(i.qty) || 1), 0);
+            const delivery = subtotal >= 1500 ? 0 : 200;
+            const total = subtotal + delivery;
 
+            // Выводим состав заказа с учетом опций
             $('summary').innerHTML =
-                cart.map(i => `<div class="sum-row"><span>${escapeHtml(i.title)} × ${i.qty}</span><span>${money(i.price * i.qty)}</span></div>`).join('') +
-                `<div class="sum-row"><span>Товары</span><span>${money(subtotal)}</span></div>` +
-                `<div class="sum-row"><span>Доставка ${delivery ? '' : '(бесплатно от ' + money(FREE_DELIVERY_FROM) + ')'}</span><span>${money(delivery)}</span></div>` +
-                `<div class="sum-row sum-total"><span>Итого</span><span>${money(total)}</span></div>`;
+                cart.map(i => {
+                    let opts = [];
+                    if (i.milk && i.milk !== 'Обычное' && i.milk !== 'Без молока') opts.push('Молоко: ' + i.milk);
+                    if (i.syrup && i.syrup !== 'Без сиропа') opts.push('Сироп: ' + i.syrup);
+                    if (i.size) opts.push('Размер: ' + i.size);
+                    
+                    return `<div class="sum-row">
+                        <span>${escapeHtml(i.title)} × ${i.qty} ${opts.length ? `<span class="options">${opts.join(', ')}</span>` : ''}</span>
+                        <span>${((Number(i.price) || 0) * (Number(i.qty) || 1))} ₽</span>
+                    </div>`;
+                }).join('') +
+                `<div class="sum-row"><span>Товары</span><span>${subtotal} ₽</span></div>` +
+                `<div class="sum-row"><span>Доставка ${delivery ? '' : '(бесплатно от 1500 ₽)'}</span><span>${delivery} ₽</span></div>` +
+                `<div class="sum-row sum-total"><span>Итого</span><span>${total} ₽</span></div>`;
 
-            // Подставляем сохранённые данные
-            const a = user.address || {};
-            $('c-name').value = user.name || ''; $('c-phone').value = user.phone || '';
-            if (a.city) $('c-city').value = a.city;
-            $('c-street').value = a.street || ''; $('c-house').value = a.house || ''; $('c-flat').value = a.flat || '';
+            // Подставляем сохранённые данные, если пользователь вошел
+            if (currentUser) {
+                $('c-name').value = currentUser.name || '';
+                $('c-phone').value = currentUser.phone || '';
+            }
 
             // Переключение способов оплаты
             document.querySelectorAll('input[name=pay]').forEach(r => r.addEventListener('change', () => {
@@ -180,7 +199,7 @@
                     if (!m || +m[1] < 1 || +m[1] > 12 || new Date(2000 + +m[2], +m[1], 1) <= new Date()) return 'Неверный или истёкший срок действия карты';
                     if ($('card-cvc').value.length !== 3) return 'Введите CVC (3 цифры)';
                 }
-                if (method === 'cash' && $('cash-change').value && +$('cash-change').value < total) return 'Сумма для сдачи должна быть не меньше ' + money(total);
+                if (method === 'cash' && $('cash-change').value && +$('cash-change').value < total) return 'Сумма для сдачи должна быть не меньше ' + total + ' ₽';
                 return '';
             }
 
@@ -194,54 +213,40 @@
                 const btn = $('submit-btn'); btn.disabled = true; btn.textContent = 'ОБРАБОТКА...';
                 if (method === 'card') await new Promise(r => setTimeout(r, 1200)); // имитация банка
 
-                const address = { city: $('c-city').value.trim(), street: $('c-street').value.trim(), house: $('c-house').value.trim(), flat: $('c-flat').value.trim() };
-                const order = createOrder({
-                    email: user.email, name: $('c-name').value.trim(), phone: $('c-phone').value.trim(),
-                    address, comment: $('c-comment').value.trim(),
-                    items: cart, subtotal, delivery, total, payMethod: method,
-                    paid: method === 'card', paidAt: method === 'card' ? Date.now() : null,
-                    cardLast4: method === 'card' ? $('card-number').value.replace(/\s/g, '').slice(-4) : null, // номер карты НЕ сохраняем
-                    changeFrom: method === 'cash' && $('cash-change').value ? +$('cash-change').value : null
-                });
-                updateUser({ name: order.name, phone: order.phone, address });
-                localStorage.removeItem('cart'); updateCartCount();
+                const orderNum = 'FC-' + String(Date.now()).slice(-6);
+                const order = {
+                    number: orderNum,
+                    date: new Date().toISOString(),
+                    items: cart,
+                    subtotal: subtotal,
+                    delivery: delivery,
+                    total: total,
+                    name: $('c-name').value.trim(),
+                    phone: $('c-phone').value.trim(),
+                    address: $('c-city').value.trim() + ', ' + $('c-street').value.trim() + ', д. ' + $('c-house').value.trim() + ($('c-flat').value.trim() ? ', кв. ' + $('c-flat').value.trim() : ''),
+                    comment: $('c-comment').value.trim(),
+                    payment: method,
+                    status: 'В доставке'
+                };
 
+                // Сохраняем заказ в localStorage (для истории)
+                const owner = localStorage.getItem('currentUser') || 'guest';
+                const allOrders = readJSON('fightclub_orders', {});
+                if (!allOrders[owner]) allOrders[owner] = [];
+                allOrders[owner].unshift(order);
+                localStorage.setItem('fightclub_orders', JSON.stringify(allOrders));
+
+                // Очищаем корзину
+                localStorage.removeItem('cart');
+                if (typeof updateCartCount === 'function') updateCartCount();
+
+                // Показываем успех
                 $('checkout-form').style.display = 'none';
-                method === 'sbp' ? showSbp(order) : showSuccess(order);
+                $('ok-title').textContent = `Заказ #${orderNum} оформлен!`;
+                $('ok-text').textContent = `Сумма: ${total} ₽. Способ оплаты: ${method === 'card' ? 'Картой' : 'Наличными курьеру'}.`;
+                $('success-box').style.display = 'block';
             });
-        }
-
-        // Псевдо-QR (демо): сетка 21×21 из id заказа + 3 угловых маркера
-        function fakeQr(seed) {
-            let s = seed * 9301 + 49297, cells = '';
-            const finder = (x, y) => (x < 7 && y < 7) || (x > 13 && y < 7) || (x < 7 && y > 13);
-            for (let y = 0; y < 21; y++) for (let x = 0; x < 21; x++) {
-                let on;
-                if (finder(x, y)) { const fx = x % 14, fy = y % 14; on = fx === 0 || fx === 6 || fy === 0 || fy === 6 || (fx > 1 && fx < 5 && fy > 1 && fy < 5); }
-                else { s = (s * 233280 + 49297) % 2147483647; on = s % 2 === 0; }
-                if (on) cells += `<rect x="${x}" y="${y}" width="1" height="1"/>`;
-            }
-            return `<svg viewBox="0 0 21 21" shape-rendering="crispEdges" fill="#000">${cells}</svg>`;
-        }
-
-        function showSbp(order) {
-            $('sbp-id').textContent = '#' + order.id; $('sbp-sum').textContent = money(order.total);
-            $('qr').innerHTML = fakeQr(order.id); $('sbp-box').style.display = 'block';
-            $('sbp-paid').onclick = () => { patchOrder(order.id, { paid: true, paidAt: Date.now() }); $('sbp-box').style.display = 'none'; showSuccess(order, true); };
-        }
-
-        function showSuccess(order, sbpPaid) {
-            const t = {
-                card: `Оплата картой •••• ${order.cardLast4} прошла успешно.`,
-                sbp: 'Оплата по СБП подтверждена.',
-                cash: 'Оплата наличными курьеру при получении: ' + money(order.total) + '.'
-            }[order.payMethod];
-            $('ok-title').textContent = `Заказ #${order.id} оформлен!`;
-            $('ok-text').textContent = t + ' Статус заказа можно отслеживать в личном кабинете.';
-            $('success-box').style.display = 'block';
         }
     </script>
 </body>
 </html>
-
-
