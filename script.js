@@ -385,7 +385,7 @@ document.addEventListener('DOMContentLoaded', function () {
     }
 })();
 
-// --- 9. МОДАЛЬНОЕ ОКНО КАРТОЧКИ ТОВАРА (ОДНО) ---
+// --- 9. МОДАЛЬНОЕ ОКНО КАРТОЧКИ ТОВАРА (как WB) ---
 (function () {
     if (document.getElementById('product-modal-overlay')) return;
 
@@ -394,53 +394,232 @@ document.addEventListener('DOMContentLoaded', function () {
     overlay.className = 'product-modal-overlay';
     overlay.innerHTML = `
         <div class="product-modal" role="dialog" aria-modal="true">
-            <button class="product-modal__close" id="product-modal-close" aria-label="Закрыть">×</button>
-            <div id="product-modal-content"></div>
+            <button class="pm-close" id="pm-close" aria-label="Закрыть">×</button>
+            <div id="pm-content"></div>
         </div>
     `;
     document.body.appendChild(overlay);
 
+    const pmClose = document.getElementById('pm-close');
+    const pmContent = document.getElementById('pm-content');
+
+    let currentProductId = null;
+
     function closeModal() {
         overlay.classList.remove('open');
+        document.body.style.overflow = '';
+        currentProductId = null;
     }
 
-    overlay.addEventListener('click', function (e) {
+    overlay.addEventListener('click', e => {
         if (e.target === overlay) closeModal();
     });
-    document.getElementById('product-modal-close').addEventListener('click', closeModal);
-    document.addEventListener('keydown', function (e) {
+    pmClose.addEventListener('click', closeModal);
+    document.addEventListener('keydown', e => {
         if (e.key === 'Escape' && overlay.classList.contains('open')) closeModal();
     });
 
+    /* --- Отзывы --- */
+    function getReviews(productId) {
+        const all = readJSON('product_reviews', {});
+        return Array.isArray(all[productId]) ? all[productId] : [];
+    }
+
+    function saveReviews(productId, list) {
+        const all = readJSON('product_reviews', {});
+        all[productId] = list;
+        localStorage.setItem('product_reviews', JSON.stringify(all));
+    }
+
+    function stars(n) {
+        return '★'.repeat(n) + '☆'.repeat(5 - n);
+    }
+
+    function renderReviews(productId) {
+        const list = document.getElementById('pm-reviews-list');
+        if (!list) return;
+        const reviews = getReviews(productId);
+
+        if (!reviews.length) {
+            list.innerHTML = '<p class="pm-reviews-empty">Пока нет отзывов. Будьте первым!</p>';
+            return;
+        }
+
+        list.innerHTML = reviews.map(r => `
+            <div class="pm-review">
+                <div class="pm-review-head">
+                    <span class="pm-review-name">${escapeHtml(r.name)}</span>
+                    <span class="pm-review-stars">${stars(r.rating)}</span>
+                </div>
+                <div class="pm-review-date">${new Date(r.createdAt).toLocaleDateString('ru-RU')}</div>
+                <p class="pm-review-text">${escapeHtml(r.text)}</p>
+            </div>
+        `).join('');
+    }
+
+    function openProductModal(product) {
+        currentProductId = Number(product.id);
+
+        const isCoffee = product.category === 'coffee';
+        const isClothing = product.category === 'merch' && (
+            product.title.toLowerCase().includes('футболка') ||
+            product.title.toLowerCase().includes('худи') ||
+            product.title.toLowerCase().includes('шоппер')
+        );
+
+        let optionsHtml = '';
+        if (isCoffee) {
+            optionsHtml = `
+                <select id="pm-milk" class="milk-select">
+                    <option value="Обычное">Молоко: Обычное (0₽)</option>
+                    <option value="Миндальное">Молоко: Миндальное (+50₽)</option>
+                    <option value="Овсяное">Молоко: Овсяное (+50₽)</option>
+                    <option value="Без молока">Без молока (0₽)</option>
+                </select>
+                <select id="pm-syrup" class="syrup-select">
+                    <option value="Без сиропа">Сироп: Без сиропа (0₽)</option>
+                    <option value="Ваниль">Сироп: Ваниль (+40₽)</option>
+                    <option value="Карамель">Сироп: Карамель (+40₽)</option>
+                </select>`;
+        }
+        if (isClothing) {
+            optionsHtml = `
+                <select id="pm-size" class="size-select">
+                    <option value="S">Размер: S</option>
+                    <option value="M">Размер: M</option>
+                    <option value="L">Размер: L</option>
+                    <option value="XL">Размер: XL</option>
+                    <option value="XXL">Размер: XXL</option>
+                </select>`;
+        }
+
+        const isFav = getFavorites().includes(Number(product.id));
+
+        pmContent.innerHTML = `
+            <div class="pm-layout">
+                <img class="pm-image" src="${escapeHtml(product.imageUrl || '')}" alt="${escapeHtml(product.title)}">
+                <div class="pm-content">
+                    <h2 class="pm-title">${escapeHtml(product.title)}</h2>
+                    <p class="pm-desc">${escapeHtml(product.description || '')}</p>
+                    <p class="pm-price">${Number(product.price) || 0} ₽</p>
+                    <div class="pm-options">${optionsHtml}</div>
+                    <div class="pm-actions">
+                        <button class="btn btn-primary" id="pm-add">В корзину</button>
+                        <button class="pm-fav ${isFav ? 'active' : ''}" id="pm-fav" aria-pressed="${isFav}">${isFav ? '♥' : '♡'}</button>
+                    </div>
+                </div>
+            </div>
+            <div class="pm-reviews">
+                <h3 class="pm-reviews-title">Отзывы</h3>
+                <div class="pm-reviews-list" id="pm-reviews-list"></div>
+                <form class="pm-review-form" id="pm-review-form">
+                    <div class="pm-review-row">
+                        <input type="text" id="pm-review-name" placeholder="Ваше имя" required>
+                        <select id="pm-review-rating">
+                            <option value="5">★★★★★</option>
+                            <option value="4">★★★★☆</option>
+                            <option value="3">★★★☆☆</option>
+                            <option value="2">★★☆☆☆</option>
+                            <option value="1">★☆☆☆☆</option>
+                        </select>
+                    </div>
+                    <textarea id="pm-review-text" placeholder="Ваш отзыв..." required></textarea>
+                    <button class="btn btn-primary" type="submit" style="font-size:14px;padding:8px 14px;">Оставить отзыв</button>
+                </form>
+            </div>
+        `;
+
+        renderReviews(product.id);
+
+        /* Добавление в корзину */
+        document.getElementById('pm-add').addEventListener('click', function () {
+            const milkSel = document.getElementById('pm-milk');
+            const syrupSel = document.getElementById('pm-syrup');
+            const sizeSel = document.getElementById('pm-size');
+
+            let finalTitle = product.title;
+            let finalPrice = Number(product.price) || 0;
+            let milk = '', syrup = '', size = '';
+
+            if (milkSel) {
+                milk = milkSel.value;
+                if (milk === 'Миндальное' || milk === 'Овсяное') finalPrice += 50;
+                if (milk !== 'Обычное' && milk !== 'Без молока') finalTitle += ` (${milk})`;
+            }
+            if (syrupSel) {
+                syrup = syrupSel.value;
+                if (syrup === 'Ваниль' || syrup === 'Карамель') finalPrice += 40;
+                if (syrup !== 'Без сиропа') finalTitle += ` (${syrup})`;
+            }
+            if (sizeSel) {
+                size = sizeSel.value;
+                finalTitle += ` [${size}]`;
+            }
+
+            const cart = readJSON('cart', []);
+            const safeCart = Array.isArray(cart) ? cart : [];
+            const existing = safeCart.find(i =>
+                i.title === finalTitle &&
+                Number(i.price) === finalPrice &&
+                i.milk === milk &&
+                i.syrup === syrup &&
+                i.size === size
+            );
+            if (existing) existing.qty = (Number(existing.qty) || 0) + 1;
+            else safeCart.push({ title: finalTitle, price: finalPrice, img: product.imageUrl || '', qty: 1, milk, syrup, size });
+
+            localStorage.setItem('cart', JSON.stringify(safeCart));
+            updateCartCount();
+
+            this.textContent = 'Добавлено!';
+            this.style.backgroundColor = '#4CAF50';
+            setTimeout(() => {
+                this.textContent = 'В корзину';
+                this.style.backgroundColor = '';
+            }, 1000);
+        });
+
+        /* Избранное */
+        document.getElementById('pm-fav').addEventListener('click', function () {
+            toggleFavorite(product.id);
+            const isFavNow = isFavorite(product.id);
+            this.textContent = isFavNow ? '♥' : '♡';
+            this.classList.toggle('active', isFavNow);
+            this.setAttribute('aria-pressed', String(isFavNow));
+        });
+
+        /* Форма отзыва */
+        document.getElementById('pm-review-form').addEventListener('submit', function (e) {
+            e.preventDefault();
+            const name = document.getElementById('pm-review-name').value.trim();
+            const rating = parseInt(document.getElementById('pm-review-rating').value, 10);
+            const text = document.getElementById('pm-review-text').value.trim();
+            if (!name || !text) return;
+
+            const reviews = getReviews(product.id);
+            reviews.unshift({ name, rating, text, createdAt: new Date().toISOString() });
+            saveReviews(product.id, reviews);
+
+            this.reset();
+            renderReviews(product.id);
+        });
+
+        overlay.classList.add('open');
+        document.body.style.overflow = 'hidden';
+    }
+
+    /* Открытие при клике на карточку товара (не только на картинку) */
     document.addEventListener('click', function (e) {
-        const img = e.target.closest('.product-img');
-        if (!img) return;
-        const card = img.closest('.product-card');
+        const card = e.target.closest('.product-card');
         if (!card) return;
 
-        const title = card.querySelector('.product-title')?.textContent || '';
-        const price = card.querySelector('.product-price')?.textContent || '';
-        const desc = card.querySelector('.product-desc')?.textContent || '';
+        // Игнорируем клики по кнопкам и селектам, чтобы не мешать корзине/избранному
+        if (e.target.closest('.add-to-cart, .fav-btn, select, button, a, input')) return;
 
-        const reviews = [
-            { author: 'Тайлер Дёрден', text: 'Первый глоток — и ты уже в клубе.' },
-            { author: 'Марла Сингер', text: 'Брала с овсяным молоком, вкус нежный.' }
-        ];
+        const id = card.querySelector('.fav-btn')?.dataset.id;
+        if (!id) return;
 
-        const content = document.getElementById('product-modal-content');
-        content.innerHTML = `
-            <img class="product-modal__img" src="${img.getAttribute('src')}" alt="${escapeHtml(title)}">
-            <h2 class="product-modal__title">${escapeHtml(title)}</h2>
-            <p class="product-modal__desc">${escapeHtml(desc)}</p>
-            <p class="product-modal__price">${escapeHtml(price)}</p>
-            <h3 class="product-modal__reviews-title">Отзывы</h3>
-            ${reviews.map(r => `
-                <div class="review-item">
-                    <strong>${escapeHtml(r.author)}:</strong>
-                    <p>${escapeHtml(r.text)}</p>
-                </div>
-            `).join('')}
-        `;
-        overlay.classList.add('open');
+        const product = getProducts().find(p => String(p.id) === String(id));
+        if (product) openProductModal(product);
     });
 })();
