@@ -6,6 +6,269 @@
     <title>Избранное | Бойцовский клуб</title>
     <link href="https://fonts.googleapis.com/css2?family=Oswald:wght@400;700&family=Roboto:wght@400;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="style.css">
+
+    <style>
+        /* ================= ДЕКОР ИЗБРАННОГО ================= */
+        body { background: #0d0d0d; }
+
+        body::before {
+            content: "";
+            position: fixed;
+            top: 0; left: 0; right: 0;
+            height: 3px;
+            background: linear-gradient(90deg, transparent, var(--accent-color), transparent);
+            z-index: 999;
+        }
+
+        body::after {
+            content: "";
+            position: fixed;
+            inset: 0;
+            background:
+                radial-gradient(circle at 15% 20%, rgba(255,42,109,0.1), transparent 45%),
+                radial-gradient(circle at 85% 80%, rgba(255,42,109,0.08), transparent 50%);
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        header, main, footer { position: relative; z-index: 1; }
+
+        /* ---------- HERO ---------- */
+        .fav-hero {
+            position: relative;
+            padding: 60px 0 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-end;
+            gap: 20px;
+            flex-wrap: wrap;
+        }
+
+        .fav-hero::after {
+            content: "";
+            position: absolute;
+            inset: 0;
+            background-image:
+                linear-gradient(rgba(255,255,255,0.03) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(255,255,255,0.03) 1px, transparent 1px);
+            background-size: 60px 60px;
+            mask-image: radial-gradient(circle at 30% 50%, black 20%, transparent 75%);
+            -webkit-mask-image: radial-gradient(circle at 30% 50%, black 20%, transparent 75%);
+            pointer-events: none;
+        }
+
+        .fav-hero > * { position: relative; z-index: 1; }
+
+        .page-title {
+            font-family: "Oswald", sans-serif;
+            font-size: clamp(36px, 6vw, 56px);
+            line-height: 1.05;
+            letter-spacing: -1px;
+            margin: 0;
+            background: linear-gradient(90deg, #fff 0%, var(--accent-color) 50%, #fff 100%);
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-size: 200% auto;
+            animation: shine 6s ease-in-out infinite;
+            text-transform: uppercase;
+        }
+
+        @keyframes shine {
+            0%, 100% { background-position: 0% center; }
+            50%      { background-position: 100% center; }
+        }
+
+        .fav-counter {
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            color: #aaa;
+            font-size: 14px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            padding: 10px 18px;
+            background: #1a1a1a;
+            border: 1px solid #2a2a2a;
+            border-radius: 999px;
+        }
+
+        .fav-counter strong {
+            color: var(--accent-color);
+            font-family: "Oswald", sans-serif;
+            font-size: 18px;
+        }
+
+        .fav-counter::before {
+            content: "♥";
+            color: var(--accent-color);
+            font-size: 14px;
+        }
+
+        /* Кнопка очистки */
+        .fav-clear-btn {
+            padding: 10px 20px;
+            background: transparent;
+            border: 1px solid #444;
+            border-radius: 999px;
+            color: #aaa;
+            font-family: inherit;
+            font-size: 13px;
+            cursor: pointer;
+            transition: 0.2s;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .fav-clear-btn:hover {
+            border-color: #ff4d4d;
+            color: #ff4d4d;
+            background: rgba(255,77,77,0.08);
+        }
+        .fav-clear-btn.hidden { display: none; }
+
+        /* ---------- СЕТКА ---------- */
+        .products-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(270px, 1fr));
+            gap: 22px;
+        }
+
+        /* ---------- КАРТОЧКА ---------- */
+        .product-card {
+            position: relative;
+            background: linear-gradient(145deg, #1a1a1a 0%, #111 100%);
+            border: 1px solid #2a2a2a;
+            border-radius: 12px;
+            overflow: hidden;
+            display: flex; flex-direction: column;
+            padding: 0; text-align: left;
+            transition: transform 0.3s, border-color 0.3s, box-shadow 0.3s;
+            opacity: 0;
+            transform: translateY(20px);
+        }
+
+        .product-card.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .product-card::before {
+            content: "";
+            position: absolute;
+            top: 0; left: 0; right: 0;
+            height: 3px;
+            background: linear-gradient(90deg, var(--accent-color), #ff6b9a);
+            transform: scaleX(0);
+            transform-origin: left;
+            transition: transform 0.3s;
+            z-index: 2;
+        }
+
+        .product-card:hover {
+            border-color: var(--accent-color);
+            transform: translateY(-6px);
+            box-shadow: 0 12px 30px rgba(255,42,109,0.18);
+        }
+
+        .product-card:hover::before { transform: scaleX(1); }
+
+        .product-card picture { display: block; }
+
+        .product-img {
+            width: 100%; height: auto;
+            aspect-ratio: 800 / 420;
+            object-fit: cover; display: block; margin: 0;
+            background: #141014;
+            transition: transform 0.5s;
+        }
+        .product-card:hover .product-img { transform: scale(1.05); }
+
+        .product-body {
+            padding: 16px 18px 18px;
+            display: flex; flex-direction: column; gap: 10px;
+            flex-grow: 1;
+        }
+
+        .product-title {
+            font-family: "Oswald", sans-serif;
+            font-size: 19px; color: #fff; margin: 0;
+            line-height: 1.25;
+        }
+
+        .product-desc {
+            font-size: 13px; color: #999; line-height: 1.5;
+            margin: 0;
+        }
+
+        .product-footer {
+            display: flex; justify-content: space-between; align-items: center;
+            gap: 10px; margin-top: auto; padding-top: 12px;
+            border-top: 1px dashed #2a2a2a;
+        }
+
+        .product-price {
+            font-weight: 700; color: var(--accent-color);
+            font-size: 20px; margin: 0; white-space: nowrap;
+            font-family: "Oswald", sans-serif;
+        }
+
+        /* ---------- ПУСТОЕ СОСТОЯНИЕ ---------- */
+        .empty-state {
+            text-align: center;
+            padding: 80px 20px;
+            max-width: 520px;
+            margin: 0 auto;
+            display: none;
+        }
+
+        .empty-state.visible { display: block; }
+
+        .empty-icon {
+            font-size: 72px;
+            margin-bottom: 20px;
+            opacity: 0.5;
+            filter: grayscale(0.4);
+            animation: floatIcon 3s ease-in-out infinite;
+        }
+
+        @keyframes floatIcon {
+            0%, 100% { transform: translateY(0); }
+            50%      { transform: translateY(-8px); }
+        }
+
+        .empty-state h2 {
+            font-family: "Oswald", sans-serif;
+            font-size: 26px;
+            color: #fff;
+            margin-bottom: 10px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .empty-state p {
+            color: #888;
+            font-size: 15px;
+            line-height: 1.6;
+            margin-bottom: 24px;
+        }
+
+        .empty-state .btn {
+            padding: 12px 28px;
+            font-size: 15px;
+        }
+
+        /* ---------- МОБИЛЬНАЯ ---------- */
+        @media (max-width: 620px) {
+            .fav-hero {
+                flex-direction: column;
+                align-items: flex-start;
+                padding: 40px 0 20px;
+            }
+            .page-title { font-size: 36px; }
+            .products-grid { grid-template-columns: 1fr; }
+        }
+    </style>
 </head>
 <body>
     <header class="header">
@@ -26,38 +289,74 @@
         </div>
     </header>
 
-    <main class="container" style="padding: 60px 0;">
-        <h1 class="hero-title page-title">ВАШЕ ИЗБРАННОЕ</h1>
-        <div class="products-grid" id="favorites-grid"></div>
-        <p class="empty-note" id="favorites-empty" style="display:none; color: #aaa; text-align: center; margin-top: 40px;">
-            Вы пока не добавили ни одного товара в избранное. <br><br>
+    <main class="container">
+        <!-- HERO -->
+        <div class="fav-hero">
+            <h1 class="page-title">ВАШЕ ИЗБРАННОЕ</h1>
+            <div style="display: flex; gap: 12px; align-items: center; flex-wrap: wrap;">
+                <div class="fav-counter">
+                    В избранном: <strong id="fav-count">0</strong>
+                </div>
+                <button type="button" class="fav-clear-btn hidden" id="fav-clear-btn">
+                    ✕ Очистить
+                </button>
+            </div>
+        </div>
+
+        <!-- Сетка -->
+        <div class="products-grid" id="favorites-grid" style="margin-top: 24px;"></div>
+
+        <!-- Пустое состояние -->
+        <div class="empty-state" id="favorites-empty">
+            <div class="empty-icon">💔</div>
+            <h2>Пока пусто</h2>
+            <p>Вы ещё не добавили ни одного товара в избранное. Нажмите ♡ на карточке в каталоге — и товар появится здесь.</p>
             <a href="catalog.html" class="btn btn-primary">Перейти в каталог</a>
-        </p>
+        </div>
     </main>
 
     <script src="products.js"></script>
     <script src="script.js"></script>
     <script src="footer.js"></script>
     <script src="snow.js"></script>
-    <canvas id="snow-canvas" aria-hidden="true" style="..."></canvas>
 
     <script>
-        document.addEventListener('DOMContentLoaded', function() {
+        document.addEventListener('DOMContentLoaded', function () {
             const grid = document.getElementById('favorites-grid');
-            const emptyNote = document.getElementById('favorites-empty');
-            
+            const emptyState = document.getElementById('favorites-empty');
+            const countEl = document.getElementById('fav-count');
+            const clearBtn = document.getElementById('fav-clear-btn');
+
+            // Анимация появления карточек
+            const observer = new IntersectionObserver((entries) => {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting) {
+                        entry.target.classList.add('visible');
+                        observer.unobserve(entry.target);
+                    }
+                });
+            }, { threshold: 0.1 });
+
             function renderFavs() {
                 const favs = getFavorites();
+
+                // Счётчик
+                if (countEl) countEl.textContent = favs.length;
+
+                // Пустое состояние
                 if (favs.length === 0) {
                     grid.innerHTML = '';
-                    emptyNote.style.display = 'block';
+                    emptyState.classList.add('visible');
+                    if (clearBtn) clearBtn.classList.add('hidden');
                     return;
                 }
-                
-                emptyNote.style.display = 'none';
+
+                emptyState.classList.remove('visible');
+                if (clearBtn) clearBtn.classList.remove('hidden');
+
                 const allProds = getProducts().filter(p => favs.includes(Number(p.id)));
-                
-                grid.innerHTML = allProds.map(function(p) {
+
+                grid.innerHTML = allProds.map(function (p) {
                     return `
                     <article class="product-card">
                         ${productImgHtml(p)}
@@ -66,25 +365,45 @@
                             <h3 class="product-title">${escapeHtml(p.title)}</h3>
                             <p class="product-desc">${escapeHtml(p.description || '')}</p>
                             <div class="product-footer">
-                                <p class="product-price">${p.price} ₽</p>
+                                <p class="product-price">${Number(p.price) || 0} ₽</p>
                                 <button class="btn btn-primary add-to-cart">В корзину</button>
                             </div>
                         </div>
                     </article>`;
                 }).join('');
+
+                // Наблюдаем за новыми карточками
+                grid.querySelectorAll('.product-card').forEach((card, i) => {
+                    card.style.transitionDelay = (i * 0.06) + 's';
+                    observer.observe(card);
+                });
+
                 syncFavButtons();
             }
 
-            renderFavs();
-
-            // Перерисовываем при клике на сердечко
-            document.addEventListener('click', function(e) {
+            // Клик по сердечку — перерисовываем
+            document.addEventListener('click', function (e) {
                 if (e.target.closest('.fav-btn')) {
                     setTimeout(renderFavs, 100);
                 }
             });
+
+            // Очистить избранное
+            if (clearBtn) {
+                clearBtn.addEventListener('click', function () {
+                    if (!confirm('Удалить все товары из избранного?')) return;
+                    if (typeof saveFavorites === 'function') {
+                        saveFavorites([]);
+                    } else {
+                        // Fallback: пробуем по ключу
+                        try { localStorage.setItem('fightclub_favorites', '[]'); } catch (err) {}
+                    }
+                    renderFavs();
+                });
+            }
+
+            renderFavs();
         });
     </script>
 </body>
 </html>
-
