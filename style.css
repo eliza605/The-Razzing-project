@@ -657,3 +657,35 @@ body {
 }
 main { flex: 1; }
 .footer { margin-top: auto; }
+
+
+/* ===== ФИКС ОТСТУПОВ ПЕРЕД ПОДВАЛОМ ===== */
+main {
+    flex: 0 0 auto; /* убираем растягивание main */
+}
+
+/* Убираем двойной margin-top у подвала */
+.footer {
+    margin-top: 20px !important;
+}
+
+/* Уменьшаем нижние отступы у секций */
+.hero {
+    padding: 60px 0 40px;
+}
+.catalog {
+    padding-block: 30px;
+}
+section, main > div {
+    margin-bottom: 0;
+}
+
+/* Если на страницах есть пустые блоки — скрываем */
+main:empty {
+    display: none;
+}
+
+/* Для страниц с формой/профилем — компактнее */
+.container {
+    padding-bottom: 0;
+}
