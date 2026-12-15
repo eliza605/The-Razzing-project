@@ -569,35 +569,33 @@
             updateCartCount();
         }
 
-        window.updateCartOption = function (index, key, value) {
-            const cart = readCart();
-            if (!cart[index]) return;
+       window.updateCartOption = function (index, key, value) {
+    const cart = readCart();
+    if (!cart[index]) return;
 
-            const allProds = getProducts();
-            const foundProd = allProds.find(p => p.title === cart[index].title);
+    // 1. Сохраняем новое значение опции
+    cart[index][key] = value;
 
-            // Базовая цена
-            let basePrice = foundProd ? Number(foundProd.price) || 0 : Number(cart[index].price) || 0;
+    // 2. Находим базовую цену товара в products.js
+    const allProds = getProducts();
+    const foundProd = allProds.find(p => p.title === cart[index].title);
+    let basePrice = foundProd ? Number(foundProd.price) || 0 : 0;
 
-            // Убираем старую наценку, если она была (только для кофе)
-            if (cart[index].milk === 'Миндальное' || cart[index].milk === 'Овсяное') basePrice -= 50;
-            if (cart[index].syrup === 'Ваниль' || cart[index].syrup === 'Карамель') basePrice -= 40;
+    // Если товар не найден в products.js — берём цену без наценок (если есть)
+    if (!foundProd) {
+        basePrice = Number(cart[index].price) || 0;
+    }
 
-            if (key === 'milk') {
-                cart[index].milk = value;
-                if (value === 'Миндальное' || value === 'Овсяное') basePrice += 50;
-            } else if (key === 'syrup') {
-                cart[index].syrup = value;
-                if (value === 'Ваниль' || value === 'Карамель') basePrice += 40;
-            } else if (key === 'size') {
-                cart[index].size = value;
-            }
+    // 3. Пересчитываем все наценки с нуля
+    if (cart[index].milk === 'Миндальное' || cart[index].milk === 'Овсяное') basePrice += 50;
+    if (cart[index].syrup === 'Ваниль' || cart[index].syrup === 'Карамель') basePrice += 40;
 
-            cart[index].price = Math.max(0, basePrice);
-            localStorage.setItem('cart', JSON.stringify(cart));
-            renderCart();
-        };
+    // 4. Записываем итоговую цену (не меньше 0)
+    cart[index].price = Math.max(0, basePrice);
 
+    localStorage.setItem('cart', JSON.stringify(cart));
+    renderCart();
+};
         document.getElementById('cart-items-container').addEventListener('click', function (e) {
             const btn = e.target.closest('button[data-action]');
             if (!btn) return;
