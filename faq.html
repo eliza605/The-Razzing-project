@@ -7,6 +7,315 @@
     <link href="https://fonts.googleapis.com/css2?family=Oswald:wght@400;700&family=Roboto:wght@400;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="style.css">
 </head>
+    <style>
+        /* ================= ДЕКОР FAQ ================= */
+        body { background: #0d0d0d; }
+
+        body::before {
+            content: "";
+            position: fixed;
+            top: 0; left: 0; right: 0;
+            height: 3px;
+            background: linear-gradient(90deg, transparent, var(--accent-color), transparent);
+            z-index: 999;
+        }
+
+        body::after {
+            content: "";
+            position: fixed;
+            inset: 0;
+            background:
+                radial-gradient(circle at 15% 20%, rgba(255,42,109,0.1), transparent 45%),
+                radial-gradient(circle at 85% 80%, rgba(255,42,109,0.08), transparent 50%);
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        header, main, footer { position: relative; z-index: 1; }
+
+        /* ---------- HERO ---------- */
+        .faq-hero {
+            position: relative;
+            padding: 80px 0 30px;
+            overflow: hidden;
+        }
+
+        .faq-hero::after {
+            content: "";
+            position: absolute;
+            inset: 0;
+            background-image:
+                linear-gradient(rgba(255,255,255,0.03) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(255,255,255,0.03) 1px, transparent 1px);
+            background-size: 60px 60px;
+            mask-image: radial-gradient(circle at center, black 20%, transparent 75%);
+            -webkit-mask-image: radial-gradient(circle at center, black 20%, transparent 75%);
+            pointer-events: none;
+        }
+
+        .faq-hero > * { position: relative; z-index: 1; }
+
+        .page-title {
+            font-family: "Oswald", sans-serif;
+            font-size: clamp(36px, 6vw, 56px);
+            line-height: 1.05;
+            letter-spacing: -1px;
+            margin: 0 0 12px;
+            background: linear-gradient(90deg, #fff 0%, var(--accent-color) 50%, #fff 100%);
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-size: 200% auto;
+            animation: shine 6s ease-in-out infinite;
+            text-transform: uppercase;
+        }
+
+        @keyframes shine {
+            0%, 100% { background-position: 0% center; }
+            50%      { background-position: 100% center; }
+        }
+
+        .faq-subtitle {
+            color: #aaa;
+            font-size: 15px;
+            line-height: 1.6;
+            margin: 0 0 8px;
+        }
+
+        .faq-subtitle a {
+            color: var(--accent-color);
+            text-decoration: none;
+            font-weight: 700;
+            border-bottom: 1px dashed var(--accent-color);
+            transition: 0.2s;
+        }
+        .faq-subtitle a:hover {
+            color: #fff;
+            border-bottom-color: #fff;
+        }
+
+        .faq-count {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            color: #888;
+            font-size: 13px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-top: 12px;
+        }
+        .faq-count::before {
+            content: "";
+            width: 24px; height: 1px;
+            background: var(--accent-color);
+        }
+
+        /* ---------- СПИСОК ВОПРОСОВ ---------- */
+        .faq-list {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            max-width: 820px;
+            margin-top: 24px;
+        }
+
+        .faq-item {
+            position: relative;
+            background: linear-gradient(145deg, #1a1a1a 0%, #111 100%);
+            border: 1px solid #2a2a2a;
+            border-radius: 12px;
+            overflow: hidden;
+            transition: border-color 0.3s, transform 0.3s, box-shadow 0.3s;
+            opacity: 0;
+            transform: translateY(15px);
+        }
+
+        .faq-item.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .faq-item::before {
+            content: "";
+            position: absolute;
+            top: 0; left: 0;
+            width: 4px; height: 100%;
+            background: var(--accent-color);
+            transform: scaleY(0);
+            transform-origin: top;
+            transition: transform 0.3s;
+            z-index: 2;
+        }
+
+        .faq-item[open]::before,
+        .faq-item:hover::before {
+            transform: scaleY(1);
+        }
+
+        .faq-item[open] {
+            border-color: var(--accent-color);
+            box-shadow: 0 8px 25px rgba(255,42,109,0.12);
+        }
+
+        .faq-item:hover {
+            border-color: #444;
+        }
+
+        .faq-item summary {
+            list-style: none;
+            cursor: pointer;
+            padding: 18px 22px 18px 26px;
+            font-family: "Oswald", sans-serif;
+            font-size: 17px;
+            color: #fff;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 16px;
+            user-select: none;
+            transition: color 0.2s;
+        }
+
+        .faq-item summary::-webkit-details-marker { display: none; }
+
+        .faq-item summary::after {
+            content: "+";
+            font-size: 26px;
+            color: var(--accent-color);
+            font-family: "Roboto", sans-serif;
+            font-weight: 300;
+            line-height: 1;
+            transition: transform 0.3s;
+            flex-shrink: 0;
+            width: 28px;
+            height: 28px;
+            display: grid;
+            place-items: center;
+            border-radius: 50%;
+            background: rgba(255,42,109,0.1);
+            border: 1px solid rgba(255,42,109,0.3);
+        }
+
+        .faq-item[open] summary::after {
+            content: "−";
+            transform: rotate(180deg);
+            background: var(--accent-color);
+            color: #000;
+        }
+
+        .faq-item summary:hover {
+            color: var(--accent-color);
+        }
+
+        .faq-answer {
+            padding: 0 22px 20px 26px;
+            color: #bbb;
+            font-size: 14px;
+            line-height: 1.75;
+            animation: faqFade 0.3s ease;
+        }
+
+        .faq-answer p { margin: 0; }
+
+        .faq-answer a {
+            color: var(--accent-color);
+            text-decoration: none;
+        }
+        .faq-answer a:hover { text-decoration: underline; }
+
+        @keyframes faqFade {
+            from { opacity: 0; transform: translateY(-6px); }
+            to   { opacity: 1; transform: translateY(0); }
+        }
+
+        /* ---------- БЛОК ПОДДЕРЖКИ ---------- */
+        .faq-support-card {
+            position: relative;
+            margin-top: 40px;
+            max-width: 820px;
+            background: linear-gradient(135deg, #1a0a10 0%, #1a1a1a 100%);
+            border: 1px solid var(--accent-color);
+            border-radius: 14px;
+            padding: 32px;
+            display: flex;
+            align-items: center;
+            gap: 24px;
+            overflow: hidden;
+            opacity: 0;
+            transform: translateY(15px);
+        }
+
+        .faq-support-card.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .faq-support-card::before {
+            content: "";
+            position: absolute;
+            top: -50%; left: -50%;
+            width: 200%; height: 200%;
+            background: conic-gradient(from 0deg, transparent, rgba(255,42,109,0.08), transparent, rgba(255,42,109,0.08), transparent);
+            animation: rotate 12s linear infinite;
+            pointer-events: none;
+        }
+
+        @keyframes rotate {
+            to { transform: rotate(360deg); }
+        }
+
+        .faq-support-card > * { position: relative; z-index: 1; }
+
+        .faq-support-icon {
+            font-size: 40px;
+            flex-shrink: 0;
+            filter: drop-shadow(0 0 12px rgba(255,42,109,0.4));
+        }
+
+        .faq-support-text {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .faq-support-text h3 {
+            font-family: "Oswald", sans-serif;
+            font-size: 20px;
+            color: #fff;
+            margin: 0 0 6px;
+        }
+
+        .faq-support-text p {
+            color: #aaa;
+            font-size: 14px;
+            line-height: 1.6;
+            margin: 0;
+        }
+
+        .faq-support-card .btn {
+            flex-shrink: 0;
+            padding: 12px 22px;
+            font-size: 14px;
+            white-space: nowrap;
+        }
+
+        /* ---------- МОБИЛЬНАЯ ---------- */
+        @media (max-width: 620px) {
+            .faq-item summary {
+                font-size: 15px;
+                padding: 16px 18px 16px 22px;
+            }
+            .faq-answer {
+                padding: 0 18px 18px 22px;
+                font-size: 13px;
+            }
+            .faq-support-card {
+                flex-direction: column;
+                text-align: center;
+                padding: 24px 20px;
+            }
+            .faq-support-card .btn { width: 100%; }
+        }
+    </style>
 <body>
     <header class="header">
         <div class="container header-inner">
@@ -25,12 +334,19 @@
             </div>
         </div>
     </header>
-
+    
     <main>
-        <section class="faq container" id="faq">
-            <h1 class="hero-title page-title" style="margin-top: 40px;">Частые вопросы</h1>
-            <p class="faq-subtitle">Не нашли ответ? Напишите в <a href="#" id="faq-support-link" onclick="document.querySelector('[data-open-support]').click(); return false;">техподдержку</a> — поможем.</p>
+        <section class="faq-hero container">
+            <h1 class="page-title">Частые вопросы</h1>
+            <p class="faq-subtitle">
+                Не нашли ответ? Напишите в
+                <a href="#" id="faq-support-link" data-open-support>техподдержку</a>
+                — поможем.
+            </p>
+            <div class="faq-count">Всего вопросов: <span id="faq-total">5</span></div>
+        </section>
 
+        <section class="faq container" id="faq">
             <div class="faq-list">
                 <details class="faq-item">
                     <summary>Сколько идёт доставка и сколько стоит?</summary>
@@ -63,13 +379,73 @@
                     </div>
                 </details>
             </div>
+
+            <!-- Блок поддержки -->
+            <div class="faq-support-card">
+                <div class="faq-support-icon">🛠️</div>
+                <div class="faq-support-text">
+                    <h3>Не нашли ответ?</h3>
+                    <p>Напишите нам — отвечаем ежедневно с 9:00 до 21:00 (МСК), обычно в течение часа.</p>
+                </div>
+                <button type="button" class="btn btn-primary" data-open-support>Написать в поддержку</button>
+            </div>
         </section>
     </main>
 
     <script src="script.js"></script>
     <script src="footer.js"></script>
     <script src="snow.js"></script>
-    <canvas id="snow-canvas" aria-hidden="true" style="..."></canvas>
-    
+
+    <script>
+        /* ---------- Счётчик вопросов + анимация появления ---------- */
+        document.addEventListener('DOMContentLoaded', function () {
+            var items = document.querySelectorAll('.faq-item');
+            var total = document.getElementById('faq-total');
+            if (total) total.textContent = items.length;
+
+            // Анимация появления
+            var observer = new IntersectionObserver(function (entries) {
+                entries.forEach(function (entry) {
+                    if (entry.isIntersecting) {
+                        entry.target.classList.add('visible');
+                        observer.unobserve(entry.target);
+                    }
+                });
+            }, { threshold: 0.1 });
+
+            items.forEach(function (item, i) {
+                item.style.transitionDelay = (i * 0.06) + 's';
+                observer.observe(item);
+            });
+
+            // Карточка поддержки
+            var supportCard = document.querySelector('.faq-support-card');
+            if (supportCard) {
+                supportCard.style.transitionDelay = '0.3s';
+                observer.observe(supportCard);
+            }
+
+            // Аккордеон: открыт только один вопрос
+            items.forEach(function (item) {
+                item.addEventListener('toggle', function () {
+                    if (item.open) {
+                        document.querySelectorAll('.faq-item[open]').forEach(function (other) {
+                            if (other !== item) other.open = false;
+                        });
+                    }
+                });
+            });
+
+            // Ссылка "техподдержку" в подзаголовке
+            var supportLink = document.getElementById('faq-support-link');
+            if (supportLink) {
+                supportLink.addEventListener('click', function (e) {
+                    e.preventDefault();
+                    var btn = document.querySelector('[data-open-support]');
+                    if (btn) btn.click();
+                });
+            }
+        });
+    </script>
 </body>
 </html>
