@@ -1,4 +1,4 @@
-// account.js — пользователи, заказы, статусы. Подключать ПОСЛЕ script.js.
+// account.js — пользователи, заказы, статусы. 
 // Данные хранятся в localStorage браузера (демо без сервера).
 const USERS_KEY = 'fightclub_users', ORDERS_KEY = 'fightclub_orders';
 const PAYMENT_LABELS = { card: 'Банковская карта', cash: 'Наличными курьеру', sbp: 'СБП' };
@@ -66,11 +66,13 @@ function requireAuth() {
 }
 
 // ---------- Заказы ----------
-function createOrder(data) {
-    const orders = getOrders();
-    const id = orders.reduce((m, o) => Math.max(m, o.id), 1000) + 1;
-    const order = Object.assign({ id, created: Date.now() }, data);
-    orders.push(order); saveOrders(orders); return order;
+function orderStatus(o) {
+    if (o.cancelled) return { label: 'Отменён', color: '#ff4d4d' };
+    if (o.payMethod !== 'cash' && !o.paid) return { label: 'Ожидает оплаты', color: '#ffb703', canCancel: true, canPay: o.payMethod === 'sbp' };
+    const m = (Date.now() - (o.paidAt || o.created)) / 60000;
+    if (m < 1) return { label: 'Готовится', color: '#ffb703', canCancel: true };
+    if (m < 2) return { label: 'Доставляется', color: '#4da3ff' };
+    return { label: 'Доставлен', color: '#4CAF50' };
 }
 function patchOrder(id, patch) {
     const orders = getOrders(), o = orders.find(x => x.id === id);
