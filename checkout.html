@@ -62,7 +62,7 @@
                         <div class="field"><label>Телефон</label><input id="c-phone" type="tel" placeholder="+7 (999) 000-00-00" required></div>
                     </div>
                     <div class="row">
-                        <div class="field"><label>Город</label><input id="c-city" value="Москва" required></div>
+                        <div class="field"><label>Город</label><input id="c-city" value="Мытищи" required></div>
                         <div class="field"><label>Улица</label><input id="c-street" required></div>
                     </div>
                     <div class="row">
@@ -106,7 +106,7 @@
             <p id="ok-text" style="margin:10px 0; color: #fff; font-size: 18px;"></p>
             <p style="color: #aaa; margin-bottom: 20px;">Мы свяжемся с вами в ближайшее время.</p>
             <div class="actions">
-                <a class="btn btn-primary" href="index.html">На главную</a>
+                <a class="btn btn-primary" href="profile.html">Мои заказы</a>
                 <a class="btn" style="background:#444" href="catalog.html">В каталог</a>
             </div>
         </div>
@@ -115,11 +115,12 @@
     <script src="products.js"></script>
     <script src="script.js"></script>
     <script src="footer.js"></script>
+    <script src="account.js"></script>
 
     <script>
         const $ = id => document.getElementById(id);
-        
-        // НЕ требуем авторизацию! Берем текущего пользователя, если он есть
+
+        // Берём пользователя, если он есть (не обязательно)
         let currentUser = null;
         try {
             const email = localStorage.getItem('currentUser');
@@ -129,10 +130,7 @@
             }
         } catch (e) {}
 
-        // Читаем корзину
         const cart = readJSON('cart', []);
-        
-        // Если корзина пуста — отправляем в корзину
         if (!cart || !cart.length) {
             location.replace('cart.html');
         } else {
@@ -152,14 +150,13 @@
             const delivery = subtotal >= 1500 ? 0 : 200;
             const total = subtotal + delivery;
 
-            // Выводим состав заказа с учетом опций
             $('summary').innerHTML =
                 cart.map(i => {
                     let opts = [];
                     if (i.milk && i.milk !== 'Обычное' && i.milk !== 'Без молока') opts.push('Молоко: ' + i.milk);
                     if (i.syrup && i.syrup !== 'Без сиропа') opts.push('Сироп: ' + i.syrup);
                     if (i.size) opts.push('Размер: ' + i.size);
-                    
+
                     return `<div class="sum-row">
                         <span>${escapeHtml(i.title)} × ${i.qty} ${opts.length ? `<span class="options">${opts.join(', ')}</span>` : ''}</span>
                         <span>${((Number(i.price) || 0) * (Number(i.qty) || 1))} ₽</span>
@@ -169,19 +166,16 @@
                 `<div class="sum-row"><span>Доставка ${delivery ? '' : '(бесплатно от 1500 ₽)'}</span><span>${delivery} ₽</span></div>` +
                 `<div class="sum-row sum-total"><span>Итого</span><span>${total} ₽</span></div>`;
 
-            // Подставляем сохранённые данные, если пользователь вошел
             if (currentUser) {
                 $('c-name').value = currentUser.name || '';
                 $('c-phone').value = currentUser.phone || '';
             }
 
-            // Переключение способов оплаты
             document.querySelectorAll('input[name=pay]').forEach(r => r.addEventListener('change', () => {
                 document.querySelectorAll('.pay-panel').forEach(p => p.classList.remove('active'));
                 $('panel-' + r.value).classList.add('active');
             }));
 
-            // Маски карты
             $('card-number').addEventListener('input', e => e.target.value = e.target.value.replace(/\D/g, '').slice(0, 16).replace(/(.{4})/g, '$1 ').trim());
             $('card-exp').addEventListener('input', e => {
                 let v = e.target.value.replace(/\D/g, '').slice(0, 4);
@@ -211,12 +205,16 @@
                 if (err) return;
 
                 const btn = $('submit-btn'); btn.disabled = true; btn.textContent = 'ОБРАБОТКА...';
-                if (method === 'card') await new Promise(r => setTimeout(r, 1200)); // имитация банка
+                if (method === 'card') await new Promise(r => setTimeout(r, 1200));
 
-                const orderNum = 'FC-' + String(Date.now()).slice(-6);
+                const now = Date.now();
+                const orderNum = 'FC-' + String(now).slice(-6);
+
                 const order = {
                     number: orderNum,
                     date: new Date().toISOString(),
+                    created: now,
+                    paidAt: (method === 'card' || method === 'sbp') ? now : null,
                     items: cart,
                     subtotal: subtotal,
                     delivery: delivery,
@@ -226,21 +224,19 @@
                     address: $('c-city').value.trim() + ', ' + $('c-street').value.trim() + ', д. ' + $('c-house').value.trim() + ($('c-flat').value.trim() ? ', кв. ' + $('c-flat').value.trim() : ''),
                     comment: $('c-comment').value.trim(),
                     payment: method,
-                    status: 'В доставке'
+                    status: 'Готовится'
                 };
 
-                // Сохраняем заказ в localStorage (для истории)
+                // Сохраняем заказ
                 const owner = localStorage.getItem('currentUser') || 'guest';
                 const allOrders = readJSON('fightclub_orders', {});
                 if (!allOrders[owner]) allOrders[owner] = [];
                 allOrders[owner].unshift(order);
                 localStorage.setItem('fightclub_orders', JSON.stringify(allOrders));
 
-                // Очищаем корзину
                 localStorage.removeItem('cart');
                 if (typeof updateCartCount === 'function') updateCartCount();
 
-                // Показываем успех
                 $('checkout-form').style.display = 'none';
                 $('ok-title').textContent = `Заказ #${orderNum} оформлен!`;
                 $('ok-text').textContent = `Сумма: ${total} ₽. Способ оплаты: ${method === 'card' ? 'Картой' : 'Наличными курьеру'}.`;
