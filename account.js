@@ -1,5 +1,4 @@
-// account.js — пользователи, заказы, статусы. 
-// Данные хранятся в localStorage браузера (демо без сервера).
+// account.js — пользователи, заказы, статусы.
 const USERS_KEY = 'fightclub_users', ORDERS_KEY = 'fightclub_orders';
 const PAYMENT_LABELS = { card: 'Банковская карта', cash: 'Наличными курьеру', sbp: 'СБП' };
 const DELIVERY_FEE = 200, FREE_DELIVERY_FROM = 1500;
@@ -7,7 +6,7 @@ const DELIVERY_FEE = 200, FREE_DELIVERY_FROM = 1500;
 function readJSON(k, d) { try { const v = JSON.parse(localStorage.getItem(k)); return v == null ? d : v; } catch (e) { return d; } }
 const getUsers = () => readJSON(USERS_KEY, {});
 const saveUsers = u => localStorage.setItem(USERS_KEY, JSON.stringify(u));
-const getOrders = () => readJSON(ORDERS_KEY, []);
+const getOrders = () => readJSON(ORDERS_KEY, {});
 const saveOrders = o => localStorage.setItem(ORDERS_KEY, JSON.stringify(o));
 const normEmail = e => String(e).trim().toLowerCase();
 const money = n => Number(n).toLocaleString('ru-RU') + ' ₽';
@@ -67,15 +66,48 @@ function requireAuth() {
 // ---------- Заказы ----------
 function orderStatus(o) {
     if (o.cancelled) return { label: 'Отменён', color: '#ff4d4d' };
-    if (o.payMethod !== 'cash' && !o.paid) return { label: 'Ожидает оплаты', color: '#ffb703', canCancel: true, canPay: o.payMethod === 'sbp' };
-    const m = (Date.now() - (o.paidAt || o.created)) / 60000;
-    if (m < 1) return { label: 'Готовится', color: '#ffb703', canCancel: true };
+
+    // База для расчёта времени
+    let base = Number(o.paidAt || o.created);
+    if (!base && o.date) base = new Date(o.date).getTime();
+    if (!base) base = Date.now();
+
+    const m = (Date.now() - base) / 60000;
+
+    if (m < 1) return { label: 'Готовится', color: '#ffb703' };
     if (m < 2) return { label: 'Доставляется', color: '#4da3ff' };
     return { label: 'Доставлен', color: '#4CAF50' };
 }
+
 function patchOrder(id, patch) {
-    const orders = getOrders(), o = orders.find(x => x.id === id);
-    if (o) { Object.assign(o, patch); saveOrders(orders); }
-    return o;
+    const orders = getOrders();
+    let found = null;
+    if (Array.isArray(orders)) {
+        found = orders.find(x => x.id === id);
+        if (found) { Object.assign(found, patch); saveOrders(orders); }
+    } else {
+        Object.keys(orders).forEach(owner => {
+            if (Array.isArray(orders[owner])) {
+                const o = orders[owner].find(x => x.id === id);
+                if (o) { Object.assign(o, patch); found = o; }
+            }
+        });
+        saveOrders(orders);
+    }
+    return found;
 }
-const userOrders = email => getOrders().filter(o => o.email === email).sort((a, b) => b.created - a.created);
+
+function userOrders(email) {
+    const orders = getOrders();
+    let list = [];
+    if (Array.isArray(orders)) {
+        list = orders.filter(o => o.email === email);
+    } else {
+        list = (orders[email] || []).slice();
+    }
+    return list.sort((a, b) => {
+        const ta = Number(a.created) || (a.date ? new Date(a.date).getTime() : 0);
+        const tb = Number(b.created) || (b.date ? new Date(b.date).getTime() : 0);
+        return tb - ta;
+    });
+}
