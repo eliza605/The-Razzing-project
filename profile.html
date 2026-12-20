@@ -8,648 +8,78 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Oswald:wght@400;700&family=Roboto:wght@400;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="style.css?v=6">
-
     <style>
-        .profile-container { padding-block: 60px; display: flex; gap: 40px; align-items: flex-start; }
-        .profile-sidebar { width: 250px; flex-shrink: 0; background: var(--card-bg); padding: 20px; border: 1px solid #333; }
-        .profile-sidebar h3 { color: var(--accent-color); margin-bottom: 20px; border-bottom: 1px solid #444; padding-bottom: 10px; }
-        .profile-sidebar button {
-            display: block; width: 100%; text-align: left; padding: 10px;
-            background: none; border: none; color: #fff; cursor: pointer;
-            font-family: var(--font-body); font-size: 16px; margin-bottom: 5px;
-        }
-        .profile-sidebar button:hover,
-        .profile-sidebar button.active { background: var(--accent-color); color: #fff; }
-
-        .profile-content { flex-grow: 1; min-width: 0; background: var(--card-bg); padding: 30px; border: 1px solid #333; }
-        .tab-content { display: none; }
-        .tab-content.active { display: block; }
-
-        .profile-content h2 { margin-bottom: 20px; color: #fff; }
-        .user-info p { font-size: 18px; margin-bottom: 15px; overflow-wrap: anywhere; }
-        .user-info span { color: var(--accent-color); font-weight: 700; }
-        .status-ok { color: #4CAF50 !important; }
-
-        /* Кнопка на всю ширину — текст больше не обрезается */
-        .btn-wide { display: block; width: 100%; max-width: 420px; margin-top: 20px; white-space: normal; }
-
-        .edit-form { display: none; margin-top: 20px; }
-        .edit-form.visible { display: block; }
-        .edit-form .form-group { margin-bottom: 15px; }
-        .edit-form label { display: block; margin-bottom: 5px; color: var(--text-muted); font-size: 14px; }
-        .edit-form input {
-            width: 100%; max-width: 400px; padding: 10px;
-            background: #0a0a0a; border: 1px solid var(--accent-color);
-            color: #fff; border-radius: 4px; font-family: var(--font-body);
-        }
-        .edit-actions { margin-top: 20px; display: flex; gap: 10px; flex-wrap: wrap; }
-        .btn-grey { background: #444; }
-
-        /* Заказы */
-        .order-item { border: 1px solid #444; padding: 15px; margin-bottom: 15px; border-radius: 4px; }
-        .order-head { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 8px; margin-bottom: 10px; font-size: 15px; }
-        .order-status { font-weight: 700; }
-        .order-status.done { color: #4CAF50; }
-        .order-status.pending { color: #ffb703; }
-        .order-line { display: flex; align-items: center; gap: 12px; padding: 6px 0; }
-        .order-thumb {
-            width: 64px; height: 44px; object-fit: cover; border-radius: 4px;
-            background: #141014; border: 1px solid #333; flex-shrink: 0;
-        }
-        .order-line-title { flex-grow: 1; font-size: 14px; overflow-wrap: anywhere; }
-        .order-line-price { color: var(--text-muted); font-size: 14px; white-space: nowrap; }
-        .order-foot { margin-top: 10px; border-top: 1px solid #333; padding-top: 10px; display: flex; justify-content: space-between; flex-wrap: wrap; gap: 6px; font-size: 14px; }
-        .order-foot strong { color: var(--accent-color); }
-
-        /* Избранное */
-        .favorites-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 18px; }
-        .fav-card { background: #252525; border: 1px solid #333; border-radius: 6px; overflow: hidden; display: flex; flex-direction: column; }
-        .fav-card img { width: 100%; aspect-ratio: 800 / 420; object-fit: cover; display: block; background: #141014; }
-        .fav-body { padding: 12px; display: flex; flex-direction: column; gap: 8px; flex-grow: 1; }
-        .fav-title { font-family: var(--font-heading); font-size: 16px; line-height: 1.25; }
-        .fav-price { color: var(--accent-color); font-weight: 700; }
-        .fav-actions { display: flex; gap: 8px; margin-top: auto; }
-        .fav-actions .btn { flex: 1; padding: 8px 10px; font-size: 13px; }
-        .btn-dark { background: #3a3a3a; }
-
-        .empty-note { color: var(--text-muted); line-height: 1.6; }
-        .empty-note a { color: var(--accent-color); }
-
-        @media (max-width: 768px) {
-            .profile-container { flex-direction: column; padding-block: 30px; }
-            .profile-sidebar { width: 100%; }
-            .profile-content { padding: 20px; width: 100%; }
-        }
-    </style>
-     <style>
-        /* ================= ДЕКОР ПРОФИЛЯ ================= */
         body { background: #0d0d0d; }
+        body::before { content:""; position:fixed; top:0; left:0; right:0; height:3px; background:linear-gradient(90deg,transparent,var(--accent-color),transparent); z-index:999; }
+        .profile-container { padding-block: 60px; display: flex; gap: 32px; align-items: flex-start; }
+        .profile-sidebar { width: 270px; flex-shrink: 0; background: linear-gradient(145deg,#1a1a1a 0%,#111 100%); padding: 24px 18px; border: 1px solid #2a2a2a; border-radius: 12px; }
+        .profile-sidebar h3 { color: var(--accent-color); font-family: "Oswald",sans-serif; font-size: 16px; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 20px; padding-bottom: 12px; border-bottom: 1px dashed #333; }
+        .profile-sidebar button { display: flex; align-items: center; gap: 12px; width: 100%; text-align: left; padding: 12px 14px; background: transparent; border: 1px solid transparent; border-radius: 8px; color: #ccc; cursor: pointer; font-family: inherit; font-size: 15px; margin-bottom: 6px; transition: 0.2s; }
+        .profile-sidebar button:hover { background: rgba(255,42,109,0.08); border-color: rgba(255,42,109,0.3); color: #fff; }
+        .profile-sidebar button.active { background: linear-gradient(90deg,rgba(255,42,109,0.2),rgba(255,42,109,0.05)); color: #fff; border-color: var(--accent-color); box-shadow: inset 3px 0 0 var(--accent-color); }
+        #logout-btn { color: #ff4d4d !important; margin-top: 20px !important; border-top: 1px dashed #333; padding-top: 16px !important; }
 
-        body::before {
-            content: "";
-            position: fixed;
-            top: 0; left: 0; right: 0;
-            height: 3px;
-            background: linear-gradient(90deg, transparent, var(--accent-color), transparent);
-            z-index: 999;
-        }
-
-        /* Фоновые пятна */
-        body::after {
-            content: "";
-            position: fixed;
-            inset: 0;
-            background:
-                radial-gradient(circle at 10% 20%, rgba(255,42,109,0.08), transparent 40%),
-                radial-gradient(circle at 90% 80%, rgba(255,42,109,0.06), transparent 45%);
-            pointer-events: none;
-            z-index: 0;
-        }
-
-        header, main, footer { position: relative; z-index: 1; }
-
-        /* ---------- КОНТЕЙНЕР ---------- */
-        .profile-container {
-            padding-block: 60px;
-            display: flex;
-            gap: 32px;
-            align-items: flex-start;
-        }
-
-        /* ---------- САЙДБАР ---------- */
-        .profile-sidebar {
-            width: 270px;
-            flex-shrink: 0;
-            background: linear-gradient(145deg, #1a1a1a 0%, #111 100%);
-            padding: 24px 18px;
-            border: 1px solid #2a2a2a;
-            border-radius: 12px;
-            position: relative;
-            overflow: hidden;
-        }
-
-        .profile-sidebar::before {
-            content: "";
-            position: absolute;
-            top: 0; left: 0; right: 0;
-            height: 3px;
-            background: linear-gradient(90deg, var(--accent-color), transparent);
-        }
-
-        .profile-sidebar h3 {
-            color: var(--accent-color);
-            font-family: "Oswald", sans-serif;
-            font-size: 16px;
-            text-transform: uppercase;
-            letter-spacing: 1px;
-            margin-bottom: 20px;
-            padding-bottom: 12px;
-            border-bottom: 1px dashed #333;
-            display: flex;
-            align-items: center;
-            gap: 8px;
-        }
-
-        .profile-sidebar h3::before {
-            content: "◆";
-            color: var(--accent-color);
-            font-size: 12px;
-        }
-
-        .profile-sidebar button {
-            display: flex;
-            align-items: center;
-            gap: 12px;
-            width: 100%;
-            text-align: left;
-            padding: 12px 14px;
-            background: transparent;
-            border: 1px solid transparent;
-            border-radius: 8px;
-            color: #ccc;
-            cursor: pointer;
-            font-family: inherit;
-            font-size: 15px;
-            margin-bottom: 6px;
-            transition: 0.2s;
-            position: relative;
-        }
-
-        .profile-sidebar button::before {
-            content: attr(data-icon);
-            font-size: 16px;
-            width: 20px;
-            text-align: center;
-            opacity: 0.8;
-        }
-
-        .profile-sidebar button:hover {
-            background: rgba(255,42,109,0.08);
-            border-color: rgba(255,42,109,0.3);
-            color: #fff;
-            transform: translateX(3px);
-        }
-
-        .profile-sidebar button.active {
-            background: linear-gradient(90deg, rgba(255,42,109,0.2), rgba(255,42,109,0.05));
-            color: #fff;
-            border-color: var(--accent-color);
-            box-shadow: inset 3px 0 0 var(--accent-color);
-        }
-
-        .profile-sidebar button.active::after {
-            content: "";
-            position: absolute;
-            right: 12px;
-            width: 6px; height: 6px;
-            border-radius: 50%;
-            background: var(--accent-color);
-            box-shadow: 0 0 10px var(--accent-color);
-        }
-
-        #logout-btn {
-            color: #ff4d4d !important;
-            margin-top: 20px !important;
-            border-top: 1px dashed #333;
-            padding-top: 16px !important;
-        }
-        #logout-btn::before {
-            content: "⏻" !important;
-        }
-        #logout-btn:hover {
-            background: rgba(255,77,77,0.1) !important;
-            border-color: rgba(255,77,77,0.4) !important;
-        }
-
-        /* ---------- КОНТЕНТ ---------- */
-        .profile-content {
-            flex-grow: 1;
-            min-width: 0;
-            background: linear-gradient(145deg, #1a1a1a 0%, #111 100%);
-            padding: 32px;
-            border: 1px solid #2a2a2a;
-            border-radius: 12px;
-            position: relative;
-            overflow: hidden;
-        }
-
-        .profile-content::before {
-            content: "";
-            position: absolute;
-            top: 0; left: 0; right: 0;
-            height: 3px;
-            background: linear-gradient(90deg, var(--accent-color), transparent);
-        }
-
-        .tab-content {
-            display: none;
-            animation: fadeIn 0.35s ease;
-        }
+        .profile-content { flex-grow: 1; min-width: 0; background: linear-gradient(145deg,#1a1a1a 0%,#111 100%); padding: 32px; border: 1px solid #2a2a2a; border-radius: 12px; }
+        .tab-content { display: none; animation: fadeIn 0.35s ease; }
         .tab-content.active { display: block; }
+        @keyframes fadeIn { from { opacity:0; transform: translateY(10px); } to { opacity:1; transform: translateY(0); } }
+        .profile-content h2 { font-family: "Oswald",sans-serif; font-size: 26px; margin-bottom: 24px; color: #fff; position: relative; padding-bottom: 12px; text-transform: uppercase; letter-spacing: 1px; }
+        .profile-content h2::after { content:""; position:absolute; bottom:0; left:0; width:60px; height:3px; background:linear-gradient(90deg,var(--accent-color),transparent); }
 
-        @keyframes fadeIn {
-            from { opacity: 0; transform: translateY(10px); }
-            to   { opacity: 1; transform: translateY(0); }
-        }
+        .user-info { display: flex; flex-direction: column; gap: 16px; }
+        .user-avatar { width: 88px; height: 88px; border-radius: 50%; background: linear-gradient(135deg,var(--accent-color),#ff6b9a); color: #000; font-family:"Oswald",sans-serif; font-size: 38px; font-weight: 700; display: grid; place-items: center; margin-bottom: 8px; }
+        .user-info p { font-size: 16px; margin: 0; padding: 12px 16px; background: #0d0d0d; border: 1px solid #2a2a2a; border-radius: 8px; display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+        .user-info span { color: var(--accent-color); font-weight: 700; font-family:"Oswald",sans-serif; }
+        .status-ok { color: #4CAF50 !important; }
+        .btn-wide { display: block; width: 100%; max-width: 420px; margin-top: 24px; white-space: normal; padding: 14px 20px; font-size: 15px; }
 
-        .profile-content h2 {
-            font-family: "Oswald", sans-serif;
-            font-size: 26px;
-            margin-bottom: 24px;
-            color: #fff;
-            position: relative;
-            padding-bottom: 12px;
-            text-transform: uppercase;
-            letter-spacing: 1px;
-        }
-
-        .profile-content h2::after {
-            content: "";
-            position: absolute;
-            bottom: 0; left: 0;
-            width: 60px; height: 3px;
-            background: linear-gradient(90deg, var(--accent-color), transparent);
-        }
-
-        /* ---------- КАРТОЧКА ПРОФИЛЯ ---------- */
-        .user-info {
-            display: flex;
-            flex-direction: column;
-            gap: 16px;
-        }
-
-        .user-avatar {
-            width: 88px;
-            height: 88px;
-            border-radius: 50%;
-            background: linear-gradient(135deg, var(--accent-color), #ff6b9a);
-            color: #000;
-            font-family: "Oswald", sans-serif;
-            font-size: 38px;
-            font-weight: 700;
-            display: grid;
-            place-items: center;
-            box-shadow: 0 0 0 4px #1a1a1a, 0 0 0 6px var(--accent-color), 0 0 30px rgba(255,42,109,0.4);
-            margin-bottom: 8px;
-        }
-
-        .user-info p {
-            font-size: 16px;
-            margin: 0;
-            overflow-wrap: anywhere;
-            padding: 12px 16px;
-            background: #0d0d0d;
-            border: 1px solid #2a2a2a;
-            border-radius: 8px;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            gap: 12px;
-            transition: border-color 0.2s;
-        }
-
-        .user-info p:hover { border-color: #444; }
-
-        .user-info span {
-            color: var(--accent-color);
-            font-weight: 700;
-            font-family: "Oswald", sans-serif;
-            letter-spacing: 0.5px;
-            text-align: right;
-        }
-
-        .status-ok {
-            color: #4CAF50 !important;
-            position: relative;
-            padding-left: 18px;
-        }
-
-        .status-ok::before {
-            content: "";
-            position: absolute;
-            left: 0;
-            top: 50%;
-            transform: translateY(-50%);
-            width: 8px; height: 8px;
-            border-radius: 50%;
-            background: #4CAF50;
-            box-shadow: 0 0 0 0 rgba(76,175,80,0.7);
-            animation: pulseGreen 2s infinite;
-        }
-
-        @keyframes pulseGreen {
-            0%   { box-shadow: 0 0 0 0 rgba(76,175,80,0.7); }
-            70%  { box-shadow: 0 0 0 10px rgba(76,175,80,0); }
-            100% { box-shadow: 0 0 0 0 rgba(76,175,80,0); }
-        }
-
-        .btn-wide {
-            display: block;
-            width: 100%;
-            max-width: 420px;
-            margin-top: 24px;
-            white-space: normal;
-            padding: 14px 20px;
-            font-size: 15px;
-            transition: 0.2s;
-        }
-
-        .btn-wide:hover {
-            transform: translateY(-2px);
-            box-shadow: 0 8px 25px rgba(255,42,109,0.3);
-        }
-
-        /* ---------- ФОРМА РЕДАКТИРОВАНИЯ ---------- */
-        .edit-form {
-            display: none;
-            margin-top: 20px;
-            padding: 24px;
-            background: #0d0d0d;
-            border: 1px solid #2a2a2a;
-            border-radius: 10px;
-            animation: fadeIn 0.3s ease;
-        }
+        .edit-form { display: none; margin-top: 20px; padding: 24px; background: #0d0d0d; border: 1px solid #2a2a2a; border-radius: 10px; }
         .edit-form.visible { display: block; }
-
         .edit-form .form-group { margin-bottom: 18px; }
+        .edit-form label { display: block; margin-bottom: 8px; color: #888; font-size: 13px; text-transform: uppercase; }
+        .edit-form input { width: 100%; max-width: 400px; padding: 12px 14px; background: #1a1a1a; border: 1px solid #333; color: #fff; border-radius: 8px; font-family: inherit; font-size: 15px; outline: none; }
+        .edit-form input:focus { border-color: var(--accent-color); }
+        .edit-actions { margin-top: 24px; display: flex; gap: 12px; flex-wrap: wrap; }
+        .btn-grey { background: #333; border-color: #333; color: #fff; }
 
-        .edit-form label {
-            display: block;
-            margin-bottom: 8px;
-            color: #888;
-            font-size: 13px;
-            text-transform: uppercase;
-            letter-spacing: 0.5px;
-        }
+        .order-item { background: #0d0d0d; border: 1px solid #2a2a2a; padding: 18px; margin-bottom: 16px; border-radius: 10px; }
+        .order-item:hover { border-color: var(--accent-color); }
+        .order-head { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; font-size: 15px; }
+        .order-head strong { font-family:"Oswald",sans-serif; color: var(--accent-color); }
+        .order-status { font-weight: 700; font-size: 13px; padding: 4px 10px; border-radius: 999px; display: inline-block; }
+        .order-status.done { color: #4CAF50; background: rgba(76,175,80,0.12); border: 1px solid rgba(76,175,80,0.3); }
+        .order-status.pending { color: #ffb703; background: rgba(255,183,3,0.12); border: 1px solid rgba(255,183,3,0.3); }
 
-        .edit-form input {
-            width: 100%;
-            max-width: 400px;
-            padding: 12px 14px;
-            background: #1a1a1a;
-            border: 1px solid #333;
-            color: #fff;
-            border-radius: 8px;
-            font-family: inherit;
-            font-size: 15px;
-            outline: none;
-            transition: 0.2s;
-        }
-
-        .edit-form input:focus {
-            border-color: var(--accent-color);
-            box-shadow: 0 0 0 3px rgba(255,42,109,0.15);
-        }
-
-        .edit-actions {
-            margin-top: 24px;
-            display: flex;
-            gap: 12px;
-            flex-wrap: wrap;
-        }
-
-        .btn-grey {
-            background: #333;
-            border-color: #333;
-            color: #fff;
-        }
-        .btn-grey:hover {
-            background: #444;
-            border-color: #444;
-        }
-
-        /* ---------- ЗАКАЗЫ ---------- */
-        .order-item {
-            background: #0d0d0d;
-            border: 1px solid #2a2a2a;
-            padding: 18px;
-            margin-bottom: 16px;
-            border-radius: 10px;
-            position: relative;
-            overflow: hidden;
-            transition: 0.25s;
-        }
-
-        .order-item::before {
-            content: "";
-            position: absolute;
-            top: 0; left: 0;
-            width: 4px; height: 100%;
-            background: var(--accent-color);
-            transform: scaleY(0);
-            transform-origin: top;
-            transition: transform 0.3s;
-        }
-
-        .order-item:hover {
-            border-color: var(--accent-color);
-            transform: translateY(-2px);
-        }
-
-        .order-item:hover::before { transform: scaleY(1); }
-
-        .order-head {
-            display: flex;
-            justify-content: space-between;
-            flex-wrap: wrap;
-            gap: 8px;
-            margin-bottom: 12px;
-            font-size: 15px;
-        }
-
-        .order-head strong {
-            font-family: "Oswald", sans-serif;
-            color: var(--accent-color);
-            letter-spacing: 0.5px;
-        }
-
-        .order-status {
-            font-weight: 700;
-            font-size: 13px;
-            padding: 4px 10px;
-            border-radius: 999px;
-            display: inline-block;
-        }
-
-        .order-status.done {
-            color: #4CAF50;
-            background: rgba(76,175,80,0.12);
-            border: 1px solid rgba(76,175,80,0.3);
-        }
-
-        .order-status.pending {
-            color: #ffb703;
-            background: rgba(255,183,3,0.12);
-            border: 1px solid rgba(255,183,3,0.3);
-        }
-
-        .order-line {
-            display: flex;
-            align-items: center;
-            gap: 12px;
-            padding: 8px 0;
-            border-bottom: 1px dashed #222;
-        }
+        .order-line { display: flex; align-items: center; gap: 12px; padding: 8px 0; border-bottom: 1px dashed #222; }
         .order-line:last-of-type { border-bottom: none; }
+        .order-thumb { width: 64px; height: 44px; object-fit: cover; border-radius: 6px; background: #141014; border: 1px solid #333; flex-shrink: 0; }
+        .order-line-title { flex-grow: 1; font-size: 14px; overflow-wrap: anywhere; }
+        .order-line-price { color: #aaa; font-size: 14px; white-space: nowrap; font-family:"Oswald",sans-serif; }
+        .order-foot { margin-top: 12px; border-top: 1px solid #222; padding-top: 12px; display: flex; justify-content: space-between; flex-wrap: wrap; gap: 6px; font-size: 13px; color: #aaa; }
+        .order-foot strong { color: var(--accent-color); font-family:"Oswald",sans-serif; font-size: 15px; }
 
-        .order-thumb {
-            width: 64px;
-            height: 44px;
-            object-fit: cover;
-            border-radius: 6px;
-            background: #141014;
-            border: 1px solid #333;
-            flex-shrink: 0;
-        }
+        .favorites-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 18px; }
+        .fav-card { background: linear-gradient(145deg,#1a1a1a 0%,#111 100%); border: 1px solid #2a2a2a; border-radius: 10px; overflow: hidden; display: flex; flex-direction: column; }
+        .fav-card:hover { border-color: var(--accent-color); transform: translateY(-4px); }
+        .fav-card img { width: 100%; aspect-ratio: 800 / 420; object-fit: cover; display: block; }
+        .fav-body { padding: 14px; display: flex; flex-direction: column; gap: 8px; flex-grow: 1; }
+        .fav-title { font-family:"Oswald",sans-serif; font-size: 16px; }
+        .fav-price { color: var(--accent-color); font-weight: 700; font-size: 18px; font-family:"Oswald",sans-serif; }
+        .fav-actions { display: flex; gap: 8px; margin-top: auto; }
+        .fav-actions .btn { flex: 1; padding: 9px 10px; font-size: 13px; }
+        .btn-dark { background: #2a2a2a; border-color: #333; color: #ccc; }
 
-        .order-line-title {
-            flex-grow: 1;
-            font-size: 14px;
-            overflow-wrap: anywhere;
-        }
-
-        .order-line-price {
-            color: #aaa;
-            font-size: 14px;
-            white-space: nowrap;
-            font-family: "Oswald", sans-serif;
-        }
-
-        .order-foot {
-            margin-top: 12px;
-            border-top: 1px solid #222;
-            padding-top: 12px;
-            display: flex;
-            justify-content: space-between;
-            flex-wrap: wrap;
-            gap: 6px;
-            font-size: 13px;
-            color: #aaa;
-        }
-
-        .order-foot strong {
-            color: var(--accent-color);
-            font-family: "Oswald", sans-serif;
-            font-size: 15px;
-        }
-
-        /* ---------- ИЗБРАННОЕ ---------- */
-        .favorites-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
-            gap: 18px;
-        }
-
-        .fav-card {
-            background: linear-gradient(145deg, #1a1a1a 0%, #111 100%);
-            border: 1px solid #2a2a2a;
-            border-radius: 10px;
-            overflow: hidden;
-            display: flex;
-            flex-direction: column;
-            transition: 0.3s;
-        }
-
-        .fav-card:hover {
-            border-color: var(--accent-color);
-            transform: translateY(-4px);
-            box-shadow: 0 10px 25px rgba(255,42,109,0.15);
-        }
-
-        .fav-card img {
-            width: 100%;
-            aspect-ratio: 800 / 420;
-            object-fit: cover;
-            display: block;
-            background: #141014;
-            transition: transform 0.5s;
-        }
-
-        .fav-card:hover img { transform: scale(1.05); }
-
-        .fav-body {
-            padding: 14px;
-            display: flex;
-            flex-direction: column;
-            gap: 8px;
-            flex-grow: 1;
-        }
-
-        .fav-title {
-            font-family: "Oswald", sans-serif;
-            font-size: 16px;
-            line-height: 1.25;
-            color: #fff;
-        }
-
-        .fav-price {
-            color: var(--accent-color);
-            font-weight: 700;
-            font-size: 18px;
-            font-family: "Oswald", sans-serif;
-        }
-
-        .fav-actions {
-            display: flex;
-            gap: 8px;
-            margin-top: auto;
-        }
-
-        .fav-actions .btn {
-            flex: 1;
-            padding: 9px 10px;
-            font-size: 13px;
-            transition: 0.2s;
-        }
-
-        .btn-dark {
-            background: #2a2a2a;
-            border-color: #333;
-            color: #ccc;
-        }
-        .btn-dark:hover {
-            background: #3a3a3a;
-            border-color: #444;
-            color: #fff;
-        }
-
-        .empty-note {
-            color: #888;
-            line-height: 1.7;
-            padding: 30px 20px;
-            text-align: center;
-            background: #0d0d0d;
-            border: 1px dashed #333;
-            border-radius: 10px;
-            font-size: 15px;
-        }
-
-        .empty-note a {
-            color: var(--accent-color);
-            text-decoration: none;
-            font-weight: 700;
-        }
+        .empty-note { color: #888; line-height: 1.7; padding: 30px 20px; text-align: center; background: #0d0d0d; border: 1px dashed #333; border-radius: 10px; font-size: 15px; }
+        .empty-note a { color: var(--accent-color); text-decoration: none; font-weight: 700; }
         .empty-note a:hover { text-decoration: underline; }
 
-        /* ---------- МОБИЛЬНАЯ ---------- */
         @media (max-width: 768px) {
-            .profile-container {
-                flex-direction: column;
-                padding-block: 30px;
-                gap: 20px;
-            }
-            .profile-sidebar {
-                width: 100%;
-                padding: 18px;
-            }
-            .profile-content {
-                padding: 22px 18px;
-                width: 100%;
-            }
+            .profile-container { flex-direction: column; padding-block: 30px; gap: 20px; }
+            .profile-sidebar { width: 100%; padding: 18px; }
+            .profile-content { padding: 22px 18px; width: 100%; }
             .profile-content h2 { font-size: 22px; }
             .user-avatar { width: 72px; height: 72px; font-size: 30px; }
             .user-info p { flex-direction: column; align-items: flex-start; gap: 4px; }
-            .user-info span { text-align: left; }
         }
     </style>
 </head>
@@ -658,7 +88,7 @@
     <header class="header">
         <div class="container header-inner">
             <a href="index.html" class="logo">FIGHT CLUB COFFEE</a>
-             <nav class="nav" id="nav">
+            <nav class="nav" id="nav">
                 <a href="index.html" class="nav-link">Главная</a>
                 <a href="catalog.html" class="nav-link">Каталог</a>
                 <a href="favorites.html" class="nav-link">Избранное</a>
@@ -679,17 +109,15 @@
         <div class="container profile-container">
             <aside class="profile-sidebar">
                 <h3>Меню клуба</h3>
-                <button class="tab-btn active" data-tab="tab-profile" data-icon="👤">Мой профиль</button>
-                <button class="tab-btn" data-tab="tab-orders" data-icon="📦">История заказов</button>
-                <button class="tab-btn" data-tab="tab-favorites" data-icon="♥">Избранное</button>
-                <button id="logout-btn" data-icon="">Выйти из клуба</button>
+                <button class="tab-btn active" data-tab="tab-profile">Мой профиль</button>
+                <button class="tab-btn" data-tab="tab-orders">История заказов</button>
+                <button class="tab-btn" data-tab="tab-favorites">Избранное</button>
+                <button id="logout-btn">Выйти из клуба</button>
             </aside>
 
             <section class="profile-content">
-
                 <div id="tab-profile" class="tab-content active">
                     <h2>ДАННЫЕ БОЙЦА</h2>
-
                     <div class="user-info" id="view-mode">
                         <div class="user-avatar" id="user-avatar">Б</div>
                         <p>Имя: <span id="user-name">—</span></p>
@@ -698,7 +126,6 @@
                         <p>Статус: <span class="status-ok">Участник клуба</span></p>
                         <button class="btn btn-primary btn-wide" id="edit-btn">РЕДАКТИРОВАТЬ ПРОФИЛЬ</button>
                     </div>
-
                     <div class="edit-form" id="edit-mode">
                         <div class="form-group">
                             <label for="input-name">Ваше имя</label>
@@ -725,27 +152,24 @@
                     <div class="favorites-grid" id="favorites-grid"></div>
                     <p class="empty-note" id="favorites-empty" style="display:none;"></p>
                 </div>
-
             </section>
         </div>
     </main>
 
+    <!-- ВАЖНО: подключаем account.js ДО собственного скрипта -->
     <script src="products.js"></script>
+    <script src="account.js"></script>
     <script src="script.js"></script>
     <script src="footer.js"></script>
     <script src="snow.js"></script>
 
-   <script>
+    <script>
     (function () {
         'use strict';
 
-        /* ---------- Помощники ---------- */
         function readJSON(key, fallback) {
-            try {
-                var raw = localStorage.getItem(key);
-                var val = raw ? JSON.parse(raw) : null;
-                return val === null ? fallback : val;
-            } catch (e) { return fallback; }
+            try { var raw = localStorage.getItem(key); var val = raw ? JSON.parse(raw) : null; return val === null ? fallback : val; }
+            catch (e) { return fallback; }
         }
         function esc(s) {
             return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
@@ -754,29 +178,15 @@
         }
 
         var USER = localStorage.getItem('currentUser');
-        if (!USER) {
-            window.location.replace('login.html');
-            return;
-        }
+        if (!USER) { window.location.replace('login.html'); return; }
 
         /* ---------- Профиль ---------- */
         var PROFILES_KEY = 'fightclub_profiles';
         var allProfiles = readJSON(PROFILES_KEY, {});
         if (!allProfiles || typeof allProfiles !== 'object' || Array.isArray(allProfiles)) allProfiles = {};
-
-        var legacy = readJSON('userProfile', null);
-        if (legacy && legacy.email && !allProfiles[legacy.email]) {
-            allProfiles[legacy.email] = { name: legacy.name || '', phone: legacy.phone || '' };
-            localStorage.setItem(PROFILES_KEY, JSON.stringify(allProfiles));
-            localStorage.removeItem('userProfile');
-        }
-
         var userProfile = allProfiles[USER];
         if (!userProfile || typeof userProfile !== 'object') {
-            userProfile = {
-                name: readJSON('currentUserName', '') || 'Имя Бойца',
-                phone: '+7 (999) 000-00-00'
-            };
+            userProfile = { name: 'Имя Бойца', phone: '+7 (999) 000-00-00' };
             allProfiles[USER] = userProfile;
             localStorage.setItem(PROFILES_KEY, JSON.stringify(allProfiles));
         }
@@ -788,8 +198,6 @@
             document.getElementById('user-email').textContent = USER;
             document.getElementById('user-name').textContent = userProfile.name || '—';
             document.getElementById('user-phone').textContent = userProfile.phone || '—';
-
-            // Аватар — первая буква имени
             var avatarEl = document.getElementById('user-avatar');
             if (avatarEl) {
                 var name = (userProfile.name || 'Боец').trim();
@@ -813,28 +221,15 @@
         document.getElementById('save-btn').addEventListener('click', function () {
             var newName = document.getElementById('input-name').value.trim();
             var newPhone = document.getElementById('input-phone').value.trim();
-
             if (newName.length < 2) { alert('Введите имя.'); return; }
-            if (!/^[+\d][\d\s()\-]{5,}$/.test(newPhone)) {
-                alert('Телефон должен содержать цифры, например +7 (999) 000-00-00.');
-                return;
-            }
-
+            if (!/^[+\d][\d\s()\-]{5,}$/.test(newPhone)) { alert('Телефон должен содержать цифры.'); return; }
             userProfile.name = newName;
             userProfile.phone = newPhone;
             allProfiles[USER] = userProfile;
             localStorage.setItem(PROFILES_KEY, JSON.stringify(allProfiles));
-
-            var users = readJSON('fightclub_users', []);
-            if (Array.isArray(users)) {
-                var u = users.find(function (x) { return x && x.email === USER; });
-                if (u) { u.name = newName; localStorage.setItem('fightclub_users', JSON.stringify(users)); }
-            }
-
             renderProfile();
             showEdit(false);
         });
-
         renderProfile();
 
         /* ---------- Заказы ---------- */
@@ -846,41 +241,39 @@
             var mine = all && Array.isArray(all[ordersOwner()]) ? all[ordersOwner()] : [];
 
             if (!mine.length) {
-                list.innerHTML = '<p class="empty-note">📦 Заказов пока нет. Самое время выбрать что-нибудь в ' +
-                    '<a href="catalog.html">каталоге</a>.</p>';
+                list.innerHTML = '<p class="empty-note">Заказов пока нет. Самое время выбрать что-нибудь в <a href="catalog.html">каталоге</a>.</p>';
                 return;
             }
 
             var html = mine.slice().reverse().map(function (o) {
-                var statusText = o.status || 'В доставке';
-                var done = statusText === 'Выполнен' || statusText === 'done';
+                // ВАЖНО: статус берём из функции orderStatus(), а не из o.status
+                var st = (typeof orderStatus === 'function') ? orderStatus(o) : { label: o.status || 'Готовится', color: '#ffb703' };
+                var statusText = st.label;
+                var statusColor = st.color;
+                var done = statusText === 'Доставлен';
+
                 var lines = (Array.isArray(o.items) ? o.items : []).map(function (it) {
                     var img = it.img || it.imageUrl || 'espresso.svg';
                     return '<div class="order-line">' +
-                        '<img class="order-thumb" src="' + esc(img) + '" alt="" loading="lazy" ' +
-                        'onerror="this.onerror=null;this.src=\'espresso.svg\'">' +
+                        '<img class="order-thumb" src="' + esc(img) + '" alt="" loading="lazy" onerror="this.onerror=null;this.src=\'espresso.svg\'">' +
                         '<span class="order-line-title">' + esc(it.title || 'Товар') + ' × ' + (Number(it.qty) || 1) + '</span>' +
                         '<span class="order-line-price">' + (Number(it.price) || 0) + ' ₽</span>' +
                         '</div>';
                 }).join('');
 
                 var date = '';
-                if (o.date) {
-                    var d = new Date(o.date);
-                    if (!isNaN(d.getTime())) date = d.toLocaleDateString('ru-RU');
-                }
-                var payText = o.payment === 'cash' ? 'наличными' : (o.payment === 'qr' ? 'по QR' : 'картой');
+                if (o.date) { var d = new Date(o.date); if (!isNaN(d.getTime())) date = d.toLocaleDateString('ru-RU'); }
+                var payText = o.payment === 'cash' ? 'наличными' : 'картой';
                 var delText = o.delivery === 'pickup' ? 'самовывоз' : 'курьер';
 
                 return '<div class="order-item">' +
-                    '<div class="order-head"><strong>Заказ ' + esc(o.number || '') + '</strong>' +
-                    '<span style="color:#888;">' + esc(date) + '</span></div>' +
+                    '<div class="order-head"><strong>Заказ ' + esc(o.number || '') + '</strong><span style="color:#888;">' + esc(date) + '</span></div>' +
                     lines +
                     '<div class="order-foot">' +
                     '<span>Оплата: ' + payText + ' · ' + delText + '</span>' +
                     '<span>Сумма: <strong>' + (Number(o.total) || 0) + ' ₽</strong></span>' +
                     '</div>' +
-                    '<div style="margin-top:10px;"><span class="order-status ' + (done ? 'done' : 'pending') + '">' + esc(statusText) + '</span></div>' +
+                    '<div style="margin-top:10px;"><span class="order-status ' + (done ? 'done' : 'pending') + '" style="color:' + statusColor + '">' + esc(statusText) + '</span></div>' +
                     '</div>';
             }).join('');
 
@@ -889,49 +282,38 @@
 
         /* ---------- Избранное ---------- */
         var FAV_KEY = 'fightclub_favorites';
-
         function favsOfUser() {
             var all = readJSON(FAV_KEY, {});
             var mine = all && all[ordersOwner()];
             return Array.isArray(mine) ? mine.map(String) : [];
         }
-
         function saveFavs(ids) {
             var all = readJSON(FAV_KEY, {});
             if (!all || typeof all !== 'object' || Array.isArray(all)) all = {};
             all[ordersOwner()] = ids;
             localStorage.setItem(FAV_KEY, JSON.stringify(all));
         }
-
         function allProducts() {
-            try {
-                if (typeof getProducts === 'function') return getProducts();
-            } catch (e) { /* игнорируем */ }
+            try { if (typeof getProducts === 'function') return getProducts(); } catch (e) {}
             var stored = readJSON('fightclub_products', null);
             return Array.isArray(stored) ? stored : [];
         }
-
         function renderFavorites() {
             var grid = document.getElementById('favorites-grid');
             var empty = document.getElementById('favorites-empty');
             var ids = favsOfUser();
-            var products = allProducts().filter(function (p) {
-                return ids.indexOf(String(p.id)) !== -1;
-            });
+            var products = allProducts().filter(function (p) { return ids.indexOf(String(p.id)) !== -1; });
 
             if (!products.length) {
                 grid.innerHTML = '';
                 empty.style.display = 'block';
-                empty.innerHTML = '♥ Вы пока не добавили ни одного товара в избранное. ' +
-                    'Сердечко на карточке в <a href="catalog.html">каталоге</a> — и товар здесь.';
+                empty.innerHTML = 'Вы пока не добавили ни одного товара в избранное. Сердечко на карточке в <a href="catalog.html">каталоге</a> — и товар здесь.';
                 return;
             }
-
             empty.style.display = 'none';
             grid.innerHTML = products.map(function (p) {
                 return '<div class="fav-card">' +
-                    '<img src="' + esc(p.imageUrl || 'espresso.svg') + '" alt="' + esc(p.title) + '" loading="lazy" ' +
-                    'onerror="this.onerror=null;this.src=\'espresso.svg\'">' +
+                    '<img src="' + esc(p.imageUrl || 'espresso.svg') + '" alt="' + esc(p.title) + '" loading="lazy" onerror="this.onerror=null;this.src=\'espresso.svg\'">' +
                     '<div class="fav-body">' +
                     '<div class="fav-title">' + esc(p.title) + '</div>' +
                     '<div class="fav-price">' + (Number(p.price) || 0) + ' ₽</div>' +
@@ -959,7 +341,6 @@
                 setTimeout(function () { add.textContent = 'В корзину'; }, 1200);
                 return;
             }
-
             var unfav = e.target.closest('[data-unfav]');
             if (unfav) {
                 var uid = unfav.getAttribute('data-unfav');
@@ -979,7 +360,6 @@
             if (tabId === 'tab-orders') renderOrders();
             if (tabId === 'tab-favorites') renderFavorites();
         }
-
         var tabButtons = document.querySelectorAll('.tab-btn');
         for (var k = 0; k < tabButtons.length; k++) {
             (function (btn) {
@@ -987,15 +367,20 @@
             })(tabButtons[k]);
         }
 
-        /* ---------- Выход ---------- */
         document.getElementById('logout-btn').addEventListener('click', function () {
             localStorage.removeItem('currentUser');
             window.location.href = 'index.html';
         });
 
         /* ---------- Старт ---------- */
-        renderOrders(); 
+        renderOrders();
         renderFavorites();
+
+        // Автообновление статусов каждые 15 секунд
+        setInterval(function () {
+            var tab = document.getElementById('tab-orders');
+            if (tab && tab.classList.contains('active')) renderOrders();
+        }, 15000);
     })();
     </script>
 </body>
