@@ -87,7 +87,7 @@
             <h2 class="section-title" data-num="01">Наша история</h2>
             <div class="about-text">
                 <p>Всё началось в 2026 году с маленькой обжарки в гараже на окраине Мытищ. Двое друзей — бывший бариста и бывший боксёр — решили, что кофе должен бодрить так же, как удар в челюсть.</p>
-                <p>Через год открылась первая точка на ул. Олимпийской. Через два — своя обжарочная лаборатория. Сегодня Fight Club Coffee — это две кофейни в Мытищах, собственная обжарка, доставка по городу и мерч, который носят даже те, кто никогда не пил наш кофе.</p>
+                <p>Через год открылась первая точка на Олимпийском проспекте. Через два — своя обжарочная лаборатория. Сегодня Fight Club Coffee — это две кофейни в Мытищах, собственная обжарка, доставка по городу и мерч, который носят даже те, кто никогда не пил наш кофе.</p>
                 <p>Мы не гонимся за трендами и не добавляем в напитки «полезные» суперфуды. Мы просто берём хорошее зерно, обжариваем его так, как считаем правильным, и варим так, чтобы вы вернулись.</p>
             </div>
         </section>
@@ -97,7 +97,7 @@
         <section class="about-section container">
             <h2 class="section-title" data-num="02">Нас в цифрах</h2>
             <div class="stats-grid">
-                <div class="stat-card"><div class="stat-number" data-count="3">0</div><div class="stat-label">кофейни в Москве</div></div>
+                <div class="stat-card"><div class="stat-number" data-count="2">0</div><div class="stat-label">кофейни в Мытищах</div></div>
                 <div class="stat-card"><div class="stat-number" data-count="12">0</div><div class="stat-label">сортов зерна в обжарке</div></div>
                 <div class="stat-card"><div class="stat-number" data-count="50000" data-suffix="+">0</div><div class="stat-label">чашек сварено за год</div></div>
                 <div class="stat-card"><div class="stat-number" data-count="4.9" data-decimal="1">0</div><div class="stat-label">средняя оценка на картах</div></div>
@@ -123,7 +123,7 @@
             <div class="team-grid">
                 <div class="team-card"><div class="team-avatar">Т</div><h3>Тайлер</h3><p class="team-role">Основатель, обжарщик</p><p>Отвечает за зерно и за то, чтобы каждая партия была лучше предыдущей.</p></div>
                 <div class="team-card"><div class="team-avatar">М</div><h3>Марла</h3><p class="team-role">Шеф-бариста</p><p>Придумала половину напитков в меню. Считает, что идеальный эспрессо — это 25 секунд и ни секундой больше.</p></div>
-                <div class="team-card"><div class="team-avatar">Б</div><h3>Боб</h3><p class="team-role">Логистика и доставка</p><p>Знает все дворы Москвы. Доставляет кофе так, чтобы он приехал горячим даже в пробку на Садовом.</p></div>
+                <div class="team-card"><div class="team-avatar">Б</div><h3>Боб</h3><p class="team-role">Логистика и доставка</p><p>Знает все дворы Мытищ. Доставляет кофе так, чтобы он приехал горячим даже в пробку.</p></div>
             </div>
         </section>
 
@@ -136,14 +136,14 @@
         <section class="container" style="padding: 60px 0;">
             <h2 class="section-title">ГДЕ НАС НАЙТИ</h2>
             <div class="map-wrap">
-               <iframe
-    src="https://yandex.ru/map-widget/v1/?ll=37.7282%2C55.9105&z=16&mode=search&text=%D0%9C%D1%8B%D1%82%D0%B8%D1%89%D0%B8%2C%20%D0%9E%D0%BB%D0%B8%D0%BC%D0%BF%D0%B8%D0%B9%D1%81%D0%BA%D0%B8%D0%B9%20%D0%BF%D1%80%D0%BE%D1%81%D0%BF%D0%B5%D0%BA%D1%82%2C%2017"
-    width="100%"
-    height="420"
-    frameborder="0"
-    allowfullscreen="true"
-    loading="lazy">
-</iframe>
+                <iframe
+                    src="https://yandex.ru/map-widget/v1/?ll=37.7282%2C55.9105&z=16&mode=search&text=%D0%9C%D1%8B%D1%82%D0%B8%D1%89%D0%B8%2C%20%D0%9E%D0%BB%D0%B8%D0%BC%D0%BF%D0%B8%D0%B9%D1%81%D0%BA%D0%B8%D0%B9%20%D0%BF%D1%80%D0%BE%D1%81%D0%BF%D0%B5%D0%BA%D1%82%2C%2017"
+                    width="100%"
+                    height="420"
+                    frameborder="0"
+                    allowfullscreen="true"
+                    loading="lazy">
+                </iframe>
             </div>
             <div style="display:grid; grid-template-columns:repeat(auto-fit,minmax(240px,1fr)); gap:16px; margin-top:24px;">
                 <div class="info-card"><h3>📍 Главный офис</h3><p>г. Мытищи, Олимпийский проспект, д. 17</p><p>Тел: <a href="tel:+79991234567">+7 (999) 123-45-67</a></p></div>
@@ -157,31 +157,78 @@
     <script src="script.js"></script>
     <script src="footer.js"></script>
     <script src="snow.js"></script>
+
+    <!-- Счётчик + рейтинг карты -->
     <script>
-        (function(){
-            const btn = document.getElementById('rate-map-btn');
-            if (!btn) return;
-            const KEY = 'fightclub_map_rating';
-            const listKey = KEY + '_list';
-            let list = JSON.parse(localStorage.getItem(listKey) || '[]');
-            let saved = JSON.parse(localStorage.getItem(KEY) || '{"sum":4.9,"count":128}');
-            function render(){
-                const avg = saved.count ? (saved.sum / saved.count) : 4.9;
-                const el = document.getElementById('map-rating'); if (el) el.textContent = avg.toFixed(1);
-                const cnt = document.getElementById('map-reviews-count'); if (cnt) cnt.textContent = saved.count;
-            }
+    (function () {
+        /* ===== COUNT-UP ДЛЯ ЦИФР ===== */
+        const counters = document.querySelectorAll('.stat-number[data-count]');
+        if (counters.length) {
+            const animate = (el) => {
+                const target = parseFloat(el.dataset.count);
+                const suffix = el.dataset.suffix || '';
+                const decimals = parseInt(el.dataset.decimal || '0', 10);
+                const duration = 1400;
+                const start = performance.now();
+
+                const format = (val) => {
+                    if (decimals > 0) return val.toFixed(decimals).replace('.', ',');
+                    return Math.round(val).toLocaleString('ru-RU');
+                };
+
+                const step = (now) => {
+                    const t = Math.min(1, (now - start) / duration);
+                    const eased = 1 - Math.pow(1 - t, 3);
+                    el.textContent = format(target * eased) + suffix;
+                    if (t < 1) requestAnimationFrame(step);
+                };
+                requestAnimationFrame(step);
+            };
+
+            const io = new IntersectionObserver((entries) => {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting) {
+                        animate(entry.target);
+                        io.unobserve(entry.target);
+                    }
+                });
+            }, { threshold: 0.4 });
+
+            counters.forEach(el => io.observe(el));
+        }
+
+        /* ===== РЕЙТИНГ НА КАРТАХ ===== */
+        const btn = document.getElementById('rate-map-btn');
+        if (!btn) return;
+
+        const KEY = 'fightclub_map_rating';
+        const listKey = KEY + '_list';
+        let list = JSON.parse(localStorage.getItem(listKey) || '[]');
+        let saved = JSON.parse(localStorage.getItem(KEY) || '{"sum":4.9,"count":128}');
+
+        function render() {
+            const avg = saved.count ? (saved.sum / saved.count) : 4.9;
+            const el = document.getElementById('map-rating');
+            if (el) el.textContent = avg.toFixed(1);
+            const cnt = document.getElementById('map-reviews-count');
+            if (cnt) cnt.textContent = saved.count;
+        }
+        render();
+
+        btn.addEventListener('click', () => {
+            const r = prompt('Оцените нас от 1 до 5:', '5');
+            const n = Number(r);
+            if (!n || n < 1 || n > 5) return;
+            list.push(n);
+            const sum = list.reduce((a, b) => a + b, 0);
+            saved.sum = sum;
+            saved.count = list.length;
+            localStorage.setItem(KEY, JSON.stringify(saved));
+            localStorage.setItem(listKey, JSON.stringify(list));
             render();
-            btn.addEventListener('click', () => {
-                const r = prompt('Оцените нас от 1 до 5:', '5');
-                const n = Number(r); if (!n || n < 1 || n > 5) return;
-                list.push(n);
-                const sum = list.reduce((a,b)=>a+b,0);
-                saved.sum = sum; saved.count = list.length;
-                localStorage.setItem(KEY, JSON.stringify(saved));
-                localStorage.setItem(listKey, JSON.stringify(list));
-                render(); alert('Спасибо за оценку!');
-            });
-        })();
+            alert('Спасибо за оценку!');
+        });
+    })();
     </script>
 </body>
 </html>
