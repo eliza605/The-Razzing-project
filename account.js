@@ -1,6 +1,6 @@
 // account.js — пользователи, заказы, статусы. Подключать ПОСЛЕ script.js.
 // Данные хранятся в localStorage браузера (демо без сервера).
-const USERS_KEY = 'fc_users', ORDERS_KEY = 'fc_orders';
+const USERS_KEY = 'fightclub_users', ORDERS_KEY = 'fightclub_orders';
 const PAYMENT_LABELS = { card: 'Банковская карта', cash: 'Наличными курьеру', sbp: 'СБП' };
 const DELIVERY_FEE = 200, FREE_DELIVERY_FROM = 1500;
 
