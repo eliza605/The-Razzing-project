@@ -8,7 +8,7 @@
         :root { --bg:#121212; --card:#1e1e1e; --accent:#ff2a6d; --text:#f5f5f5; --muted:#888; }
         * { box-sizing:border-box; margin:0; padding:0; }
         body { font-family:system-ui,sans-serif; background:var(--bg); color:var(--text); padding:40px 20px; }
-        .container { max-width:1000px; margin:0 auto; }
+        .container { max-width:1100px; margin:0 auto; }
         h1 { color:var(--accent); margin-bottom:24px; }
         .login-box { background:var(--card); border:1px solid var(--accent); border-radius:8px; padding:32px; max-width:360px; margin:0 auto; display:flex; flex-direction:column; gap:14px; }
         .login-box input { padding:10px; background:#0d0d0d; color:white; border:1px solid #333; border-radius:4px; }
@@ -50,6 +50,9 @@
         .stat { background:var(--card); border:1px solid #2a2a2a; border-radius:8px; padding:14px 20px; flex:1; min-width:150px; }
         .stat b { display:block; font-size:26px; color:var(--accent); }
         .stat span { font-size:12px; color:var(--muted); text-transform:uppercase; }
+        .status-new { color:#ffb703; font-weight:700; }
+        .status-answered { color:#4CAF50; font-weight:700; }
+        .reply-cell { max-width:260px; overflow-wrap:anywhere; }
         @media (max-width:640px) {
             .product-form { grid-template-columns:1fr; }
             .preview-box { width:100%; }
@@ -126,6 +129,7 @@
                 <option value="hoodie.svg"></option>
                 <option value="shopper.svg"></option>
                 <option value="stickers.svg"></option>
+                <option value="cocoa.svg"></option>
             </datalist>
         </form>
     </div>
@@ -156,6 +160,26 @@
         </div>
     </div>
 
+    <!-- ===== ОБРАТНАЯ СВЯЗЬ ===== -->
+    <div class="panel">
+        <h2 style="margin-bottom:16px;">Обратная связь / Техподдержка</h2>
+        <div class="table-wrap">
+            <table>
+                <thead><tr>
+                    <th>Дата</th>
+                    <th>Имя</th>
+                    <th>Email</th>
+                    <th>Тема</th>
+                    <th>Сообщение</th>
+                    <th>Статус</th>
+                    <th>Время ответа</th>
+                    <th>Ответ</th>
+                </tr></thead>
+                <tbody id="tickets-tbody"></tbody>
+            </table>
+        </div>
+    </div>
+
     <div class="panel">
         <h2 style="margin-bottom:16px;">Экспорт / Импорт</h2>
         <p class="note" style="margin-bottom:12px;">
@@ -175,8 +199,6 @@
 
 <script src="products.js"></script>
 <script>
-    // ВНИМАНИЕ: пароль лежит в открытом виде в файле. Для учебного проекта
-    // это допустимо, для реального сайта так делать нельзя — нужен сервер.
     const ADMIN_USER = 'admin';
     const ADMIN_PASS = 'fightclub2024';
 
@@ -187,7 +209,7 @@
     let searchQuery = '';
     let categoryFilter = 'all';
     let sortKey = '';
-    let sortDir = 1; // 1 = по возрастанию, -1 = по убыванию
+    let sortDir = 1;
 
     // ========== АВТОРИЗАЦИЯ ==========
     function doLogin() {
@@ -211,6 +233,7 @@
         document.getElementById('login-view').classList.add('hidden');
         document.getElementById('admin-view').classList.remove('hidden');
         loadProducts();
+        renderTickets();
     }
 
     function loadProducts() {
@@ -233,7 +256,7 @@
 
     // ========== ТАБЛИЦА ==========
     function escapeHtml(s) {
-        return String(s).replace(/[&<>"']/g, c =>
+        return String(s == null ? '' : s).replace(/[&<>"']/g, c =>
             ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
     }
 
@@ -290,7 +313,6 @@
         else if (btn.dataset.action === 'delete') deleteProduct(id);
     });
 
-    // Поиск и фильтр
     document.getElementById('table-search').addEventListener('input', function () {
         searchQuery = this.value.trim();
         renderTable();
@@ -300,7 +322,6 @@
         renderTable();
     });
 
-    // Сортировка по клику на заголовок
     document.querySelectorAll('th.sortable').forEach(th => {
         th.addEventListener('click', function () {
             const key = this.dataset.sort;
@@ -386,7 +407,7 @@
         updatePreview();
     }
 
-    // ========== ПРЕВЬЮ КАРТИНКИ ==========
+    // ========== ПРЕВЬЮ ==========
     function updatePreview() {
         const img = document.getElementById('preview-img');
         const note = document.getElementById('preview-note');
@@ -434,12 +455,7 @@
         const raw = document.getElementById('export-area').value.trim();
         if (!raw) { alert('Вставьте JSON в текстовое поле.'); return; }
         let parsed;
-        try {
-            parsed = JSON.parse(raw);
-        } catch (err) {
-            alert('Некорректный JSON: ' + err.message);
-            return;
-        }
+        try { parsed = JSON.parse(raw); } catch (err) { alert('Некорректный JSON: ' + err.message); return; }
         if (!Array.isArray(parsed)) { alert('Ожидался массив товаров.'); return; }
 
         const cleaned = parsed
@@ -466,6 +482,60 @@
         if (!confirm('Вернуть исходный список товаров? Ваши изменения будут потеряны.')) return;
         localStorage.removeItem(STORAGE_KEY);
         loadProducts();
+    }
+
+    // ========== ОБРАТНАЯ СВЯЗЬ ==========
+    function renderTickets() {
+        const tbody = document.getElementById('tickets-tbody');
+        if (!tbody) return;
+
+        let tickets = [];
+        try { tickets = JSON.parse(localStorage.getItem('support_tickets') || '[]'); } catch (e) { tickets = []; }
+        if (!Array.isArray(tickets)) tickets = [];
+
+        if (!tickets.length) {
+            tbody.innerHTML = '<tr><td colspan="8" style="text-align:center;color:#888;">Заявок нет</td></tr>';
+            return;
+        }
+
+        tbody.innerHTML = tickets.map((t, i) => {
+            const created = t.createdAt ? new Date(t.createdAt) : new Date();
+            const answered = t.answeredAt ? new Date(t.answeredAt) : null;
+            const diffMin = answered ? Math.max(0, Math.round((answered - created) / 60000)) : null;
+            const isAnswered = t.status === 'answered' || !!t.reply;
+            const statusHtml = isAnswered
+                ? '<span class="status-answered">Обработана</span>'
+                : '<span class="status-new">Новая</span>';
+            const replyText = t.reply ? escapeHtml(t.reply) : '—';
+            return `
+                <tr data-ticket="${i}">
+                    <td>${created.toLocaleString('ru-RU')}</td>
+                    <td>${escapeHtml(t.name || '')}</td>
+                    <td>${escapeHtml(t.email || '')}</td>
+                    <td>${escapeHtml(t.topic || '')}</td>
+                    <td class="reply-cell">${escapeHtml(t.message || '')}</td>
+                    <td>${statusHtml}</td>
+                    <td>${diffMin !== null ? diffMin + ' мин' : '—'}</td>
+                    <td>
+                        ${isAnswered
+                            ? `<div class="reply-cell">${replyText}</div>`
+                            : `<button class="btn btn-outline" data-reply="${i}" style="padding:6px 10px;font-size:12px;">Ответить</button>`}
+                    </td>
+                </tr>`;
+        }).join('');
+
+        tbody.querySelectorAll('button[data-reply]').forEach(btn => {
+            btn.addEventListener('click', () => {
+                const idx = Number(btn.dataset.reply);
+                const text = prompt('Ответ клиенту:', '');
+                if (!text) return;
+                tickets[idx].reply = text;
+                tickets[idx].status = 'answered';
+                tickets[idx].answeredAt = new Date().toISOString();
+                localStorage.setItem('support_tickets', JSON.stringify(tickets));
+                renderTickets();
+            });
+        });
     }
 
     // ========== ОБРАБОТЧИКИ ==========
