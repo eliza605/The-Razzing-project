@@ -9,26 +9,18 @@
     <style>
         body { background: #0d0d0d; }
         body::before { content:""; position:fixed; top:0; left:0; right:0; height:3px; background:linear-gradient(90deg,transparent,var(--accent-color),transparent); z-index:999; }
-
         .about-hero { position:relative; padding:80px 0 40px; overflow:hidden; }
-        .about-hero::before { content:""; position:absolute; inset:0; background: radial-gradient(circle at 20% 30%, rgba(255,42,109,.12), transparent 45%), radial-gradient(circle at 80% 70%, rgba(255,42,109,.08), transparent 50%); pointer-events:none; }
-        .about-hero > * { position:relative; z-index:1; }
-        .about-hero .section-title { font-size:56px !important; line-height:1.05; letter-spacing:-1px; background:linear-gradient(90deg,#fff 0%,var(--accent-color) 60%,#fff 100%); -webkit-background-clip:text; background-clip:text; -webkit-text-fill-color:transparent; animation:shine 6s ease-in-out infinite; background-size:200% auto; }
+        .about-hero .section-title { font-size:56px !important; line-height:1.05; letter-spacing:-1px; background:linear-gradient(90deg,#fff 0%,var(--accent-color) 60%,#fff 100%); -webkit-background-clip:text; background-clip:text; -webkit-text-fill-color:transparent; background-size:200% auto; animation:shine 6s ease-in-out infinite; }
         @keyframes shine { 0%,100%{background-position:0% center;} 50%{background-position:100% center;} }
-
         .about-lead { font-size:20px; color:#d0d0d0; line-height:1.7; max-width:720px; border-left:4px solid var(--accent-color); padding-left:22px; margin-top:24px; }
-
         .about-section { position:relative; padding:60px 0 20px; max-width:1000px; }
         .about-section .section-title { display:flex; align-items:center; gap:14px; font-size:34px; margin-bottom:28px; }
         .about-section .section-title::before { content:attr(data-num); font-family:"Oswald",sans-serif; font-size:14px; color:var(--accent-color); border:1px solid var(--accent-color); border-radius:50%; width:34px; height:34px; display:grid; place-items:center; flex-shrink:0; background:rgba(255,42,109,.08); }
         .about-section .section-title::after { content:""; flex:1; height:1px; background:linear-gradient(90deg,var(--accent-color),transparent); margin-left:12px; }
-
         .about-text p { color:#c0c0c0; font-size:16px; line-height:1.85; margin-bottom:18px; }
-
         .divider { display:flex; align-items:center; justify-content:center; gap:16px; margin:20px auto; max-width:600px; }
         .divider::before, .divider::after { content:""; flex:1; height:1px; background:linear-gradient(90deg,transparent,var(--accent-color),transparent); }
         .divider span { color:var(--accent-color); font-size:14px; transform:rotate(45deg); display:inline-block; width:10px; height:10px; border:2px solid var(--accent-color); }
-
         .stats-grid { display:grid; grid-template-columns:repeat(4,1fr); gap:16px; margin-top:20px; }
         @media (max-width:900px){ .stats-grid{ grid-template-columns:repeat(2,1fr);} }
         @media (max-width:480px){ .stats-grid{ grid-template-columns:1fr;} }
@@ -36,7 +28,6 @@
         .stat-card:hover { border-color:var(--accent-color); transform:translateY(-4px); }
         .stat-number { font-family:"Oswald",sans-serif; font-size:46px; color:var(--accent-color); line-height:1; margin-bottom:10px; text-shadow:0 0 20px rgba(255,42,109,.3); }
         .stat-label { color:#888; font-size:12px; text-transform:uppercase; letter-spacing:1px; }
-
         .values-grid { display:grid; grid-template-columns:repeat(2,1fr); gap:18px; margin-top:20px; }
         @media (max-width:700px){ .values-grid{ grid-template-columns:1fr;} }
         .value-card { background:linear-gradient(145deg,#1a1a1a 0%,#111 100%); border:1px solid #2a2a2a; border-radius:10px; padding:28px; transition:.3s; }
@@ -44,23 +35,19 @@
         .value-icon { font-size:32px; margin-bottom:14px; display:inline-block; filter:drop-shadow(0 0 12px rgba(255,42,109,.35)); }
         .value-card h3 { font-family:"Oswald",sans-serif; font-size:20px; color:#fff; margin-bottom:10px; }
         .value-card p { color:#999; font-size:14px; line-height:1.65; }
-
         .team-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:18px; margin-top:20px; }
         @media (max-width:700px){ .team-grid{ grid-template-columns:1fr;} }
         .team-card { background:linear-gradient(145deg,#1a1a1a 0%,#111 100%); border:1px solid #2a2a2a; border-radius:10px; padding:28px; text-align:center; transition:.3s; }
         .team-card:hover { border-color:var(--accent-color); transform:translateY(-4px); }
-        .team-avatar { width:72px; height:72px; border-radius:50%; background:linear-gradient(135deg,var(--accent-color),#ff6b9a); color:#000; font-family:"Oswald",sans-serif; font-size:30px; font-weight:700; display:grid; place-items:center; margin:0 auto 14px; box-shadow:0 0 0 4px #1a1a1a, 0 0 0 6px var(--accent-color), 0 0 30px rgba(255,42,109,.4); }
+        .team-avatar { width:72px; height:72px; border-radius:50%; background:linear-gradient(135deg,var(--accent-color),#ff6b9a); color:#000; font-family:"Oswald",sans-serif; font-size:30px; font-weight:700; display:grid; place-items:center; margin:0 auto 14px; }
         .team-card h3 { font-family:"Oswald",sans-serif; font-size:20px; color:#fff; margin-bottom:4px; }
         .team-role { color:var(--accent-color); font-size:12px; text-transform:uppercase; letter-spacing:1px; margin-bottom:12px; }
         .team-card p:last-child { color:#999; font-size:13px; line-height:1.6; }
-
         .about-cta { position:relative; background:linear-gradient(135deg,#1a0a10 0%,#1a1a1a 100%); border:1px solid var(--accent-color); border-radius:14px; padding:56px 32px; text-align:center; margin:50px auto 30px; max-width:900px; overflow:hidden; }
         .about-cta h2 { font-family:"Oswald",sans-serif; font-size:32px; color:#fff; margin-bottom:12px; }
         .about-cta p { color:#aaa; font-size:15px; margin-bottom:26px; }
-
         .online-dot { display:inline-block; width:8px; height:8px; background:#4CAF50; border-radius:50%; margin-right:8px; box-shadow:0 0 0 0 rgba(76,175,80,.7); animation:pulse 2s infinite; vertical-align:middle; }
         @keyframes pulse { 0%{box-shadow:0 0 0 0 rgba(76,175,80,.7);} 70%{box-shadow:0 0 0 12px rgba(76,175,80,0);} 100%{box-shadow:0 0 0 0 rgba(76,175,80,0);} }
-
         @media (max-width:620px){
             .about-hero .section-title{ font-size:38px !important; }
             .about-section .section-title{ font-size:26px; }
@@ -99,7 +86,7 @@
         <section class="about-section container">
             <h2 class="section-title" data-num="01">Наша история</h2>
             <div class="about-text">
-                <p>Всё началось в 2019 году с маленькой обжарки в гараже на окраине Москвы. Двое друзей — бывший бариста и бывший боксёр — решили, что кофе должен бодрить так же, как удар в челюсть. Первую партию зерна обжаривали в обычной духовке, а первые 20 чашек раздали друзьям. Друзья попросили ещё.</p>
+                <p>Всё началось в 2019 году с маленькой обжарки в гараже на окраине Москвы. Двое друзей — бывший бариста и бывший боксёр — решили, что кофе должен бодрить так же, как удар в челюсть.</p>
                 <p>Через год открылась первая точка на ул. Бойцовской. Через два — своя обжарочная лаборатория. Сегодня Fight Club Coffee — это три кофейни в Москве, собственная обжарка, доставка по городу и мерч, который носят даже те, кто никогда не пил наш кофе.</p>
                 <p>Мы не гонимся за трендами и не добавляем в напитки «полезные» суперфуды. Мы просто берём хорошее зерно, обжариваем его так, как считаем правильным, и варим так, чтобы вы вернулись.</p>
             </div>
@@ -125,7 +112,7 @@
                 <div class="value-card"><div class="value-icon">🔥</div><h3>Обжарка без компромиссов</h3><p>Обжариваем небольшими партиями каждую неделю. Никакого зерна «полугодовой давности» — только свежее.</p></div>
                 <div class="value-card"><div class="value-icon">🤝</div><h3>Честность с гостем</h3><p>Говорим прямо, что в чашке. Если зерно кислое — так и скажем. Если напиток не удался — переделаем без вопросов.</p></div>
                 <div class="value-card"><div class="value-icon">⚡</div><h3>Скорость и точность</h3><p>От заказа до выдачи — не больше 3 минут. Бариста знает рецепт наизусть, а не подсматривает в шпаргалку.</p></div>
-                <div class="value-card"><div class="value-icon">🛡️</div><h3>Свои люди</h3><p>Мы не сетевой фастфуд. Каждый бариста — часть команды, а не «сотрудник на смене». И это чувствуется в чашке.</p></div>
+                <div class="value-card"><div class="value-icon">🛡️</div><h3>Свои люди</h3><p>Мы не сетевой фастфуд. Каждый бариста — часть команды, а не «сотрудник на смене».</p></div>
             </div>
         </section>
 
@@ -148,11 +135,9 @@
 
         <section class="container" style="padding: 60px 0;">
             <h2 class="section-title">ГДЕ НАС НАЙТИ</h2>
-
             <div class="map-wrap">
                 <iframe src="https://yandex.ru/map-widget/v1/?ll=37.6173%2C55.7558&z=13" width="100%" height="420" frameborder="0" allowfullscreen="true" loading="lazy"></iframe>
             </div>
-
             <div style="display:grid; grid-template-columns:repeat(auto-fit,minmax(240px,1fr)); gap:16px; margin-top:24px;">
                 <div class="info-card"><h3>📍 Главный офис</h3><p>г. Москва, ул. Бойцовская, д. 1</p><p>Тел: <a href="tel:+79991234567">+7 (999) 123-45-67</a></p></div>
                 <div class="info-card"><h3>🕒 Режим работы</h3><p>Ежедневно с 10:00 до 22:00</p><p>Без выходных</p></div>
