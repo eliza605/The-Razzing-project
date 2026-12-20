@@ -6,432 +6,68 @@
     <title>О компании | Бойцовский клуб</title>
     <link href="https://fonts.googleapis.com/css2?family=Oswald:wght@400;700&family=Roboto:wght@400;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="style.css">
-</head>
-     <style>
-        /* ================= ДЕКОР ДЛЯ ABOUT ================= */
-        body {
-            background: #0d0d0d;
-        }
+    <style>
+        body { background: #0d0d0d; }
+        body::before { content:""; position:fixed; top:0; left:0; right:0; height:3px; background:linear-gradient(90deg,transparent,var(--accent-color),transparent); z-index:999; }
 
-        /* Верхняя декоративная полоса */
-        body::before {
-            content: "";
-            position: fixed;
-            top: 0; left: 0; right: 0;
-            height: 3px;
-            background: linear-gradient(90deg, transparent, var(--accent-color), transparent);
-            z-index: 999;
-        }
+        .about-hero { position:relative; padding:80px 0 40px; overflow:hidden; }
+        .about-hero::before { content:""; position:absolute; inset:0; background: radial-gradient(circle at 20% 30%, rgba(255,42,109,.12), transparent 45%), radial-gradient(circle at 80% 70%, rgba(255,42,109,.08), transparent 50%); pointer-events:none; }
+        .about-hero > * { position:relative; z-index:1; }
+        .about-hero .section-title { font-size:56px !important; line-height:1.05; letter-spacing:-1px; background:linear-gradient(90deg,#fff 0%,var(--accent-color) 60%,#fff 100%); -webkit-background-clip:text; background-clip:text; -webkit-text-fill-color:transparent; animation:shine 6s ease-in-out infinite; background-size:200% auto; }
+        @keyframes shine { 0%,100%{background-position:0% center;} 50%{background-position:100% center;} }
 
-        /* ---------- HERO ---------- */
-        .about-hero {
-            position: relative;
-            padding: 80px 0 40px;
-            overflow: hidden;
-        }
+        .about-lead { font-size:20px; color:#d0d0d0; line-height:1.7; max-width:720px; border-left:4px solid var(--accent-color); padding-left:22px; margin-top:24px; }
 
-        .about-hero::before {
-            content: "";
-            position: absolute;
-            inset: 0;
-            background:
-                radial-gradient(circle at 20% 30%, rgba(255, 42, 109, 0.12), transparent 45%),
-                radial-gradient(circle at 80% 70%, rgba(255, 42, 109, 0.08), transparent 50%);
-            pointer-events: none;
-        }
+        .about-section { position:relative; padding:60px 0 20px; max-width:1000px; }
+        .about-section .section-title { display:flex; align-items:center; gap:14px; font-size:34px; margin-bottom:28px; }
+        .about-section .section-title::before { content:attr(data-num); font-family:"Oswald",sans-serif; font-size:14px; color:var(--accent-color); border:1px solid var(--accent-color); border-radius:50%; width:34px; height:34px; display:grid; place-items:center; flex-shrink:0; background:rgba(255,42,109,.08); }
+        .about-section .section-title::after { content:""; flex:1; height:1px; background:linear-gradient(90deg,var(--accent-color),transparent); margin-left:12px; }
 
-        /* «Сетка ринга» */
-        .about-hero::after {
-            content: "";
-            position: absolute;
-            inset: 0;
-            background-image:
-                linear-gradient(rgba(255,255,255,0.03) 1px, transparent 1px),
-                linear-gradient(90deg, rgba(255,255,255,0.03) 1px, transparent 1px);
-            background-size: 60px 60px;
-            mask-image: radial-gradient(circle at center, black 30%, transparent 80%);
-            -webkit-mask-image: radial-gradient(circle at center, black 30%, transparent 80%);
-            pointer-events: none;
-        }
+        .about-text p { color:#c0c0c0; font-size:16px; line-height:1.85; margin-bottom:18px; }
 
-        .about-hero > * { position: relative; z-index: 1; }
+        .divider { display:flex; align-items:center; justify-content:center; gap:16px; margin:20px auto; max-width:600px; }
+        .divider::before, .divider::after { content:""; flex:1; height:1px; background:linear-gradient(90deg,transparent,var(--accent-color),transparent); }
+        .divider span { color:var(--accent-color); font-size:14px; transform:rotate(45deg); display:inline-block; width:10px; height:10px; border:2px solid var(--accent-color); }
 
-        .about-hero .section-title {
-            font-size: 56px !important;
-            line-height: 1.05;
-            letter-spacing: -1px;
-            background: linear-gradient(90deg, #fff 0%, var(--accent-color) 60%, #fff 100%);
-            -webkit-background-clip: text;
-            background-clip: text;
-            -webkit-text-fill-color: transparent;
-            animation: shine 6s ease-in-out infinite;
-            background-size: 200% auto;
-        }
+        .stats-grid { display:grid; grid-template-columns:repeat(4,1fr); gap:16px; margin-top:20px; }
+        @media (max-width:900px){ .stats-grid{ grid-template-columns:repeat(2,1fr);} }
+        @media (max-width:480px){ .stats-grid{ grid-template-columns:1fr;} }
+        .stat-card { background:linear-gradient(145deg,#1a1a1a 0%,#111 100%); border:1px solid #2a2a2a; border-radius:10px; padding:28px 20px; text-align:center; transition:.3s; }
+        .stat-card:hover { border-color:var(--accent-color); transform:translateY(-4px); }
+        .stat-number { font-family:"Oswald",sans-serif; font-size:46px; color:var(--accent-color); line-height:1; margin-bottom:10px; text-shadow:0 0 20px rgba(255,42,109,.3); }
+        .stat-label { color:#888; font-size:12px; text-transform:uppercase; letter-spacing:1px; }
 
-        @keyframes shine {
-            0%, 100% { background-position: 0% center; }
-            50%      { background-position: 100% center; }
-        }
+        .values-grid { display:grid; grid-template-columns:repeat(2,1fr); gap:18px; margin-top:20px; }
+        @media (max-width:700px){ .values-grid{ grid-template-columns:1fr;} }
+        .value-card { background:linear-gradient(145deg,#1a1a1a 0%,#111 100%); border:1px solid #2a2a2a; border-radius:10px; padding:28px; transition:.3s; }
+        .value-card:hover { border-color:var(--accent-color); transform:translateY(-3px); }
+        .value-icon { font-size:32px; margin-bottom:14px; display:inline-block; filter:drop-shadow(0 0 12px rgba(255,42,109,.35)); }
+        .value-card h3 { font-family:"Oswald",sans-serif; font-size:20px; color:#fff; margin-bottom:10px; }
+        .value-card p { color:#999; font-size:14px; line-height:1.65; }
 
-        .about-lead {
-            font-size: 20px;
-            color: #d0d0d0;
-            line-height: 1.7;
-            max-width: 720px;
-            border-left: 4px solid var(--accent-color);
-            padding-left: 22px;
-            margin-top: 24px;
-        }
+        .team-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:18px; margin-top:20px; }
+        @media (max-width:700px){ .team-grid{ grid-template-columns:1fr;} }
+        .team-card { background:linear-gradient(145deg,#1a1a1a 0%,#111 100%); border:1px solid #2a2a2a; border-radius:10px; padding:28px; text-align:center; transition:.3s; }
+        .team-card:hover { border-color:var(--accent-color); transform:translateY(-4px); }
+        .team-avatar { width:72px; height:72px; border-radius:50%; background:linear-gradient(135deg,var(--accent-color),#ff6b9a); color:#000; font-family:"Oswald",sans-serif; font-size:30px; font-weight:700; display:grid; place-items:center; margin:0 auto 14px; box-shadow:0 0 0 4px #1a1a1a, 0 0 0 6px var(--accent-color), 0 0 30px rgba(255,42,109,.4); }
+        .team-card h3 { font-family:"Oswald",sans-serif; font-size:20px; color:#fff; margin-bottom:4px; }
+        .team-role { color:var(--accent-color); font-size:12px; text-transform:uppercase; letter-spacing:1px; margin-bottom:12px; }
+        .team-card p:last-child { color:#999; font-size:13px; line-height:1.6; }
 
-        /* ---------- СЕКЦИИ ---------- */
-        .about-section {
-            position: relative;
-            padding: 60px 0 20px;
-            max-width: 1000px;
-        }
+        .about-cta { position:relative; background:linear-gradient(135deg,#1a0a10 0%,#1a1a1a 100%); border:1px solid var(--accent-color); border-radius:14px; padding:56px 32px; text-align:center; margin:50px auto 30px; max-width:900px; overflow:hidden; }
+        .about-cta h2 { font-family:"Oswald",sans-serif; font-size:32px; color:#fff; margin-bottom:12px; }
+        .about-cta p { color:#aaa; font-size:15px; margin-bottom:26px; }
 
-        .about-section .section-title {
-            display: flex;
-            align-items: center;
-            gap: 14px;
-            font-size: 34px;
-            margin-bottom: 28px;
-            position: relative;
-        }
+        .online-dot { display:inline-block; width:8px; height:8px; background:#4CAF50; border-radius:50%; margin-right:8px; box-shadow:0 0 0 0 rgba(76,175,80,.7); animation:pulse 2s infinite; vertical-align:middle; }
+        @keyframes pulse { 0%{box-shadow:0 0 0 0 rgba(76,175,80,.7);} 70%{box-shadow:0 0 0 12px rgba(76,175,80,0);} 100%{box-shadow:0 0 0 0 rgba(76,175,80,0);} }
 
-        /* Номер секции */
-        .about-section .section-title::before {
-            content: attr(data-num);
-            font-family: "Oswald", sans-serif;
-            font-size: 14px;
-            color: var(--accent-color);
-            border: 1px solid var(--accent-color);
-            border-radius: 50%;
-            width: 34px; height: 34px;
-            display: grid;
-            place-items: center;
-            flex-shrink: 0;
-            background: rgba(255, 42, 109, 0.08);
-        }
-
-        /* Иконка после заголовка */
-        .about-section .section-title::after {
-            content: "";
-            flex: 1;
-            height: 1px;
-            background: linear-gradient(90deg, var(--accent-color), transparent);
-            margin-left: 12px;
-            order: 2;
-        }
-
-        .about-text p {
-            color: #c0c0c0;
-            font-size: 16px;
-            line-height: 1.85;
-            margin-bottom: 18px;
-        }
-
-        .about-text p::first-letter {
-            color: var(--accent-color);
-            font-family: "Oswald", sans-serif;
-            font-size: 1.6em;
-            line-height: 1;
-            padding-right: 4px;
-        }
-
-        /* Разделитель с ромбом */
-        .divider {
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            gap: 16px;
-            margin: 20px auto;
-            max-width: 600px;
-        }
-        .divider::before,
-        .divider::after {
-            content: "";
-            flex: 1;
-            height: 1px;
-            background: linear-gradient(90deg, transparent, var(--accent-color), transparent);
-        }
-        .divider span {
-            color: var(--accent-color);
-            font-size: 14px;
-            transform: rotate(45deg);
-            display: inline-block;
-            width: 10px; height: 10px;
-            border: 2px solid var(--accent-color);
-        }
-
-        /* ---------- ЦИФРЫ ---------- */
-        .stats-grid {
-            display: grid;
-            grid-template-columns: repeat(4, 1fr);
-            gap: 16px;
-            margin-top: 20px;
-        }
-        @media (max-width: 900px) { .stats-grid { grid-template-columns: repeat(2, 1fr); } }
-        @media (max-width: 480px) { .stats-grid { grid-template-columns: 1fr; } }
-
-        .stat-card {
-            position: relative;
-            background: linear-gradient(145deg, #1a1a1a 0%, #111 100%);
-            border: 1px solid #2a2a2a;
-            border-radius: 10px;
-            padding: 28px 20px;
-            text-align: center;
-            overflow: hidden;
-            transition: 0.3s;
-            opacity: 0;
-            transform: translateY(20px);
-        }
-
-        .stat-card.visible { opacity: 1; transform: translateY(0); }
-
-        .stat-card::before {
-            content: "";
-            position: absolute;
-            inset: 0;
-            background: radial-gradient(circle at top right, rgba(255,42,109,0.15), transparent 60%);
-            opacity: 0;
-            transition: opacity 0.3s;
-        }
-
-        .stat-card:hover {
-            border-color: var(--accent-color);
-            transform: translateY(-4px);
-        }
-
-        .stat-card:hover::before { opacity: 1; }
-
-        .stat-number {
-            font-family: "Oswald", sans-serif;
-            font-size: 46px;
-            color: var(--accent-color);
-            line-height: 1;
-            margin-bottom: 10px;
-            position: relative;
-            z-index: 1;
-            text-shadow: 0 0 20px rgba(255,42,109,0.3);
-        }
-
-        .stat-label {
-            color: #888;
-            font-size: 12px;
-            text-transform: uppercase;
-            letter-spacing: 1px;
-            position: relative;
-            z-index: 1;
-        }
-
-        /* ---------- ЦЕННОСТИ ---------- */
-        .values-grid {
-            display: grid;
-            grid-template-columns: repeat(2, 1fr);
-            gap: 18px;
-            margin-top: 20px;
-        }
-        @media (max-width: 700px) { .values-grid { grid-template-columns: 1fr; } }
-
-        .value-card {
-            position: relative;
-            background: linear-gradient(145deg, #1a1a1a 0%, #111 100%);
-            border: 1px solid #2a2a2a;
-            border-radius: 10px;
-            padding: 28px;
-            transition: 0.3s;
-            overflow: hidden;
-            opacity: 0;
-            transform: translateY(20px);
-        }
-
-        .value-card.visible { opacity: 1; transform: translateY(0); }
-
-        .value-card::after {
-            content: "";
-            position: absolute;
-            top: 0; left: 0;
-            width: 4px; height: 100%;
-            background: var(--accent-color);
-            transform: scaleY(0);
-            transform-origin: top;
-            transition: transform 0.3s;
-        }
-
-        .value-card:hover::after { transform: scaleY(1); }
-
-        .value-card:hover {
-            border-color: var(--accent-color);
-            transform: translateY(-3px);
-        }
-
-        .value-icon {
-            font-size: 32px;
-            margin-bottom: 14px;
-            display: inline-block;
-            filter: drop-shadow(0 0 12px rgba(255,42,109,0.35));
-        }
-
-        .value-card h3 {
-            font-family: "Oswald", sans-serif;
-            font-size: 20px;
-            color: #fff;
-            margin-bottom: 10px;
-        }
-
-        .value-card p {
-            color: #999;
-            font-size: 14px;
-            line-height: 1.65;
-        }
-
-        /* ---------- КОМАНДА ---------- */
-        .team-grid {
-            display: grid;
-            grid-template-columns: repeat(3, 1fr);
-            gap: 18px;
-            margin-top: 20px;
-        }
-        @media (max-width: 700px) { .team-grid { grid-template-columns: 1fr; } }
-
-        .team-card {
-            background: linear-gradient(145deg, #1a1a1a 0%, #111 100%);
-            border: 1px solid #2a2a2a;
-            border-radius: 10px;
-            padding: 28px;
-            text-align: center;
-            transition: 0.3s;
-            opacity: 0;
-            transform: translateY(20px);
-        }
-
-        .team-card.visible { opacity: 1; transform: translateY(0); }
-
-        .team-card:hover {
-            border-color: var(--accent-color);
-            transform: translateY(-4px);
-        }
-
-        .team-avatar {
-            width: 72px; height: 72px;
-            border-radius: 50%;
-            background: linear-gradient(135deg, var(--accent-color), #ff6b9a);
-            color: #000;
-            font-family: "Oswald", sans-serif;
-            font-size: 30px;
-            font-weight: 700;
-            display: grid;
-            place-items: center;
-            margin: 0 auto 14px;
-            box-shadow: 0 0 0 4px #1a1a1a, 0 0 0 6px var(--accent-color), 0 0 30px rgba(255,42,109,0.4);
-        }
-
-        .team-card h3 {
-            font-family: "Oswald", sans-serif;
-            font-size: 20px;
-            color: #fff;
-            margin-bottom: 4px;
-        }
-
-        .team-role {
-            color: var(--accent-color);
-            font-size: 12px;
-            text-transform: uppercase;
-            letter-spacing: 1px;
-            margin-bottom: 12px;
-        }
-
-        .team-card p:last-child {
-            color: #999;
-            font-size: 13px;
-            line-height: 1.6;
-        }
-
-        /* ---------- CTA ---------- */
-        .about-cta {
-            position: relative;
-            background: linear-gradient(135deg, #1a0a10 0%, #1a1a1a 100%);
-            border: 1px solid var(--accent-color);
-            border-radius: 14px;
-            padding: 56px 32px;
-            text-align: center;
-            margin: 50px auto 30px;
-            max-width: 900px;
-            overflow: hidden;
-            opacity: 0;
-            transform: translateY(20px);
-        }
-
-        .about-cta.visible { opacity: 1; transform: translateY(0); }
-
-        .about-cta::before {
-            content: "";
-            position: absolute;
-            inset: 0;
-            background: radial-gradient(circle at center, rgba(255,42,109,0.15), transparent 70%);
-            pointer-events: none;
-        }
-
-        .about-cta::after {
-            content: "";
-            position: absolute;
-            top: -50%; left: -50%;
-            width: 200%; height: 200%;
-            background: conic-gradient(from 0deg, transparent, rgba(255,42,109,0.08), transparent, rgba(255,42,109,0.08), transparent);
-            animation: rotate 12s linear infinite;
-            pointer-events: none;
-        }
-
-        @keyframes rotate {
-            to { transform: rotate(360deg); }
-        }
-
-        .about-cta > * { position: relative; z-index: 1; }
-
-        .about-cta h2 {
-            font-family: "Oswald", sans-serif;
-            font-size: 32px;
-            color: #fff;
-            margin-bottom: 12px;
-        }
-
-        .about-cta p {
-            color: #aaa;
-            font-size: 15px;
-            margin-bottom: 26px;
-        }
-
-        /* Пульсирующая точка "онлайн" */
-        .online-dot {
-            display: inline-block;
-            width: 8px; height: 8px;
-            background: #4CAF50;
-            border-radius: 50%;
-            margin-right: 8px;
-            box-shadow: 0 0 0 0 rgba(76,175,80,0.7);
-            animation: pulse 2s infinite;
-            vertical-align: middle;
-        }
-
-        @keyframes pulse {
-            0%   { box-shadow: 0 0 0 0 rgba(76,175,80,0.7); }
-            70%  { box-shadow: 0 0 0 12px rgba(76,175,80,0); }
-            100% { box-shadow: 0 0 0 0 rgba(76,175,80,0); }
-        }
-
-        /* ---------- АНИМАЦИЯ ПОЯВЛЕНИЯ ---------- */
-        @keyframes fadeUp {
-            from { opacity: 0; transform: translateY(20px); }
-            to   { opacity: 1; transform: translateY(0); }
-        }
-
-        @media (max-width: 620px) {
-            .about-hero .section-title { font-size: 38px !important; }
-            .about-section .section-title { font-size: 26px; }
-            .about-lead { font-size: 17px; }
+        @media (max-width:620px){
+            .about-hero .section-title{ font-size:38px !important; }
+            .about-section .section-title{ font-size:26px; }
+            .about-lead{ font-size:17px; }
         }
     </style>
+</head>
 <body>
     <header class="header">
         <div class="container header-inner">
@@ -446,232 +82,113 @@
             </nav>
             <div class="header-actions">
                 <a href="cart.html" class="cart-btn">Корзина (<span id="cart-count">0</span>)</a>
+                <button id="lang-btn" class="cart-btn" style="margin-left:8px;">RU</button>
                 <button class="burger" id="burger"><span></span><span></span><span></span></button>
             </div>
         </div>
     </header>
 
-   <main>
-        <!-- ================= HERO ================= -->
+    <main>
         <section class="about-hero container">
             <h1 class="section-title">О КОМПАНИИ</h1>
-            <p class="about-lead">
-                Fight Club Coffee — это не просто кофейня. Это место, где кофе варят так же,
-                как дерутся на ринге: честно, жёстко и без компромиссов.
-            </p>
+            <p class="about-lead">Fight Club Coffee — это не просто кофейня. Это место, где кофе варят так же, как дерутся на ринге: честно, жёстко и без компромиссов.</p>
         </section>
 
         <div class="divider"><span></span></div>
 
-        <!-- ================= ИСТОРИЯ ================= -->
         <section class="about-section container">
             <h2 class="section-title" data-num="01">Наша история</h2>
             <div class="about-text">
-                <p>
-                    Всё началось в 2019 году с маленькой обжарки в гараже на окраине Москвы.
-                    Двое друзей — бывший бариста и бывший боксёр — решили, что кофе должен
-                    бодрить так же, как удар в челюсть. Первую партию зерна обжаривали
-                    в обычной духовке, а первые 20 чашек раздали друзьям. Друзья попросили ещё.
-                </p>
-                <p>
-                    Через год открылась первая точка на ул. Бойцовской. Через два — своя
-                    обжарочная лаборатория. Сегодня Fight Club Coffee — это три кофейни в Москве,
-                    собственная обжарка, доставка по городу и мерч, который носят даже те,
-                    кто никогда не пил наш кофе.
-                </p>
-                <p>
-                    Мы не гонимся за трендами и не добавляем в напитки «полезные» суперфуды.
-                    Мы просто берём хорошее зерно, обжариваем его так, как считаем правильным,
-                    и варим так, чтобы вы вернулись.
-                </p>
+                <p>Всё началось в 2019 году с маленькой обжарки в гараже на окраине Москвы. Двое друзей — бывший бариста и бывший боксёр — решили, что кофе должен бодрить так же, как удар в челюсть. Первую партию зерна обжаривали в обычной духовке, а первые 20 чашек раздали друзьям. Друзья попросили ещё.</p>
+                <p>Через год открылась первая точка на ул. Бойцовской. Через два — своя обжарочная лаборатория. Сегодня Fight Club Coffee — это три кофейни в Москве, собственная обжарка, доставка по городу и мерч, который носят даже те, кто никогда не пил наш кофе.</p>
+                <p>Мы не гонимся за трендами и не добавляем в напитки «полезные» суперфуды. Мы просто берём хорошее зерно, обжариваем его так, как считаем правильным, и варим так, чтобы вы вернулись.</p>
             </div>
         </section>
 
         <div class="divider"><span></span></div>
 
-        <!-- ================= ЦИФРЫ ================= -->
         <section class="about-section container">
             <h2 class="section-title" data-num="02">Нас в цифрах</h2>
             <div class="stats-grid">
-                <div class="stat-card">
-                    <div class="stat-number" data-count="3">0</div>
-                    <div class="stat-label">кофейни в Москве</div>
-                </div>
-                <div class="stat-card">
-                    <div class="stat-number" data-count="12">0</div>
-                    <div class="stat-label">сортов зерна в обжарке</div>
-                </div>
-                <div class="stat-card">
-                    <div class="stat-number" data-count="50000" data-suffix="+">0</div>
-                    <div class="stat-label">чашек сварено за год</div>
-                </div>
-                <div class="stat-card">
-                    <div class="stat-number" data-count="4.9" data-decimal="1">0</div>
-                    <div class="stat-label">средняя оценка на картах</div>
-                </div>
+                <div class="stat-card"><div class="stat-number" data-count="3">0</div><div class="stat-label">кофейни в Москве</div></div>
+                <div class="stat-card"><div class="stat-number" data-count="12">0</div><div class="stat-label">сортов зерна в обжарке</div></div>
+                <div class="stat-card"><div class="stat-number" data-count="50000" data-suffix="+">0</div><div class="stat-label">чашек сварено за год</div></div>
+                <div class="stat-card"><div class="stat-number" data-count="4.9" data-decimal="1">0</div><div class="stat-label">средняя оценка на картах</div></div>
             </div>
         </section>
 
         <div class="divider"><span></span></div>
 
-        <!-- ================= ФИЛОСОФИЯ ================= -->
         <section class="about-section container">
             <h2 class="section-title" data-num="03">Наша философия</h2>
             <div class="values-grid">
-                <div class="value-card">
-                    <div class="value-icon">🔥</div>
-                    <h3>Обжарка без компромиссов</h3>
-                    <p>Обжариваем небольшими партиями каждую неделю. Никакого зерна «полугодовой давности» — только свежее.</p>
-                </div>
-                <div class="value-card">
-                    <div class="value-icon">🤝</div>
-                    <h3>Честность с гостем</h3>
-                    <p>Говорим прямо, что в чашке. Если зерно кислое — так и скажем. Если напиток не удался — переделаем без вопросов.</p>
-                </div>
-                <div class="value-card">
-                    <div class="value-icon">⚡</div>
-                    <h3>Скорость и точность</h3>
-                    <p>От заказа до выдачи — не больше 3 минут. Бариста знает рецепт наизусть, а не подсматривает в шпаргалку.</p>
-                </div>
-                <div class="value-card">
-                    <div class="value-icon">🛡️</div>
-                    <h3>Свои люди</h3>
-                    <p>Мы не сетевой фастфуд. Каждый бариста — часть команды, а не «сотрудник на смене». И это чувствуется в чашке.</p>
-                </div>
+                <div class="value-card"><div class="value-icon">🔥</div><h3>Обжарка без компромиссов</h3><p>Обжариваем небольшими партиями каждую неделю. Никакого зерна «полугодовой давности» — только свежее.</p></div>
+                <div class="value-card"><div class="value-icon">🤝</div><h3>Честность с гостем</h3><p>Говорим прямо, что в чашке. Если зерно кислое — так и скажем. Если напиток не удался — переделаем без вопросов.</p></div>
+                <div class="value-card"><div class="value-icon">⚡</div><h3>Скорость и точность</h3><p>От заказа до выдачи — не больше 3 минут. Бариста знает рецепт наизусть, а не подсматривает в шпаргалку.</p></div>
+                <div class="value-card"><div class="value-icon">🛡️</div><h3>Свои люди</h3><p>Мы не сетевой фастфуд. Каждый бариста — часть команды, а не «сотрудник на смене». И это чувствуется в чашке.</p></div>
             </div>
         </section>
 
         <div class="divider"><span></span></div>
 
-        <!-- ================= КОМАНДА ================= -->
         <section class="about-section container">
             <h2 class="section-title" data-num="04">Команда</h2>
             <div class="team-grid">
-                <div class="team-card">
-                    <div class="team-avatar">Т</div>
-                    <h3>Тайлер</h3>
-                    <p class="team-role">Основатель, обжарщик</p>
-                    <p>Отвечает за зерно и за то, чтобы каждая партия была лучше предыдущей.</p>
-                </div>
-                <div class="team-card">
-                    <div class="team-avatar">М</div>
-                    <h3>Марла</h3>
-                    <p class="team-role">Шеф-бариста</p>
-                    <p>Придумала половину напитков в меню. Считает, что идеальный эспрессо — это 25 секунд и ни секундой больше.</p>
-                </div>
-                <div class="team-card">
-                    <div class="team-avatar">Б</div>
-                    <h3>Боб</h3>
-                    <p class="team-role">Логистика и доставка</p>
-                    <p>Знает все дворы Москвы. Доставляет кофе так, чтобы он приехал горячим даже в пробку на Садовом.</p>
-                </div>
+                <div class="team-card"><div class="team-avatar">Т</div><h3>Тайлер</h3><p class="team-role">Основатель, обжарщик</p><p>Отвечает за зерно и за то, чтобы каждая партия была лучше предыдущей.</p></div>
+                <div class="team-card"><div class="team-avatar">М</div><h3>Марла</h3><p class="team-role">Шеф-бариста</p><p>Придумала половину напитков в меню. Считает, что идеальный эспрессо — это 25 секунд и ни секундой больше.</p></div>
+                <div class="team-card"><div class="team-avatar">Б</div><h3>Боб</h3><p class="team-role">Логистика и доставка</p><p>Знает все дворы Москвы. Доставляет кофе так, чтобы он приехал горячим даже в пробку на Садовом.</p></div>
             </div>
         </section>
 
-        <!-- ================= CTA ================= -->
         <section class="about-cta container">
             <h2>Готовы попробовать?</h2>
             <p><span class="online-dot"></span>Мы на связи ежедневно с 8:00 до 22:00</p>
             <a href="catalog.html" class="btn btn-primary">Перейти в каталог</a>
         </section>
+
+        <section class="container" style="padding: 60px 0;">
+            <h2 class="section-title">ГДЕ НАС НАЙТИ</h2>
+
+            <div class="map-wrap">
+                <iframe src="https://yandex.ru/map-widget/v1/?ll=37.6173%2C55.7558&z=13" width="100%" height="420" frameborder="0" allowfullscreen="true" loading="lazy"></iframe>
+            </div>
+
+            <div style="display:grid; grid-template-columns:repeat(auto-fit,minmax(240px,1fr)); gap:16px; margin-top:24px;">
+                <div class="info-card"><h3>📍 Главный офис</h3><p>г. Москва, ул. Бойцовская, д. 1</p><p>Тел: <a href="tel:+79991234567">+7 (999) 123-45-67</a></p></div>
+                <div class="info-card"><h3>🕒 Режим работы</h3><p>Ежедневно с 10:00 до 22:00</p><p>Без выходных</p></div>
+                <div class="info-card"><h3>⭐ Рейтинг на картах</h3><p style="font-size:22px; color:#ffb400;"><strong id="map-rating">4.9</strong> / 5.0</p><p>На основе <span id="map-reviews-count">128</span> отзывов</p><button class="btn btn-primary" id="rate-map-btn" style="padding:8px 14px;font-size:13px;margin-top:6px;">Оценить</button></div>
+            </div>
+        </section>
     </main>
-    
-<!-- ================= КАРТА ================= -->
-<section class="container" style="padding: 60px 0;">
-    <h2 class="section-title">ГДЕ НАС НАЙТИ</h2>
-
-    <div class="map-wrap">
-        <iframe
-            src="https://yandex.ru/map-widget/v1/?ll=37.6173%2C55.7558&z=13"
-            width="100%"
-            height="420"
-            frameborder="0"
-            allowfullscreen="true"
-            loading="lazy">
-        </iframe>
-    </div>
-
-    <div style="display:grid; grid-template-columns:repeat(auto-fit,minmax(240px,1fr)); gap:16px; margin-top:24px;">
-        <div class="info-card">
-            <h3>📍 Главный офис</h3>
-            <p>г. Москва, ул. Бойцовская, д. 1</p>
-            <p>Тел: <a href="tel:+79991234567">+7 (999) 123-45-67</a></p>
-        </div>
-        <div class="info-card">
-            <h3>🕒 Режим работы</h3>
-            <p>Ежедневно с 10:00 до 22:00</p>
-            <p>Без выходных</p>
-        </div>
-        <div class="info-card">
-            <h3>⭐ Рейтинг на картах</h3>
-            <p style="font-size:22px; color:#ffb400;"><strong id="map-rating">4.9</strong> / 5.0</p>
-            <p>На основе <span id="map-reviews-count">128</span> отзывов</p>
-            <button class="btn btn-primary" id="rate-map-btn" style="padding:8px 14px;font-size:13px;margin-top:6px;">Оценить</button>
-        </div>
-    </div>
-</section>
-    
-    <!-- Место для футера -->
-    <div id="footer-placeholder"></div>
 
     <script src="products.js"></script>
     <script src="script.js"></script>
     <script src="footer.js"></script>
     <script src="snow.js"></script>
-    <canvas id="snow-canvas" aria-hidden="true" style="..."></canvas>
-
     <script>
-        /* ---------- Анимация появления блоков ---------- */
-        (function () {
-            const observer = new IntersectionObserver((entries) => {
-                entries.forEach(entry => {
-                    if (entry.isIntersecting) {
-                        entry.target.classList.add('visible');
-                        observer.unobserve(entry.target);
-                    }
-                });
-            }, { threshold: 0.15 });
-
-            document.querySelectorAll('.stat-card, .value-card, .team-card, .about-cta')
-                .forEach(el => observer.observe(el));
-        })();
-
-        /* ---------- Count-up для цифр ---------- */
-        (function () {
-            const counters = document.querySelectorAll('.stat-number[data-count]');
-            if (!counters.length) return;
-
-            const animate = (el) => {
-                const target = parseFloat(el.dataset.count);
-                const suffix = el.dataset.suffix || '';
-                const decimals = parseInt(el.dataset.decimal || '0', 10);
-                const duration = 1400;
-                const start = performance.now();
-
-                const format = (val) => {
-                    if (decimals > 0) return val.toFixed(decimals).replace('.', ',');
-                    return Math.round(val).toLocaleString('ru-RU');
-                };
-
-                const step = (now) => {
-                    const t = Math.min(1, (now - start) / duration);
-                    const eased = 1 - Math.pow(1 - t, 3); // ease-out cubic
-                    el.textContent = format(target * eased) + suffix;
-                    if (t < 1) requestAnimationFrame(step);
-                };
-                requestAnimationFrame(step);
-            };
-
-            const observer = new IntersectionObserver((entries) => {
-                entries.forEach(entry => {
-                    if (entry.isIntersecting) {
-                        animate(entry.target);
-                        observer.unobserve(entry.target);
-                    }
-                });
-            }, { threshold: 0.5 });
-
-            counters.forEach(el => observer.observe(el));
+        (function(){
+            const btn = document.getElementById('rate-map-btn');
+            if (!btn) return;
+            const KEY = 'fightclub_map_rating';
+            const listKey = KEY + '_list';
+            let list = JSON.parse(localStorage.getItem(listKey) || '[]');
+            let saved = JSON.parse(localStorage.getItem(KEY) || '{"sum":4.9,"count":128}');
+            function render(){
+                const avg = saved.count ? (saved.sum / saved.count) : 4.9;
+                const el = document.getElementById('map-rating'); if (el) el.textContent = avg.toFixed(1);
+                const cnt = document.getElementById('map-reviews-count'); if (cnt) cnt.textContent = saved.count;
+            }
+            render();
+            btn.addEventListener('click', () => {
+                const r = prompt('Оцените нас от 1 до 5:', '5');
+                const n = Number(r); if (!n || n < 1 || n > 5) return;
+                list.push(n);
+                const sum = list.reduce((a,b)=>a+b,0);
+                saved.sum = sum; saved.count = list.length;
+                localStorage.setItem(KEY, JSON.stringify(saved));
+                localStorage.setItem(listKey, JSON.stringify(list));
+                render(); alert('Спасибо за оценку!');
+            });
         })();
     </script>
 </body>
