@@ -577,7 +577,7 @@
     </main>
     
 <!-- ================= КАРТА ================= -->
-<section class="container" style="padding: 140px 0 160px;">
+<section class="container" style="padding: 60px 0;">
     <h2 class="section-title">ГДЕ НАС НАЙТИ</h2>
 
     <div class="map-wrap">
@@ -589,6 +589,25 @@
             allowfullscreen="true"
             loading="lazy">
         </iframe>
+    </div>
+
+    <div style="display:grid; grid-template-columns:repeat(auto-fit,minmax(240px,1fr)); gap:16px; margin-top:24px;">
+        <div class="info-card">
+            <h3>📍 Главный офис</h3>
+            <p>г. Москва, ул. Бойцовская, д. 1</p>
+            <p>Тел: <a href="tel:+79991234567">+7 (999) 123-45-67</a></p>
+        </div>
+        <div class="info-card">
+            <h3>🕒 Режим работы</h3>
+            <p>Ежедневно с 10:00 до 22:00</p>
+            <p>Без выходных</p>
+        </div>
+        <div class="info-card">
+            <h3>⭐ Рейтинг на картах</h3>
+            <p style="font-size:22px; color:#ffb400;"><strong id="map-rating">4.9</strong> / 5.0</p>
+            <p>На основе <span id="map-reviews-count">128</span> отзывов</p>
+            <button class="btn btn-primary" id="rate-map-btn" style="padding:8px 14px;font-size:13px;margin-top:6px;">Оценить</button>
+        </div>
     </div>
 </section>
     
