@@ -72,7 +72,7 @@
                 '</div>' +
                 '<div class="footer-col">' +
                     '<h3>Контакты</h3>' +
-                    '<p>г. Москва,<br>ул. Бойцовская, д. 1</p>' +
+                    '<p>г. Мытищи,<br>Олимпийский проспект, д. 17</p>'  +
                     '<a href="tel:+79991234567">+7 (999) 123-45-67</a>' +
                     '<a href="mailto:hello@fightclub-coffee.ru">hello@fightclub-coffee.ru</a>' +
                     '<p style="margin-top:8px;">Ежедневно 10:00 — 22:00</p>' +
