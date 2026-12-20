@@ -158,77 +158,102 @@
     <script src="footer.js"></script>
     <script src="snow.js"></script>
 
-    <!-- Счётчик + рейтинг карты -->
     <script>
-    (function () {
-        /* ===== COUNT-UP ДЛЯ ЦИФР ===== */
-        const counters = document.querySelectorAll('.stat-number[data-count]');
-        if (counters.length) {
-            const animate = (el) => {
-                const target = parseFloat(el.dataset.count);
-                const suffix = el.dataset.suffix || '';
-                const decimals = parseInt(el.dataset.decimal || '0', 10);
-                const duration = 1400;
-                const start = performance.now();
+(function () {
+    /* ===== COUNT-UP ДЛЯ ЦИФР ===== */
+    const counters = document.querySelectorAll('.stat-number[data-count]');
+    if (counters.length) {
+        const animate = (el) => {
+            const target = parseFloat(el.dataset.count);
+            const suffix = el.dataset.suffix || '';
+            const decimals = parseInt(el.dataset.decimal || '0', 10);
+            const duration = 1400;
+            const start = performance.now();
 
-                const format = (val) => {
-                    if (decimals > 0) return val.toFixed(decimals).replace('.', ',');
-                    return Math.round(val).toLocaleString('ru-RU');
-                };
-
-                const step = (now) => {
-                    const t = Math.min(1, (now - start) / duration);
-                    const eased = 1 - Math.pow(1 - t, 3);
-                    el.textContent = format(target * eased) + suffix;
-                    if (t < 1) requestAnimationFrame(step);
-                };
-                requestAnimationFrame(step);
+            const format = (val) => {
+                if (decimals > 0) return val.toFixed(decimals).replace('.', ',');
+                return Math.round(val).toLocaleString('ru-RU');
             };
 
-            const io = new IntersectionObserver((entries) => {
-                entries.forEach(entry => {
-                    if (entry.isIntersecting) {
-                        animate(entry.target);
-                        io.unobserve(entry.target);
-                    }
-                });
-            }, { threshold: 0.4 });
+            const step = (now) => {
+                const t = Math.min(1, (now - start) / duration);
+                const eased = 1 - Math.pow(1 - t, 3);
+                el.textContent = format(target * eased) + suffix;
+                if (t < 1) requestAnimationFrame(step);
+            };
+            requestAnimationFrame(step);
+        };
 
-            counters.forEach(el => io.observe(el));
+        const io = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    animate(entry.target);
+                    io.unobserve(entry.target);
+                }
+            });
+        }, { threshold: 0.4 });
+
+        counters.forEach(el => io.observe(el));
+    }
+
+    /* ===== РЕЙТИНГ НА КАРТАХ (единый источник) ===== */
+    const RATING_KEY = 'fightclub_map_rating';
+    const LIST_KEY = RATING_KEY + '_list';
+
+    // Начальные данные: 4.9 при 128 отзывах
+    const baseSum = 4.9 * 128;   // 627.2
+    const baseCount = 128;
+
+    let userRatings = [];
+    try { userRatings = JSON.parse(localStorage.getItem(LIST_KEY) || '[]'); } catch (e) { userRatings = []; }
+    if (!Array.isArray(userRatings)) userRatings = [];
+
+    function calcRating() {
+        const userSum = userRatings.reduce((a, b) => a + b, 0);
+        const totalSum = baseSum + userSum;
+        const totalCount = baseCount + userRatings.length;
+        const avg = totalCount ? totalSum / totalCount : 4.9;
+        return { avg, count: totalCount };
+    }
+
+    function renderRating() {
+        const { avg, count } = calcRating();
+
+        // Карточка «Рейтинг на картах»
+        const ratingEl = document.getElementById('map-rating');
+        if (ratingEl) ratingEl.textContent = avg.toFixed(1);
+
+        const countEl = document.getElementById('map-reviews-count');
+        if (countEl) countEl.textContent = count;
+
+        // Счётчик в «Нас в цифрах» (data-count="4.9")
+        const statEl = document.querySelector('.stat-number[data-count="4.9"]');
+        if (statEl) {
+            statEl.dataset.count = avg.toFixed(1);
+            // Если счётчик уже проанимирован — обновим текст сразу
+            if (statEl.textContent !== '0' && statEl.textContent !== '') {
+                statEl.textContent = avg.toFixed(1).replace('.', ',');
+            }
         }
+    }
 
-        /* ===== РЕЙТИНГ НА КАРТАХ ===== */
-        const btn = document.getElementById('rate-map-btn');
-        if (!btn) return;
+    renderRating();
 
-        const KEY = 'fightclub_map_rating';
-        const listKey = KEY + '_list';
-        let list = JSON.parse(localStorage.getItem(listKey) || '[]');
-        let saved = JSON.parse(localStorage.getItem(KEY) || '{"sum":4.9,"count":128}');
-
-        function render() {
-            const avg = saved.count ? (saved.sum / saved.count) : 4.9;
-            const el = document.getElementById('map-rating');
-            if (el) el.textContent = avg.toFixed(1);
-            const cnt = document.getElementById('map-reviews-count');
-            if (cnt) cnt.textContent = saved.count;
-        }
-        render();
-
-        btn.addEventListener('click', () => {
+    const btn = document.getElementById('rate-map-btn');
+    if (btn) {
+        btn.addEventListener('click', function () {
             const r = prompt('Оцените нас от 1 до 5:', '5');
             const n = Number(r);
             if (!n || n < 1 || n > 5) return;
-            list.push(n);
-            const sum = list.reduce((a, b) => a + b, 0);
-            saved.sum = sum;
-            saved.count = list.length;
-            localStorage.setItem(KEY, JSON.stringify(saved));
-            localStorage.setItem(listKey, JSON.stringify(list));
-            render();
+
+            userRatings.push(n);
+            localStorage.setItem(LIST_KEY, JSON.stringify(userRatings));
+
+            renderRating();
             alert('Спасибо за оценку!');
         });
-    })();
-    </script>
+    }
+})();
+</script>
 </body>
 </html>
