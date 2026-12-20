@@ -26,10 +26,7 @@
         .auth-hint { color: var(--text-muted); font-size: 12px; text-align: center; margin-top: 18px; line-height: 1.5; }
         .hidden-block { display: none; }
         .hidden-block.visible { display: block; }
-        
-        /* Скрываем лишние поля по умолчанию, чтобы они не мигали при загрузке */
         #group-code, #group-newpass, #group-newpass2 { display: none; }
-
         @media (max-width: 480px) { .auth-container { margin: 40px 16px; padding: 28px 20px; } }
     </style>
 </head>
@@ -112,7 +109,6 @@
     <script src="footer.js"></script>
     <script src="script.js"></script>
     <script src="snow.js"></script>
-    <canvas id="snow-canvas" aria-hidden="true" style="..."></canvas>
     
     <script>
         (function () {
@@ -138,7 +134,18 @@
             const groupNewpass = document.getElementById('group-newpass');
             const groupNewpass2 = document.getElementById('group-newpass2');
 
-            // ДОБАВЛЕНО: Вспомогательная функция для безопасного чтения JSON из localStorage
+            // Хеширование пароля (как в account.js)
+            async function hashPassword(pw, salt) {
+                const s = salt + pw;
+                if (window.crypto && crypto.subtle) {
+                    const b = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(s));
+                    return Array.from(new Uint8Array(b)).map(x => x.toString(16).padStart(2, '0')).join('');
+                }
+                let h = 0;
+                for (const c of s) h = (h * 31 + c.charCodeAt(0)) | 0;
+                return 'x' + h;
+            }
+
             function readJSON(key, fallback) {
                 try {
                     const value = localStorage.getItem(key);
@@ -148,7 +155,7 @@
                 }
             }
 
-            // Если уже вошёл — не мучаем формой, показываем путь в кабинет
+            // Если уже вошёл — показываем путь в кабинет
             const logged = localStorage.getItem('currentUser');
             if (logged) {
                 document.getElementById('already-email').textContent = logged;
@@ -170,13 +177,11 @@
                 errorEl.classList.add('visible');
                 successEl.classList.remove('visible');
             }
-
             function showSuccess(text) {
                 successEl.textContent = text;
                 successEl.classList.add('visible');
                 errorEl.classList.remove('visible');
             }
-
             function clearMessages() {
                 errorEl.textContent = '';
                 errorEl.classList.remove('visible');
@@ -187,13 +192,12 @@
             function setMode(next) {
                 mode = next;
                 clearMessages();
-                
-                // Скрываем все дополнительные группы
+
                 groupCode.style.display = 'none';
                 groupNewpass.style.display = 'none';
                 groupNewpass2.style.display = 'none';
                 groupPassword.style.display = 'block';
-                
+
                 toggleLink.style.display = 'block';
                 forgotLink.style.display = 'block';
                 emailInput.disabled = false;
@@ -250,16 +254,12 @@
 
             emailInput.addEventListener('input', clearMessages);
 
-            function normalizeEmail(value) {
-                return value.trim().toLowerCase();
-            }
+            function normalizeEmail(value) { return value.trim().toLowerCase(); }
 
             function getUsers() {
-                // Используем нашу новую функцию readJSON
                 let users = readJSON('fightclub_users', {});
                 if (!users || typeof users !== 'object' || Array.isArray(users)) users = {};
-
-                // Миграция со старого ключа
+                // миграция старого ключа
                 const legacy = readJSON('users', null);
                 if (legacy && typeof legacy === 'object' && !Array.isArray(legacy)) {
                     Object.keys(legacy).forEach(function (key) {
@@ -269,16 +269,11 @@
                         }
                     });
                 }
-
-                // Приводим старые записи к нижнему регистру
+                // ключи в нижний регистр
                 Object.keys(users).forEach(function (key) {
                     const mail = normalizeEmail(key);
-                    if (mail !== key && !users[mail]) {
-                        users[mail] = users[key];
-                        delete users[key];
-                    }
+                    if (mail !== key && !users[mail]) { users[mail] = users[key]; delete users[key]; }
                 });
-
                 localStorage.setItem('fightclub_users', JSON.stringify(users));
                 return users;
             }
@@ -287,49 +282,45 @@
                 localStorage.setItem('fightclub_users', JSON.stringify(users));
             }
 
-            form.addEventListener('submit', function (e) {
+            form.addEventListener('submit', async function (e) {
                 e.preventDefault();
                 clearMessages();
 
                 const email = normalizeEmail(emailInput.value);
                 const emailOk = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email);
 
-                // Шаг 1 восстановления: проверяем, что аккаунт есть, и выдаём код
+                // Восстановление пароля — шаг 1
                 if (mode === 'recover1') {
                     if (!emailOk) { showError('Введите корректный e-mail.'); emailInput.focus(); return; }
-
                     const users = getUsers();
-                    if (!users[email]) {
-                        showError('Аккаунт с таким e-mail не найден. Проверьте адрес или зарегистрируйтесь.');
-                        return;
-                    }
-
+                    if (!users[email]) { showError('Аккаунт с таким e-mail не найден.'); return; }
                     const code = String(Math.floor(1000 + Math.random() * 9000));
-                    sessionStorage.setItem('fightclub_recovery', JSON.stringify({ email: email, code: code }));
-
+                    sessionStorage.setItem('fightclub_recovery', JSON.stringify({ email, code }));
                     setMode('recover2');
-                    showSuccess('Код подтверждения: ' + code + '. В учебном проекте письмо не отправляется — код показан здесь.');
+                    showSuccess('Код подтверждения: ' + code + '. (Демо: письмо не отправляется).');
                     hintEl.textContent = 'Введите код и новый пароль.';
                     codeInput.focus();
                     return;
                 }
 
-                // Шаг 2: проверяем код и меняем пароль
+                // Восстановление пароля — шаг 2
                 if (mode === 'recover2') {
                     const raw = sessionStorage.getItem('fightclub_recovery');
                     let rec = null;
                     try { rec = raw ? JSON.parse(raw) : null; } catch (err) { rec = null; }
-
-                    if (!rec || !rec.email) { setMode('recover1'); showError('Сессия восстановления истекла. Запросите код заново.'); return; }
+                    if (!rec || !rec.email) { setMode('recover1'); showError('Сессия истекла. Запросите код заново.'); return; }
                     if (codeInput.value.trim() !== rec.code) { showError('Неверный код подтверждения.'); codeInput.focus(); return; }
 
                     const newPass = newpassInput.value;
-                    if (newPass.length < 4) { showError('Пароль должен содержать минимум 4 символа.'); newpassInput.focus(); return; }
+                    if (newPass.length < 4) { showError('Пароль минимум 4 символа.'); newpassInput.focus(); return; }
                     if (newPass !== newpass2Input.value) { showError('Пароли не совпадают.'); newpass2Input.focus(); return; }
 
                     const users = getUsers();
                     if (!users[rec.email]) { setMode('recover1'); showError('Аккаунт не найден.'); return; }
 
+                    const salt = Math.random().toString(36).slice(2);
+                    users[rec.email].salt = salt;
+                    users[rec.email].hash = await hashPassword(newPass, salt);
                     users[rec.email].password = newPass;
                     users[rec.email].updatedAt = new Date().toISOString();
                     saveUsers(users);
@@ -343,23 +334,36 @@
                     return;
                 }
 
-                // Обычный вход и регистрация
+                // Обычный вход / регистрация
                 const password = passwordInput.value;
                 if (!emailOk) { showError('Введите корректный e-mail.'); emailInput.focus(); return; }
-                if (password.length < 4) { showError('Пароль должен содержать минимум 4 символа.'); passwordInput.focus(); return; }
+                if (password.length < 4) { showError('Пароль минимум 4 символа.'); passwordInput.focus(); return; }
 
                 const users = getUsers();
 
                 if (mode === 'register') {
-                    if (users[email]) { showError('Такой e-mail уже зарегистрирован. Войдите или восстановите пароль.'); return; }
-                    users[email] = { password: password, createdAt: new Date().toISOString() };
+                    if (users[email]) { showError('Такой e-mail уже зарегистрирован. Войдите.'); return; }
+                    const salt = Math.random().toString(36).slice(2);
+                    const hash = await hashPassword(password, salt);
+                    users[email] = {
+                        email: email,
+                        password: password,
+                        salt: salt,
+                        hash: hash,
+                        name: '',
+                        phone: '',
+                        createdAt: new Date().toISOString()
+                    };
                     saveUsers(users);
                 } else {
                     if (!users[email]) { showError('Аккаунт с таким e-mail не найден. Сначала зарегистрируйтесь.'); return; }
-                    if (users[email].password !== password) { showError('Неверный пароль. Можно восстановить его по кнопке «Забыли пароль?».'); passwordInput.focus(); return; }
+                    const u = users[email];
+                    let ok = false;
+                    if (u.hash && u.salt) ok = (u.hash === await hashPassword(password, u.salt));
+                    else if (u.password) ok = (u.password === password);
+                    if (!ok) { showError('Неверный пароль.'); passwordInput.focus(); return; }
                 }
 
-                // Сохраняем пользователя и переходим в профиль
                 localStorage.setItem('currentUser', email);
                 window.location.href = 'profile.html';
             });
