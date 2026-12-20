@@ -56,7 +56,6 @@ async function changePassword(oldPw, newPw) {
     updateUser({ salt, hash: await hashPassword(newPw, salt) });
     return { ok: true };
 }
-// Если не вошли — отправляем на страницу входа и вернём обратно после входа
 function requireAuth() {
     const u = getCurrentUser();
     if (u) return u;
@@ -80,16 +79,3 @@ function patchOrder(id, patch) {
     return o;
 }
 const userOrders = email => getOrders().filter(o => o.email === email).sort((a, b) => b.created - a.created);
-
-// Статус считается по времени (демо: вместо реальной кухни/курьера)
-function orderStatus(o) {
-    if (o.cancelled) return { label: 'Отменён', color: '#ff4d4d' };
-    if (o.payMethod !== 'cash' && !o.paid) return { label: 'Ожидает оплаты', color: '#ffb703', canCancel: true, canPay: o.payMethod === 'sbp' };
-    const m = (Date.now() - (o.paidAt || o.created)) / 60000;
-    if (m < 1) return { label: 'Принят', color: '#4da3ff', canCancel: true };
-    if (m < 3) return { label: 'Готовится', color: '#ffb703', canCancel: true };
-    if (m < 6) return { label: 'В доставке', color: '#ffb703' };
-    return { label: 'Выполнен', color: '#4CAF50' };
-}
-
-
