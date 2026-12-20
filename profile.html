@@ -995,6 +995,12 @@
 
         /* ---------- Старт ---------- */
         renderOrders();
+        setInterval(() => {
+    const tab = document.getElementById('tab-orders');
+    if (tab && tab.classList.contains('active')) {
+        renderOrders();
+    }
+}, 15000); 
         renderFavorites();
     })();
     </script>
