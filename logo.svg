@@ -1,0 +1,103 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400" width="400" height="400" role="img" aria-label="Логотип Fight Club Coffee">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#1a1218"/>
+      <stop offset="1" stop-color="#0a070a"/>
+    </linearGradient>
+
+    <radialGradient id="glow" cx="50%" cy="48%" r="55%">
+      <stop offset="0" stop-color="#ff2a6d" stop-opacity=".55"/>
+      <stop offset="50%" stop-color="#a5113f" stop-opacity=".25"/>
+      <stop offset="100%" stop-color="#0a070a" stop-opacity="0"/>
+    </radialGradient>
+
+    <linearGradient id="pink" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#e01559"/>
+      <stop offset=".5" stop-color="#ff5c8e"/>
+      <stop offset="1" stop-color="#b80f46"/>
+    </linearGradient>
+
+    <linearGradient id="cupBody" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ff4d85"/>
+      <stop offset="1" stop-color="#c01148"/>
+    </linearGradient>
+
+    <linearGradient id="coffee" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#7a3b1d"/>
+      <stop offset="1" stop-color="#2a1308"/>
+    </linearGradient>
+
+    <linearGradient id="steam" x1="0" y1="1" x2="0" y2="0">
+      <stop offset="0" stop-color="#ffffff" stop-opacity=".9"/>
+      <stop offset="1" stop-color="#ffffff" stop-opacity="0"/>
+    </linearGradient>
+
+    <radialGradient id="saucerShine" cx="35%" cy="35%" r="60%">
+      <stop offset="0" stop-color="#ff9bb9" stop-opacity=".9"/>
+      <stop offset="1" stop-color="#c01148" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+
+  <!-- Фон -->
+  <rect width="400" height="400" fill="url(#bg)"/>
+  <rect width="400" height="400" fill="url(#glow)"/>
+
+  <!-- Внешняя круглая рамка -->
+  <circle cx="200" cy="200" r="162" fill="none" stroke="#ff2a6d" stroke-width="5" opacity=".95"/>
+  <circle cx="200" cy="200" r="150" fill="none" stroke="#ff2a6d" stroke-width="2" opacity=".45"/>
+
+  <!-- Ромб -->
+  <path d="M200 80 L320 200 L200 320 L80 200 Z" fill="none" stroke="#ff2a6d" stroke-width="4" opacity=".9"/>
+  <path d="M200 100 L300 200 L200 300 L100 200 Z" fill="none" stroke="#ff2a6d" stroke-width="1.5" opacity=".4"/>
+
+  <!-- Декоративные точки на вершинах ромба -->
+  <circle cx="200" cy="80" r="4" fill="#ff2a6d"/>
+  <circle cx="320" cy="200" r="4" fill="#ff2a6d"/>
+  <circle cx="200" cy="320" r="4" fill="#ff2a6d"/>
+  <circle cx="80" cy="200" r="4" fill="#ff2a6d"/>
+
+  <!-- Блюдце -->
+  <ellipse cx="200" cy="238" rx="62" ry="11" fill="#000" opacity=".55"/>
+  <ellipse cx="200" cy="234" rx="60" ry="11" fill="#8c0b36"/>
+  <ellipse cx="200" cy="230" rx="60" ry="11" fill="url(#pink)"/>
+  <ellipse cx="185" cy="228" rx="24" ry="4" fill="url(#saucerShine)" opacity=".8"/>
+
+  <!-- Ручка -->
+  <path d="M238 188 a18 18 0 0 1 0 32" fill="none" stroke="#e01559" stroke-width="10" stroke-linecap="round"/>
+  <path d="M238 188 a18 18 0 0 1 0 32" fill="none" stroke="#ff6b9d" stroke-width="4" stroke-linecap="round" opacity=".8"/>
+
+  <!-- Корпус чашки (чуть пузатый) -->
+  <path d="M156 178
+           C156 178, 154 200, 158 216
+           C162 232, 180 238, 196 238
+           C212 238, 230 232, 234 216
+           C238 200, 236 178, 236 178 Z"
+        fill="url(#cupBody)"/>
+
+  <!-- Ободок чашки -->
+  <ellipse cx="196" cy="178" rx="40" ry="10" fill="#ff8cb0"/>
+  <ellipse cx="196" cy="178" rx="33" ry="7" fill="url(#coffee)"/>
+  <ellipse cx="186" cy="176" rx="10" ry="2.2" fill="#b3693c" opacity=".7"/>
+
+  <!-- Мягкий блик на чашке -->
+  <ellipse cx="170" cy="204" rx="5" ry="20" fill="#ffd0dd" opacity=".4"/>
+
+  <!-- Белый бейдж с буквами FC -->
+  <circle cx="196" cy="210" r="15" fill="#ffffff" opacity=".95"/>
+  <circle cx="196" cy="210" r="13" fill="none" stroke="#ff2a6d" stroke-width="1.5" opacity=".8"/>
+  <text x="196" y="211"
+        font-family="Oswald, Arial, sans-serif"
+        font-size="13"
+        font-weight="700"
+        fill="#ff2a6d"
+        text-anchor="middle"
+        dominant-baseline="middle"
+        letter-spacing="1">FC</text>
+
+  <!-- Пар (поверх чашки, плавный) -->
+  <g stroke="url(#steam)" stroke-linecap="round" fill="none">
+    <path d="M182 162 c -10 -14 10 -24 0 -40" stroke-width="4.5" opacity=".85"/>
+    <path d="M200 156 c -12 -16 12 -28 0 -46" stroke-width="5.5" opacity=".95"/>
+    <path d="M218 162 c -10 -14 10 -24 0 -40" stroke-width="4.5" opacity=".85"/>
+  </g>
+</svg>
