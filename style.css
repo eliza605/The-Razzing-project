@@ -625,3 +625,29 @@ h1, h2, h3, .logo {
 @media (max-width: 620px) {
     .map-wrap iframe { height: 300px; }
 }
+.logo {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    color: var(--text-color);
+    text-decoration: none;
+    font-size: 24px;
+    font-weight: 700;
+    white-space: nowrap;
+    flex-shrink: 0;
+}
+
+.logo-img {
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;   /* круглый, если SVG круглый */
+    display: block;
+    object-fit: cover;
+    flex-shrink: 0;
+}
+
+/* На мобильных чуть меньше */
+@media (max-width: 768px) {
+    .logo-img { width: 36px; height: 36px; }
+    .logo { font-size: 18px; gap: 8px; }
+}
