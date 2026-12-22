@@ -651,25 +651,3 @@ h1, h2, h3, .logo {
     .logo-img { width: 36px; height: 36px; }
     .logo { font-size: 18px; gap: 8px; }
 }
-
-/* ================= СНЕГ НА ФОНЕ ================= */
-#snow-canvas {
-    position: fixed;
-    inset: 0;
-    z-index: 0;
-    pointer-events: none;
-}
-
-body > header,
-body > main,
-body > footer,
-.header,
-.footer {
-    position: relative;
-    z-index: 1;
-}
-
-.product-modal-overlay,
-.modal-overlay {
-    z-index: 2000;
-}
