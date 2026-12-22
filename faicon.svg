@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#1a1218"/>
+      <stop offset="1" stop-color="#0a070a"/>
+    </linearGradient>
+    <linearGradient id="cup" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ff4d85"/>
+      <stop offset="1" stop-color="#c01148"/>
+    </linearGradient>
+  </defs>
+
+  <!-- Фон -->
+  <rect width="64" height="64" rx="12" fill="url(#bg)"/>
+
+  <!-- Круглая рамка -->
+  <circle cx="32" cy="32" r="27" fill="none" stroke="#ff2a6d" stroke-width="2.5"/>
+
+  <!-- Ромб -->
+  <path d="M32 12 L52 32 L32 52 L12 32 Z" fill="none" stroke="#ff2a6d" stroke-width="1.8" opacity=".8"/>
+
+  <!-- Чашка -->
+  <path d="M22 30 C22 30, 21 36, 23 41 C25 46, 29 47, 32 47 C35 47, 39 46, 41 41 C43 36, 42 30, 42 30 Z" fill="url(#cup)"/>
+  <ellipse cx="32" cy="30" rx="10" ry="2.6" fill="#ff8cb0"/>
+  <ellipse cx="32" cy="30" rx="8" ry="1.8" fill="#3a1a0c"/>
+
+  <!-- Ручка -->
+  <path d="M42 33 a5 5 0 0 1 0 8" fill="none" stroke="#e01559" stroke-width="3" stroke-linecap="round"/>
+
+  <!-- Пар -->
+  <path d="M28 24 c -3 -4 3 -7 0 -11" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" opacity=".85"/>
+  <path d="M32 23 c -3 -4 3 -7 0 -11" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" opacity=".95"/>
+  <path d="M36 24 c -3 -4 3 -7 0 -11" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" opacity=".85"/>
+</svg>
