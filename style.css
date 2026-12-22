@@ -588,7 +588,7 @@ h1, h2, h3, .logo {
     border-radius: 12px;
     overflow: hidden;
     box-shadow: 0 10px 40px rgba(255, 42, 109, 0.15);
-    z-index: 2; /* чтобы снег не был поверх карты */
+    z-index: 1; /* чтобы снег не был поверх карты */
 }
 
 .map-wrap iframe {
